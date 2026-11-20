@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>连击专属文案 · 效果预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F5F6F8;
+    color: #2B2B2B;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 420px; margin: 0 auto; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #8A8A8A; margin-bottom: 18px; line-height: 1.6; }
+
+  .phone {
+    position: relative;
+    background: #FFF;
+    border-radius: 22px;
+    padding: 14px 14px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+
+  /* 顶部：进度 + 连击胶囊 */
+  .topbar { display: flex; align-items: center; gap: 10px; }
+  .close { font-size: 15px; color: #C4C4C4; font-weight: 700; width: 18px; }
+  .bar { flex: 1; height: 9px; background: #EFEFEF; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 45%; background: #58CC02; border-radius: 5px; transition: width .3s ease; }
+  .combo-pill {
+    display: none; align-items: center; height: 23px; padding: 0 8px; border-radius: 999px;
+    background: #FFF4E5; flex-shrink: 0;
+  }
+  .combo-pill.show { display: flex; animation: pillIn .26s cubic-bezier(.22,1,.36,1); }
+  .cp-fire { font-size: 11px; margin-right: 2px; }
+  .cp-x { font-size: 12px; font-weight: 800; color: #FF9600; }
+  .counter { font-size: 12px; color: #9A9A9A; font-weight: 600; min-width: 28px; text-align: right; }
+
+  @keyframes pillIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+
+  .chip { display: inline-block; font-size: 11px; color: #58CC02; background: #F1FBE7; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+  .qpos { font-size: 11px; color: #9A9A9A; }
+  .qhead { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 10px; }
+  .stem { font-size: 16px; font-weight: 700; line-height: 1.55; margin-bottom: 14px; }
+  .stem code { background: #F4F6F8; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+
+  .option {
+    display: flex; align-items: center; gap: 10px;
+    border: 2px solid #E5E5E5; border-radius: 14px;
+    padding: 11px 12px; margin-bottom: 9px;
+    font-size: 14px; transition: all .16s ease;
+  }
+  .option .letter {
+    width: 24px; height: 24px; border-radius: 7px; background: #F3F4F6;
+    font-size: 11px; font-weight: 800; color: #9A9A9A;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .option.correct { border-color: #58CC02; background: #F1FBE7; }
+  .option.correct .letter { background: #58CC02; color: #FFF; }
+  .option.wrong { border-color: #FF4B4B; background: #FFF5F5; }
+  .option.wrong .letter { background: #FF4B4B; color: #FFF; }
+
+  /* 连击爆发浮层 */
+  .combo-burst {
+    position: absolute; left: 0; right: 0; top: 34%;
+    display: none; justify-content: center; pointer-events: none; z-index: 9;
+  }
+  .combo-burst.show { display: flex; }
+  .cb {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 172px; padding: 11px 20px 12px; border-radius: 18px;
+    color: #FFF; background: #58CC02;
+    box-shadow: 0 9px 22px rgba(0,0,0,.2);
+    animation-duration: 1.3s; animation-timing-function: cubic-bezier(.22,1,.36,1);
+    animation-fill-mode: both;
+  }
+  .cb.tier-1 { background: linear-gradient(135deg,#6FDD1E,#4FB800); }
+  .cb.tier-2 { background: linear-gradient(135deg,#FFB020,#FF8A00); }
+  .cb.tier-3 { background: linear-gradient(135deg,#FF8A3D,#FF5C00); }
+  .cb.tier-4 { background: linear-gradient(135deg,#D08CFF,#A855F7); }
+  .cb.milestone { box-shadow: 0 9px 22px rgba(0,0,0,.2), 0 0 0 3px rgba(255,255,255,.55); }
+  .cb-top { display: flex; align-items: baseline; }
+  .cb-emoji { font-size: 17px; margin-right: 4px; }
+  .cb-num { font-size: 34px; font-weight: 900; line-height: 1; letter-spacing: -1px; text-shadow: 0 1.5px 0 rgba(0,0,0,.12); }
+  .cb-label { font-size: 14px; font-weight: 800; margin-left: 4px; opacity: .95; }
+  .cb-tag { margin-top: 5px; font-size: 17px; font-weight: 900; letter-spacing: .5px; }
+  .cb-tip { margin-top: 3px; font-size: 11px; line-height: 1.5; text-align: center; opacity: .9; }
+  .cb-next { margin-top: 6px; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 10px; font-weight: 700; }
+
+  .pop-a { animation-name: comboPopA; }
+  .pop-b { animation-name: comboPopB; }
+  @keyframes comboPopA {
+    0% { opacity: 0; transform: scale(.62) translateY(13px); }
+    18% { opacity: 1; transform: scale(1.08) translateY(0); }
+    30% { transform: scale(1); }
+    78% { opacity: 1; transform: scale(1) translateY(0); }
+    100% { opacity: 0; transform: scale(.96) translateY(-15px); }
+  }
+  @keyframes comboPopB {
+    0% { opacity: 0; transform: scale(.62) translateY(13px); }
+    18% { opacity: 1; transform: scale(1.08) translateY(0); }
+    30% { transform: scale(1); }
+    78% { opacity: 1; transform: scale(1) translateY(0); }
+    100% { opacity: 0; transform: scale(.96) translateY(-15px); }
+  }
+
+  /* 底部反馈条 */
+  .footer { margin: 12px -14px 0; padding: 11px 14px 13px; border-top: 2px solid #F2F2F2; background: #FFF; transition: background .2s; }
+  .footer.ok { background: #F1FBE7; border-top-color: #CFF0B0; }
+  .footer.bad { background: #FFF5F5; border-top-color: #FFD2D2; }
+  .fb-head { display: flex; align-items: center; gap: 7px; }
+  .fb-icon {
+    width: 22px; height: 22px; border-radius: 50%; background: #58CC02; color: #FFF;
+    font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .footer.bad .fb-icon { background: #FF4B4B; }
+  .fb-title { font-size: 16px; font-weight: 800; color: #3E8E00; }
+  .footer.bad .fb-title { color: #D93636; }
+  .fb-combo {
+    margin-left: auto; display: none; align-items: center; max-width: 190px;
+    font-size: 12px; font-weight: 800; color: #FF9600; background: #FFF4E5;
+    padding: 3px 8px; border-radius: 999px; overflow: hidden;
+    animation: pillIn .26s cubic-bezier(.22,1,.36,1);
+  }
+  .fb-combo.show { display: flex; }
+  .fc-tag {
+    margin-left: 5px; padding-left: 5px; border-left: 1px solid rgba(255,150,0,.35);
+    font-size: 11px; font-weight: 700; color: #C97A00;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fb-line { font-size: 13px; color: #5B5B5B; margin-top: 5px; }
+  .fb-line.hint { font-size: 11px; color: #8A8A8A; }
+  .fb-line.break { color: #FF9600; font-weight: 700; font-size: 13px; }
+  .fb-exp { display: none; font-size: 12px; color: #7A7A7A; line-height: 1.7; margin-top: 6px; }
+  .fb-exp.show { display: block; }
+
+  .btn { margin-top: 10px; text-align: center; background: #58CC02; color: #FFF; font-size: 15px; font-weight: 800; padding: 12px; border-radius: 13px; box-shadow: 0 3px 0 #489F02; }
+
+  /* 控制区 */
+  .panel { margin-top: 18px; display: flex; gap: 10px; }
+  .panel button {
+    flex: 1; border: none; border-radius: 12px; padding: 12px 8px;
+    font-size: 13px; font-weight: 800; color: #FFF; cursor: pointer; font-family: inherit;
+  }
+  .ok-btn { background: #58CC02; box-shadow: 0 3px 0 #489F02; }
+  .bad-btn { background: #FF4B4B; box-shadow: 0 3px 0 #D93A3A; }
+  .reset-btn { background: #EEE; color: #666 !important; box-shadow: 0 3px 0 #DDD; flex: 0 0 84px !important; }
+  .panel button:active { transform: translateY(2px); box-shadow: none; }
+
+  .meta { margin-top: 12px; font-size: 12px; color: #8A8A8A; text-align: center; }
+  .meta b { color: #FF9600; }
+
+  h2 { font-size: 14px; margin: 30px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; background: #FFF; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.05); }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #F2F4F6; vertical-align: top; }
+  th { background: #FAFBFC; color: #6B6B6B; font-weight: 700; font-size: 11px; }
+  tr:last-child td { border-bottom: none; }
+  td.n { font-weight: 800; color: #333; width: 34px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>连击专属文案 · 效果预览</h1>
+  <div class="sub">点「答对」累加连击，看四档文案与里程碑专属句；点「答错」看断连安慰语。</div>
+
+  <div class="phone">
+    <div class="topbar">
+      <div class="close">✕</div>
+      <div class="bar"><div class="bar-fill" id="bar"></div></div>
+      <div class="combo-pill" id="pill">
+        <span class="cp-fire" id="pillEmoji">🔥</span>
+        <span class="cp-x" id="pillX">×2</span>
+      </div>
+      <div class="counter">3/8</div>
+    </div>
+
+    <div class="qhead">
+      <span class="chip">单选题</span>
+      <span class="qpos">第 3 题 / 共 8 题</span>
+    </div>
+
+    <div class="stem">下列代码执行后，<code>print(s)</code> 的输出是？</div>
+
+    <div class="option" id="optA"><span class="letter">A</span><span>1 3 5</span></div>
+    <div class="option" id="optB"><span class="letter">B</span><span>0 1 2 3 4</span></div>
+    <div class="option" id="optC"><span class="letter">C</span><span>0 2 4</span></div>
+    <div class="option" id="optD"><span class="letter">D</span><span>报错 TypeError</span></div>
+
+    <div class="combo-burst" id="burst">
+      <div class="cb tier-1 pop-a" id="cb">
+        <div class="cb-top">
+          <span class="cb-emoji" id="cbEmoji">✨</span>
+          <span class="cb-num" id="cbNum">×2</span>
+          <span class="cb-label">连击</span>
+        </div>
+        <div class="cb-tag" id="cbTag">连击开始</div>
+        <div class="cb-tip" id="cbTip">再接一题，手感会更顺</div>
+        <div class="cb-next" id="cbNext">再 2 连 → 状态很好</div>
+      </div>
+    </div>
+
+    <div class="footer" id="footer">
+      <div class="fb-head">
+        <div class="fb-icon" id="fbIcon">✓</div>
+        <div class="fb-title" id="fbTitle">答对了！</div>
+        <div class="fb-combo" id="fbCombo">
+          <span id="fbComboX">🔥 ×2</span>
+          <span class="fc-tag" id="fbComboTag">连击开始</span>
+        </div>
+      </div>
+      <div class="fb-line hint" id="fbHint">再连对 2 题，进入「状态很好」</div>
+      <div class="fb-line break" id="fbBreak" style="display:none"></div>
+      <div class="fb-exp" id="fbExp">解析：range(0, 6, 2) 会以步长 2 生成 0、2、4。</div>
+      <div class="btn">下一题</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <button class="ok-btn" onclick="answer(true)">答对 +1</button>
+    <button class="bad-btn" onclick="answer(false)">答错</button>
+    <button class="reset-btn" onclick="reset()">重置</button>
+  </div>
+  <div class="meta">当前连击 <b id="now">0</b> · 本次最高 <b id="best">0</b></div>
+
+  <h2>文案总览（与 utils/combo-copy.js 一致）</h2>
+  <table>
+    <thead><tr><th class="n">连击</th><th>档位 / 文案</th></tr></thead>
+    <tbody>
+      <tr><td class="n">2</td><td><span class="dot" style="background:#58CC02"></span>✨ 档位1「连击开始」· 连上了 / 有点东西 / 稳住能赢</td></tr>
+      <tr><td class="n">3</td><td><span class="dot" style="background:#58CC02"></span>✨ <b>三连达成</b>：手感正在上线</td></tr>
+      <tr><td class="n">4</td><td><span class="dot" style="background:#FF9600"></span>⚡ 档位2「状态很好」· 越答越顺 / 进入状态 / 开始起飞</td></tr>
+      <tr><td class="n">5</td><td><span class="dot" style="background:#FF9600"></span>⚡ <b>五连达成</b>：这种状态，考试也就这样了</td></tr>
+      <tr><td class="n">6</td><td><span class="dot" style="background:#FF6B00"></span>🔥 档位3「手感火热」· 根本停不下来 / 这题我熟 / 缩进都没错</td></tr>
+      <tr><td class="n">8</td><td><span class="dot" style="background:#FF6B00"></span>🔥 <b>八连达成</b>：八题没错一个，稳得可怕</td></tr>
+      <tr><td class="n">10</td><td><span class="dot" style="background:#A855F7"></span>👑 档位4「无人能挡」· 出题人已退群 / 建议直接发证书 / bug 都绕着你走</td></tr>
+      <tr><td class="n">15</td><td><span class="dot" style="background:#A855F7"></span>👑 <b>十五连</b>：这已经不是运气了</td></tr>
+      <tr><td class="n">20</td><td><span class="dot" style="background:#A855F7"></span>👑 <b>二十连</b>：建议直接来当助教</td></tr>
+      <tr><td class="n">断</td><td>×N 断在这一题，思路还在，接着来（4 句轮换）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+// ===== 与 utils/combo-copy.js 保持一致的文案数据 =====
+const TIERS = [
+  { tier: 4, min: 10, name: '无人能挡', emoji: '👑',
+    tags: ['无人能挡','出题人已退群','这关我收了','手感封神','建议直接发证书','bug 都绕着你走'],
+    tips: ['十连之后，题目开始怀疑自己','这已经不是运气，是肌肉记忆','你答得比解释器还快','再打下去，题库要不够用了'] },
+  { tier: 3, min: 6, name: '手感火热', emoji: '🔥',
+    tags: ['手感火热','根本停不下来','全对预警','这题我熟','缩进都没错'],
+    tips: ['节奏稳得像 while True','思路一遍过，没有 debug','连着答对，错题都没机会出现','脑子比编译器还快'] },
+  { tier: 2, min: 4, name: '状态很好', emoji: '⚡',
+    tags: ['状态很好','越答越顺','进入状态','开始起飞','稳得一批'],
+    tips: ['错题本今天可以休息了','保持这个节奏，别停','连击还能再往上冲','手感正在热机'] },
+  { tier: 1, min: 2, name: '连击开始', emoji: '✨',
+    tags: ['连击开始','连上了','有点东西','稳住能赢','开张了'],
+    tips: ['先把两条连起来，节奏就来了','再接一题，手感会更顺','连击计数已启动','不错，继续加码'] },
+];
+const MILESTONES = {
+  3: { tag: '三连达成', text: '手感正在上线' },
+  5: { tag: '五连达成', text: '这种状态，考试也就这样了' },
+  8: { tag: '八连达成', text: '八题没错一个，稳得可怕' },
+  10: { tag: '十连达成', text: '出题人已退群，建议截图' },
+  15: { tag: '十五连', text: '这已经不是运气了' },
+  20: { tag: '二十连', text: '建议直接来当助教' },
+};
+const BREAK_COPIES = [
+  '×{n} 断在这一题，思路还在，接着来',
+  '连击停在 ×{n}，喘口气再冲一次',
+  '×{n} 没了，但手感不会跑',
+  '差一点就 ×{n}+1，下一题补回来',
+];
+
+const bags = {}, last = {};
+function shuffle(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+function pick(list, key) {
+  if (list.length === 1) return list[0];
+  let bag = bags[key];
+  if (!bag || !bag.length) {
+    bag = shuffle(list);
+    if (bag[0] === last[key]) [bag[0], bag[1]] = [bag[1], bag[0]];
+    bags[key] = bag;
+  }
+  const v = bag.shift();
+  last[key] = v;
+  return v;
+}
+function tierOf(n) { return TIERS.find(t => n >= t.min) || null; }
+function gapToNext(n) {
+  const t = tierOf(n);
+  if (!t) { const f = TIERS[TIERS.length - 1]; return { toNext: f.min - n, nextName: f.name }; }
+  const i = TIERS.indexOf(t);
+  if (i <= 0) return { toNext: 0, nextName: '' };
+  const nx = TIERS[i - 1];
+  return { toNext: nx.min - n, nextName: nx.name };
+}
+function comboCopy(n) {
+  const t = tierOf(n) || TIERS[TIERS.length - 1];
+  const m = MILESTONES[n];
+  const g = gapToNext(n);
+  return {
+    tier: t.tier, emoji: t.emoji,
+    tag: m ? m.tag : pick(t.tags, 'tag' + t.tier),
+    tip: m ? m.text : pick(t.tips, 'tip' + t.tier),
+    isMilestone: !!m, toNext: g.toNext, nextName: g.nextName,
+  };
+}
+function breakCopy(n) {
+  if (n < 2) return '';
+  return pick(BREAK_COPIES, 'break').replace(/\{n\}/g, n);
+}
+
+// ===== 交互 =====
+let combo = 0, best = 0, pop = 'a';
+
+const $ = (id) => document.getElementById(id);
+
+function lockOptions(ok) {
+  ['A','B','C','D'].forEach(k => {
+    const el = $('opt' + k);
+    el.classList.remove('correct', 'wrong');
+  });
+  $('optC').classList.add('correct');   // 假设正确答案是 C
+  if (!ok) $('optB').classList.add('wrong');
+}
+
+function answer(ok) {
+  if (ok) {
+    combo += 1;
+    best = Math.max(best, combo);
+    const c = comboCopy(combo);
+
+    // 顶部胶囊
+    const pill = $('pill');
+    pill.classList.add('show');
+    pill.className = 'combo-pill show tier-' + c.tier;
+    $('pillEmoji').textContent = c.emoji;
+    $('pillX').textContent = '×' + combo;
+    // 胶囊按档位换色
+    const pillColor = { 1: ['#F1FBE7', '#58CC02'], 2: ['#FFF4E5', '#FF9600'], 3: ['#FFEDE0', '#FF5C00'], 4: ['#F7EDFF', '#A855F7'] }[c.tier];
+    pill.style.background = pillColor[0];
+    $('pillX').style.color = pillColor[1];
+
+    // 底部反馈
+    $('footer').className = 'footer ok';
+    $('fbIcon').style.display = 'flex';
+    $('fbIcon').textContent = '✓';
+    $('fbTitle').textContent = '答对了！';
+    $('fbTitle').style.color = '';
+    $('fbExp').classList.add('show');
+    $('fbBreak').style.display = 'none';
+    if (combo >= 2) {
+      $('fbCombo').classList.add('show');
+      $('fbComboX').textContent = c.emoji + ' ×' + combo;
+      $('fbComboTag').textContent = c.tag;
+      $('fbHint').style.display = c.toNext > 0 ? 'block' : 'none';
+      $('fbHint').textContent = '再连对 ' + c.toNext + ' 题，进入「' + c.nextName + '」';
+    } else {
+      $('fbCombo').classList.remove('show');
+      $('fbHint').style.display = 'none';
+    }
+
+    // 爆发浮层
+    if (combo >= 2) {
+      pop = pop === 'a' ? 'b' : 'a';
+      const cb = $('cb');
+      cb.className = 'cb tier-' + c.tier + (c.isMilestone ? ' milestone' : '') + ' pop-' + pop;
+      $('cbEmoji').textContent = c.emoji;
+      $('cbNum').textContent = '×' + combo;
+      $('cbTag').textContent = c.tag;
+      $('cbTip').textContent = c.tip;
+      $('cbNext').style.display = c.toNext > 0 ? 'block' : 'none';
+      $('cbNext').textContent = '再 ' + c.toNext + ' 连 → ' + c.nextName;
+      const burst = $('burst');
+      burst.classList.add('show');
+      clearTimeout(window.__bt);
+      window.__bt = setTimeout(() => burst.classList.remove('show'), 1300);
+    }
+    $('bar').style.width = Math.min(100, 45 + combo * 4) + '%';
+  } else {
+    const broken = combo;
+    combo = 0;
+    $('footer').className = 'footer bad';
+    $('fbIcon').style.display = 'flex';
+    $('fbIcon').textContent = '✕';
+    $('fbTitle').textContent = '再看看解析';
+    $('fbCombo').classList.remove('show');
+    $('fbHint').style.display = 'none';
+    $('fbExp').classList.add('show');
+    $('burst').classList.remove('show');
+    $('pill').classList.remove('show');
+    if (broken >= 2) {
+      $('fbBreak').style.display = 'block';
+      $('fbBreak').textContent = breakCopy(broken);
+    } else {
+      $('fbBreak').style.display = 'none';
+    }
+  }
+  lockOptions(ok);
+  $('now').textContent = combo;
+  $('best').textContent = best;
+}
+
+function reset() {
+  combo = 0; best = 0;
+  $('now').textContent = 0;
+  $('best').textContent = 0;
+  $('pill').classList.remove('show');
+  $('burst').classList.remove('show');
+  $('fbCombo').classList.remove('show');
+  $('fbHint').style.display = 'none';
+  $('fbBreak').style.display = 'none';
+  $('fbExp').classList.remove('show');
+  $('footer').className = 'footer';
+  $('fbIcon').style.display = 'none';
+  $('fbTitle').textContent = '选一个选项，立即判分';
+  $('fbTitle').style.color = '#8A8A8A';
+  ['A','B','C','D'].forEach(k => $('opt' + k).classList.remove('correct','wrong'));
+  $('bar').style.width = '45%';
+}
+reset();
+$('fbTitle').textContent = '选一个选项，立即判分';
+
+// 截图/分享用：?demo=4 直接把界面定格在某一连的爆发状态
+const qs = new URLSearchParams(location.search);
+if (qs.has('demo')) {
+  const n = Math.max(2, Math.min(20, Number(qs.get('demo')) || 4));
+  for (let i = 0; i < n; i++) answer(true);
+  const burst = $('burst');
+  burst.classList.add('show');
+  const cb = $('cb');
+  cb.style.animation = 'none';
+  cb.style.opacity = '1';
+  cb.style.transform = 'none';
+  clearTimeout(window.__bt);
+}
+</script>
+</body>
+</html>

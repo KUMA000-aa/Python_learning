@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>皮肤系统 · 7 套配色预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 26px 20px 70px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F1F2F5;
+    color: #2B2B2B;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  /* ---------- 页头 ---------- */
+  .head { margin-bottom: 22px; }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { font-size: 12.5px; color: #7C7C7C; line-height: 1.75; max-width: 760px; }
+  .sub b { color: #3C3C3C; }
+  .hint-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .hint-chip {
+    font-size: 11px; padding: 5px 10px; border-radius: 999px;
+    background: #fff; color: #6E6E6E; border: 1px solid #E8E8EC;
+  }
+
+  h2 { font-size: 13.5px; color: #5E5E5E; margin: 30px 0 12px; font-weight: 800; letter-spacing: .3px; }
+  h2 span { font-weight: 500; color: #9C9C9C; margin-left: 8px; font-size: 12px; }
+
+  /* ---------- 皮肤卡（一屏小样） ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 18px; }
+
+  .skin-card { background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 8px 22px rgba(16, 24, 40, .07); }
+  .skin-card.locked .mini { filter: saturate(.92); }
+  .skin-meta { display: flex; align-items: center; margin-top: 11px; padding: 0 3px 2px; }
+  .skin-emoji { font-size: 15px; margin-right: 6px; }
+  .skin-name { font-size: 13.5px; font-weight: 800; }
+  .skin-rarity {
+    margin-left: auto; font-size: 10px; font-weight: 800; padding: 2.5px 8px; border-radius: 7px;
+  }
+  .skin-foot {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 5px; padding: 0 3px; font-size: 10.5px; color: #9A9A9A; min-height: 16px;
+  }
+  .skin-foot > span:first-child {
+    flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .skin-state { margin-left: auto; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .skin-state.on { color: #2E9E00; }
+
+  /* ---------- 手机小样（全部用 CSS 变量驱动） ---------- */
+  .app {
+    --bg: #F7F7F9; --card: #fff; --text: #3C3C3C; --sub: #6E6E6E; --muted: #A8A8A8;
+    --line: #F0F0F0; --track: #EFEFEF; --p: #58CC02; --pd: #46A302; --ps: #EFF9E6;
+    --accent: #FFC800; --onp: #fff; --hf: #58CC02; --ht: #37A000; --htx: #fff;
+    --hb: rgba(255,255,255,.22); --glow: rgba(88,204,2,.10);
+    position: relative; border-radius: 16px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-size: 10.5px; line-height: 1.45;
+    display: flex; flex-direction: column;
+    height: 336px;
+  }
+  .app::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 190px;
+    background: radial-gradient(120% 60% at 50% 0%, var(--glow), transparent 72%);
+    pointer-events: none;
+  }
+  .screen { position: relative; flex: 1; padding: 9px 9px 0; overflow: hidden; }
+
+  /* hero */
+  .hero {
+    border-radius: 12px; padding: 10px 11px 9px;
+    background: linear-gradient(135deg, var(--hf), var(--ht));
+    border: 1px solid var(--hb);
+    color: var(--htx);
+    box-shadow: 0 6px 14px var(--glow);
+  }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .hero-title { font-size: 12px; font-weight: 800; letter-spacing: .3px; }
+  .hero-pct { font-size: 15px; font-weight: 800; line-height: 1; }
+  .hero-pct i { font-size: 8px; font-style: normal; opacity: .85; }
+  .hero-sub { font-size: 8.5px; opacity: .88; margin-top: 3px; }
+  .bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); margin-top: 7px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 100%; border-radius: 3px; background: var(--htx); }
+  .hero-stats { display: flex; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.22); }
+  .hstat { flex: 1; text-align: center; }
+  .hstat b { font-size: 9.5px; font-weight: 800; display: block; }
+  .hstat span { font-size: 7.5px; opacity: .78; }
+  .lv-strip { display: flex; align-items: center; margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(255,255,255,.22); }
+  .lv-badge {
+    height: 13px; padding: 0 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.8);
+    display: flex; align-items: center; font-size: 7.5px; font-weight: 900; background: #6E7B8B;
+  }
+  .lv-tier { margin-left: 4px; font-size: 7.5px; font-weight: 800; opacity: .95; }
+  .lv-bar { flex: 1; height: 4px; margin: 0 5px; border-radius: 2px; background: rgba(255,255,255,.7); overflow: hidden; }
+  .lv-fill { height: 100%; width: 58%; border-radius: 2px; background: var(--p); }
+  .lv-text { font-size: 7.5px; opacity: .9; }
+
+  /* 继续学习 */
+  .cont {
+    margin-top: 7px; display: flex; align-items: center; gap: 7px;
+    padding: 7px 9px; border-radius: 12px;
+    background: var(--card); border: 1.5px solid var(--line);
+  }
+  .cont-icon {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--p); color: var(--onp);
+    display: flex; align-items: center; justify-content: center; font-size: 8px; flex-shrink: 0;
+  }
+  .cont-main { flex: 1; min-width: 0; }
+  .cont-title { font-size: 9.5px; font-weight: 800; }
+  .cont-sub { font-size: 8px; color: var(--muted); margin-top: 1px; }
+  .cont-cta {
+    padding: 3px 9px; border-radius: 999px; background: var(--p); color: var(--onp);
+    font-size: 8px; font-weight: 800; box-shadow: 0 2px 0 var(--pd); flex-shrink: 0;
+  }
+
+  /* 关卡卡 */
+  .course { margin-top: 7px; padding: 8px 8px 9px; border-radius: 12px; background: var(--card); }
+  .course-title { font-size: 9.5px; font-weight: 800; padding: 0 2px; }
+  .unit-head {
+    margin-top: 6px; padding: 4px 8px; border-radius: 8px 8px 0 0; color: #fff;
+    background: var(--p); display: flex; justify-content: space-between; align-items: center;
+    font-size: 8px; font-weight: 700;
+  }
+  .unit-head span { opacity: .9; font-weight: 500; }
+  .unit-bar { height: 3px; background: var(--track); border-radius: 0 0 3px 3px; overflow: hidden; }
+  .unit-bar i { display: block; height: 100%; width: 50%; background: var(--p); }
+  .path { display: flex; align-items: flex-start; justify-content: space-around; padding: 9px 0 2px; }
+  .node-wrap { width: 33%; display: flex; flex-direction: column; align-items: center; }
+  .node {
+    width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: var(--onp);
+    background: var(--p); box-shadow: 0 3px 0 var(--pd);
+  }
+  .node.doing { background: var(--card); border: 2px solid var(--p); color: var(--p); box-shadow: 0 3px 0 var(--ps); }
+  .node.todo { background: var(--track); color: var(--muted); box-shadow: 0 3px 0 var(--line); }
+  .app.dark .node.todo { color: var(--sub); }
+  .node-t { margin-top: 4px; font-size: 7px; color: var(--sub); text-align: center; }
+  .stars { margin-top: 2px; font-size: 7px; letter-spacing: .5px; color: var(--line); }
+  .stars b { color: var(--accent); font-weight: 400; }
+
+  /* 我的页 */
+  .me-hero { display: flex; align-items: center; gap: 9px; padding: 4px 2px 0; }
+  .av { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
+  .av-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2.5px solid var(--p); }
+  .av-face {
+    position: absolute; inset: 2px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; background: linear-gradient(135deg, var(--hf), var(--ht)); color: var(--htx);
+  }
+  .av-lv {
+    position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
+    padding: 0 5px; border-radius: 999px; font-size: 6.5px; font-weight: 900;
+    background: var(--p); color: var(--onp); border: 1.5px solid var(--card);
+  }
+  .me-main { flex: 1; min-width: 0; }
+  .me-name { font-size: 12px; font-weight: 800; }
+  .me-tags { display: flex; align-items: center; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+  .tag-title { font-size: 7.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: var(--ps); color: var(--p); }
+  .tag-soft { font-size: 7.5px; color: var(--muted); }
+  .me-exp { margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+  .me-track { flex: 1; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .me-fill { height: 100%; width: 62%; border-radius: 2px; background: var(--p); }
+  .me-num { font-size: 7px; color: var(--muted); }
+  .me-hint { margin-top: 3px; font-size: 7.5px; color: var(--muted); }
+
+  .panel { margin-top: 7px; padding: 8px 9px; border-radius: 12px; background: var(--card); }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .panel-title { font-size: 9px; font-weight: 800; }
+  .panel-sub { font-size: 7.5px; color: var(--muted); }
+  .frames { display: flex; margin-top: 6px; }
+  .fr { width: 25%; display: flex; flex-direction: column; align-items: center; }
+  .fr-ring {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: var(--card);
+    display: flex; align-items: center; justify-content: center; font-size: 10px;
+  }
+  .fr.on .fr-ring { border-color: var(--p); box-shadow: 0 0 0 2px var(--ps); }
+  .fr-name { margin-top: 3px; font-size: 6.5px; color: var(--muted); }
+  .fr.on .fr-name { color: var(--p); font-weight: 800; }
+
+  .skin-row { display: flex; margin-top: 6px; }
+  .sd { width: 14.28%; display: flex; flex-direction: column; align-items: center; }
+  .sd-dot { width: 15px; height: 15px; border-radius: 50%; }
+  .sd.on .sd-dot { box-shadow: 0 0 0 2px var(--p); }
+  .sd-n { margin-top: 2px; font-size: 6px; color: var(--muted); }
+
+  .stats4 { display: flex; margin-top: 7px; }
+  .stats4 > div { flex: 1; text-align: center; }
+  .stats4 b { display: block; font-size: 10px; font-weight: 800; color: var(--text); }
+  .stats4 span { font-size: 7px; color: var(--muted); }
+
+  /* 答题页 */
+  .quiz-top { display: flex; align-items: center; gap: 7px; padding: 2px 1px 0; }
+  .quiz-x { font-size: 11px; color: var(--muted); }
+  .quiz-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
+  .quiz-bar i { display: block; height: 100%; width: 40%; background: var(--p); }
+  .quiz-count { font-size: 7.5px; color: var(--muted); font-weight: 700; }
+  .quiz-type { margin-top: 8px; font-size: 7.5px; color: var(--p); font-weight: 800; }
+  .quiz-stem { margin-top: 4px; font-size: 11px; font-weight: 700; line-height: 1.5; color: var(--text); }
+  .opt {
+    margin-top: 6px; display: flex; align-items: center; gap: 7px;
+    padding: 7px 8px; border-radius: 10px; background: var(--card); border: 1.5px solid var(--line);
+  }
+  .opt.sel { border-color: var(--p); background: var(--ps); }
+  .opt-let {
+    width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-size: 7.5px; font-weight: 800; color: var(--muted);
+    flex-shrink: 0;
+  }
+  .opt.sel .opt-let { background: var(--p); border-color: var(--p); color: var(--onp); }
+  .opt-t { font-size: 9px; color: var(--text); }
+  .opt.sel .opt-t { color: var(--p); font-weight: 700; }
+  .fb {
+    margin-top: auto; padding: 8px 9px 9px; background: var(--ps);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .fb-row { display: flex; align-items: center; gap: 6px; }
+  .fb-icon {
+    width: 15px; height: 15px; border-radius: 50%; background: var(--p); color: var(--onp);
+    display: flex; align-items: center; justify-content: center; font-size: 8px; flex-shrink: 0;
+  }
+  .fb-title { font-size: 9.5px; font-weight: 800; color: var(--p); }
+  .fb-line { font-size: 8px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+  .btn {
+    margin-top: 7px; height: 24px; border-radius: 999px; background: var(--p); color: var(--onp);
+    display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800;
+    box-shadow: 0 3px 0 var(--pd);
+  }
+
+  /* tabbar */
+  .tabs {
+    display: flex; padding: 5px 0 6px; background: var(--card); border-top: 1px solid var(--line);
+  }
+  .tab { flex: 1; text-align: center; }
+  .tab i { font-size: 11px; font-style: normal; display: block; filter: grayscale(.6); opacity: .55; }
+  .tab span { font-size: 6.5px; color: var(--muted); }
+  .tab.on i { filter: none; opacity: 1; }
+  .tab.on span { color: var(--p); font-weight: 800; }
+
+  /* ---------- 详情区 ---------- */
+  .detail { background: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 8px 24px rgba(16,24,40,.07); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 7px 12px 7px 9px; border-radius: 999px; border: 1.5px solid #EBEBEF; background: #fff;
+    font-size: 11.5px; font-weight: 700; color: #5E5E5E; transition: .18s;
+  }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .chip:hover { border-color: #D8D8E0; }
+  .chip.on { border-color: #2B2B2B; color: #1F1F1F; box-shadow: 0 3px 10px rgba(0,0,0,.07); }
+  .chip small { font-weight: 500; color: #AAAAB4; font-size: 10px; }
+
+  .stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } }
+
+  .stage-col { }
+  .stage-label { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; padding-left: 3px; }
+  .stage-label b { font-size: 12px; }
+  .stage-label i { font-style: normal; font-size: 10px; color: #A0A0A8; }
+  .app.big { height: 462px; font-size: 12px; border-radius: 20px; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ECECF0; }
+  .sw { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #8A8A92; }
+  .sw i { width: 13px; height: 13px; border-radius: 4px; border: 1px solid rgba(0,0,0,.06); display: block; }
+
+  .note {
+    margin-top: 26px; padding: 14px 16px; border-radius: 14px; background: #fff;
+    border: 1px solid #ECECF0; font-size: 11.5px; color: #767680; line-height: 1.85;
+  }
+  .note b { color: #3C3C3C; }
+  .note code {
+    background: #F4F4F7; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; color: #5E5E66;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>皮肤系统 · 7 套配色</h1>
+    <div class="sub">
+      皮肤改的是<b>整个界面的观感</b>：页面底色、卡片、主色、顶部 hero 渐变、导航栏、底部 tabbar。
+      后端只下发一套色板令牌（<code>tokens</code>），前端把它转成 CSS 变量挂到页面根节点，所以加皮肤不用改任何页面样式。
+      下面每一屏都是用该皮肤的真实色板渲染的，不是贴图。
+    </div>
+    <div class="hint-row">
+      <div class="hint-chip">7 套 · 5 浅色 + 2 深色</div>
+      <div class="hint-chip">等级解锁 6 套 · 满星限定 1 套</div>
+      <div class="hint-chip">答题页对错反馈色不跟皮肤走（保证可读）</div>
+    </div>
+  </div>
+
+  <h2>一、每套皮肤长什么样 <span>学习首页 · 实际比例缩小</span></h2>
+  <div class="gallery" id="gallery"></div>
+
+  <h2>二、切到具体某一套 <span>学习 / 我的 / 答题 三个页面同一套配色</span></h2>
+  <div class="detail">
+    <div class="chips" id="chips"></div>
+    <div class="stage" id="stage"></div>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <div class="note">
+    <b>实现说明</b><br>
+    · 色板令牌共 20 个：<code>bg / card / text / sub / muted / line / track / primary / primary_dark / primary_soft / accent / on_primary / hero_from / hero_to / hero_text / hero_border / glow / nav / nav_text</code><br>
+    · 页面根节点挂 <code>style="--sk-primary:#58CC02; ..."</code>，WXSS 里写 <code>var(--sk-primary, 兜底值)</code><br>
+    · 深色皮肤（赛博夜 / 曜金）连卡片、正文、分割线一起反向，所以不会出现「深底浅卡片里黑字」<br>
+    · 解锁条件：等级款达到 <code>min_level</code>；限定款「极光」要求全部关卡 3 星通关（当前演示账号 6/6 星，已解锁）<br>
+    · 换皮肤只改 <code>users.skin</code> 一个字段，成绩、经验、头像框都不受影响
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 色板：与后端 app/core/skins.py 一一对应
+// ============================================================
+const SKINS = [
+  {
+    id: 'classic', name: '原野绿', emoji: '🌿', rarity: '普通', rarityColor: '#8A94A6', rarityBg: '#F2F4F7',
+    unlock: 'Lv1 默认', unlocked: true, equipped: true, dark: false,
+    desc: '最耐看的一套，绿白搭配不刺眼',
+    tokens: { bg:'#F7F7F9', card:'#FFFFFF', border:'#EFF1F3', text:'#3C3C3C', sub:'#6E6E6E', muted:'#A8A8A8', line:'#F0F0F0', track:'#EFEFEF', primary:'#58CC02', primary_dark:'#46A302', primary_soft:'#EFF9E6', accent:'#FFC800', on_primary:'#FFFFFF', hero_from:'#58CC02', hero_to:'#37A000', hero_text:'#FFFFFF', hero_border:'rgba(255,255,255,.22)', glow:'rgba(88,204,2,.10)', nav:'#4BB802' }
+  },
+  {
+    id: 'ocean', name: '深海蓝', emoji: '🌊', rarity: '普通', rarityColor: '#1CB0F6', rarityBg: '#E8F6FF',
+    unlock: 'Lv2 解锁', unlocked: true, dark: false,
+    desc: '蓝青渐变像下潜到海底，晚上推关卡很静',
+    tokens: { bg:'#F0F6FC', card:'#FFFFFF', border:'#E2EEF8', text:'#1F2D3D', sub:'#5B7285', muted:'#93A6B6', line:'#E8F0F7', track:'#E6EFF7', primary:'#1CB0F6', primary_dark:'#1489C4', primary_soft:'#E6F5FE', accent:'#17C3B2', on_primary:'#FFFFFF', hero_from:'#2AA9F0', hero_to:'#0A4F86', hero_text:'#FFFFFF', hero_border:'rgba(255,255,255,.22)', glow:'rgba(28,176,246,.12)', nav:'#0F7FD0' }
+  },
+  {
+    id: 'sakura', name: '樱花粉', emoji: '🌸', rarity: '稀有', rarityColor: '#1CB0F6', rarityBg: '#E8F6FF',
+    unlock: 'Lv4 解锁', unlocked: false, dark: false,
+    desc: '粉白配色配暖橙星星，答错也不会太有压力',
+    tokens: { bg:'#FFF4F8', card:'#FFFFFF', border:'#FBE4EC', text:'#3E2A33', sub:'#7A5B67', muted:'#B294A0', line:'#FBEAF0', track:'#FBE6EE', primary:'#FF5E93', primary_dark:'#E13E76', primary_soft:'#FFEAF1', accent:'#FFB86B', on_primary:'#FFFFFF', hero_from:'#FF8FB0', hero_to:'#E2467C', hero_text:'#FFFFFF', hero_border:'rgba(255,255,255,.28)', glow:'rgba(255,94,147,.12)', nav:'#F0558A' }
+  },
+  {
+    id: 'parchment', name: '羊皮卷', emoji: '📜', rarity: '稀有', rarityColor: '#1CB0F6', rarityBg: '#E8F6FF',
+    unlock: 'Lv6 解锁', unlocked: false, dark: false,
+    desc: '牛皮纸底 + 棕墨主色，像在翻旧手册',
+    tokens: { bg:'#F4EADA', card:'#FFFBF2', border:'#EADFC8', text:'#43331F', sub:'#7A6448', muted:'#A89577', line:'#EDE2CC', track:'#E8DCC5', primary:'#B0722F', primary_dark:'#8C5620', primary_soft:'#F8EEDC', accent:'#C0392B', on_primary:'#FFF9EE', hero_from:'#C68F55', hero_to:'#7E5122', hero_text:'#FFF8EA', hero_border:'rgba(255,248,234,.28)', glow:'rgba(169,116,63,.14)', nav:'#9A6226' }
+  },
+  {
+    id: 'aurora', name: '极光', emoji: '🌌', rarity: '限定', rarityColor: '#FF5E93', rarityBg: '#FFEDF3',
+    unlock: '全关 3 星', unlocked: true, dark: false,
+    desc: '紫到青的极光渐变，满星才拿得到',
+    tokens: { bg:'#F3F0FF', card:'#FFFFFF', border:'#E7E2FB', text:'#2C2545', sub:'#635B85', muted:'#9C95BC', line:'#EDE9FB', track:'#EAE5FA', primary:'#7C5CFF', primary_dark:'#5B3FD6', primary_soft:'#F0EBFF', accent:'#00D4C8', on_primary:'#FFFFFF', hero_from:'#8B5CF6', hero_to:'#12B5C9', hero_text:'#FFFFFF', hero_border:'rgba(255,255,255,.26)', glow:'rgba(124,92,255,.14)', nav:'#6D4BE8' }
+  },
+  {
+    id: 'cyber', name: '赛博夜', emoji: '🌃', rarity: '史诗', rarityColor: '#A855F7', rarityBg: '#F4EBFF',
+    unlock: 'Lv9 解锁', unlocked: false, dark: true,
+    desc: '深底 + 电光蓝，夜间刷题专用',
+    tokens: { bg:'#0D0F16', card:'#161A25', border:'#242A3A', text:'#E9EFFA', sub:'#9AA6C0', muted:'#6D7896', line:'#232938', track:'#1E2431', primary:'#4C6FFF', primary_dark:'#2F4EDC', primary_soft:'#1A2340', accent:'#00E5FF', on_primary:'#FFFFFF', hero_from:'#2A2168', hero_to:'#0B0E18', hero_text:'#EAF6FF', hero_border:'rgba(0,229,255,.35)', glow:'rgba(0,229,255,.10)', nav:'#10141F' }
+  },
+  {
+    id: 'royal', name: '曜金', emoji: '👑', rarity: '传说', rarityColor: '#E0A100', rarityBg: '#FFF7E0',
+    unlock: 'Lv13 解锁', unlocked: false, dark: true,
+    desc: '黑底描金边，段位越高越压得住',
+    tokens: { bg:'#100E0A', card:'#1A1712', border:'#2A241A', text:'#F5EEDC', sub:'#B9AE93', muted:'#877C63', line:'#262117', track:'#221D14', primary:'#B5820A', primary_dark:'#8A6104', primary_soft:'#241E12', accent:'#F2C14E', on_primary:'#FFF6DF', hero_from:'#3A2A12', hero_to:'#14100A', hero_text:'#F7EDD6', hero_border:'rgba(242,193,78,.40)', glow:'rgba(232,185,58,.10)', nav:'#100E0A' }
+  },
+];
+
+// ============================================================
+// 把色板拼成 CSS 变量串
+// ============================================================
+const VARNAME = {
+  bg:'--bg', card:'--card', text:'--text', sub:'--sub', muted:'--muted', line:'--line',
+  track:'--track', primary:'--p', primary_dark:'--pd', primary_soft:'--ps', accent:'--accent',
+  on_primary:'--onp', hero_from:'--hf', hero_to:'--ht', hero_text:'--htx', hero_border:'--hb',
+  glow:'--glow',
+};
+function varsOf(skin) {
+  return Object.keys(VARNAME).filter(k => skin.tokens[k]).map(k => `${VARNAME[k]}:${skin.tokens[k]}`).join(';');
+}
+function hexRgba(hex, a) {
+  const h = hex.replace('#', '');
+  const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const n = parseInt(v, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+// ============================================================
+// 三个页面的模板
+// ============================================================
+function heroBlock(skin, compact) {
+  return `
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-title">🐍 Python 学习</div>
+        <div class="hero-pct">100<i>%</i></div>
+      </div>
+      <div class="hero-sub">全部通关！你已经把这门课吃透了 🎉</div>
+      <div class="bar"><div class="bar-fill"></div></div>
+      ${compact ? '' : `
+      <div class="hero-stats">
+        <div class="hstat"><b>2/2</b><span>已通关</span></div>
+        <div class="hstat"><b>6/6</b><span>星星</span></div>
+        <div class="hstat"><b>100</b><span>平均分</span></div>
+        <div class="hstat"><b>5</b><span>挑战次数</span></div>
+      </div>`}
+      <div class="lv-strip">
+        <div class="lv-badge">🥇 Lv3</div>
+        <div class="lv-tier">黑铁 Ⅲ</div>
+        <div class="lv-bar"><div class="lv-fill"></div></div>
+        <div class="lv-text">250/368</div>
+      </div>
+    </div>`;
+}
+
+function statsPanel() {
+  return `
+    <div class="panel" style="margin-top:7px">
+      <div class="panel-head">
+        <div class="panel-title">本周概览</div>
+        <div class="panel-sub">连续 5 天</div>
+      </div>
+      <div class="stats4">
+        <div><b>92%</b><span>正确率</span></div>
+        <div><b>6/6</b><span>星星</span></div>
+        <div><b>470</b><span>累计经验</span></div>
+        <div><b>5</b><span>答题次数</span></div>
+      </div>
+    </div>`;
+}
+
+function learnScreen(skin, big) {
+  return `
+    <div class="screen">
+      ${heroBlock(skin, true)}
+      <div class="cont">
+        <div class="cont-icon">▶</div>
+        <div class="cont-main">
+          <div class="cont-title">继续学习</div>
+          <div class="cont-sub">列表推导式与生成器</div>
+        </div>
+        <div class="cont-cta">开始</div>
+      </div>
+      ${big ? statsPanel() : ''}
+      <div class="course">
+        <div class="course-title">Python 基础</div>
+        <div class="unit-head">变量与数据类型 <span>2/2 关</span></div>
+        <div class="unit-bar"><i></i></div>
+        <div class="path">
+          <div class="node-wrap">
+            <div class="node">👑</div>
+            <div class="node-t">认识变量</div>
+            <div class="stars"><b>★★★</b></div>
+          </div>
+          <div class="node-wrap">
+            <div class="node">👑</div>
+            <div class="node-t">字符串拼接</div>
+            <div class="stars"><b>★★★</b></div>
+          </div>
+          <div class="node-wrap">
+            <div class="node todo">3</div>
+            <div class="node-t">类型转换</div>
+            <div class="stars">★★★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${tabbar(skin, 'index')}`;
+}
+
+function meScreen(skin, big) {
+  const frames = [
+    { e: '🥉', n: '素铁环', on: false },
+    { e: '🥈', n: '银纹环', on: true },
+    { e: '🥇', n: '金纹环', on: false },
+    { e: '💎', n: '翡翠环', on: false },
+  ];
+  return `
+    <div class="screen">
+      <div class="me-hero">
+        <div class="av">
+          <div class="av-ring"></div>
+          <div class="av-face">🐍</div>
+          <div class="av-lv">Lv3</div>
+        </div>
+        <div class="me-main">
+          <div class="me-name">Python 学习者</div>
+          <div class="me-tags">
+            <span class="tag-title">Lv3 · 黑铁 Ⅲ</span>
+            <span class="tag-soft">银纹环 · ${skin.name}</span>
+          </div>
+          <div class="me-exp">
+            <div class="me-track"><div class="me-fill"></div></div>
+            <div class="me-num">250/368</div>
+          </div>
+          <div class="me-hint">距 Lv4「黑铁 Ⅱ」还差 118 EXP</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">头像框</div>
+          <div class="panel-sub">8 个 · 4 已解锁</div>
+        </div>
+        <div class="frames">
+          ${frames.map(f => `
+            <div class="fr ${f.on ? 'on' : ''}">
+              <div class="fr-ring">${f.e}</div>
+              <div class="fr-name">${f.on ? '使用中' : f.n}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">皮肤</div>
+          <div class="panel-sub">${skin.name} · 3/7 已解锁</div>
+        </div>
+        <div class="skin-row">
+          ${SKINS.map(s => `
+            <div class="sd ${s.id === skin.id ? 'on' : ''}">
+              <div class="sd-dot" style="background:linear-gradient(135deg,${s.tokens.hero_from},${s.tokens.hero_to});opacity:${s.unlocked ? 1 : .4}"></div>
+              <div class="sd-n">${s.unlocked ? s.name : '🔒'}</div>
+            </div>`).join('')}
+        </div>
+        <div class="panel-sub" style="margin-top:5px">去皮肤图鉴挑一套 ›</div>
+      </div>
+
+      <div class="cont" style="margin-top:auto">
+        <div class="cont-icon" style="background:var(--ps);color:var(--p)">📝</div>
+        <div class="cont-main">
+          <div class="cont-title">2 道错题待订正</div>
+          <div class="cont-sub">点进去可以原地重做</div>
+        </div>
+        <div class="cont-cta" style="background:var(--ps);color:var(--p);box-shadow:none">去订正</div>
+      </div>
+    </div>
+    ${tabbar(skin, 'profile')}`;
+}
+
+function quizScreen(skin) {
+  return `
+    <div class="screen" style="display:flex;flex-direction:column;padding-bottom:9px">
+      <div class="quiz-top">
+        <div class="quiz-x">✕</div>
+        <div class="quiz-bar"><i></i></div>
+        <div class="quiz-count">3/3</div>
+      </div>
+      <div class="quiz-type">单选题 · 3 连击 🔥</div>
+      <div class="quiz-stem">下面哪个写法能正确创建一个空列表？</div>
+      <div class="opt sel">
+        <div class="opt-let">A</div>
+        <div class="opt-t">[ ]</div>
+      </div>
+      <div class="opt">
+        <div class="opt-let">B</div>
+        <div class="opt-t">{ }</div>
+      </div>
+      <div class="opt">
+        <div class="opt-let">C</div>
+        <div class="opt-t">( )</div>
+      </div>
+      <div class="fb">
+        <div class="fb-row"><div class="fb-icon">✓</div><div class="fb-title">完全正确</div></div>
+        <div class="fb-line">[ ] 是列表，{ } 是字典，( ) 是元组。再连对 2 题进下一档连击。</div>
+        <div class="btn">继续</div>
+      </div>
+    </div>`;
+}
+
+function tabbar(skin, active) {
+  const tabs = [
+    { k: 'index', i: '📚', t: '学习' },
+    { k: 'rank', i: '🏆', t: '排行' },
+    { k: 'review', i: '📝', t: '错题' },
+    { k: 'profile', i: '🐍', t: '我的' },
+  ];
+  return `<div class="tabs">${tabs.map(t => `
+    <div class="tab ${t.k === active ? 'on' : ''}"><i>${t.i}</i><span>${t.t}</span></div>`).join('')}</div>`;
+}
+
+// ============================================================
+// 渲染
+// ============================================================
+function renderGallery() {
+  document.getElementById('gallery').innerHTML = SKINS.map(skin => `
+    <div class="skin-card ${skin.unlocked ? '' : 'locked'}">
+      <div class="app mini ${skin.dark ? 'dark' : ''}" style="${varsOf(skin)}">${learnScreen(skin, false)}</div>
+      <div class="skin-meta">
+        <span class="skin-emoji">${skin.emoji}</span>
+        <span class="skin-name">${skin.name}</span>
+        <span class="skin-rarity" style="color:${skin.rarityColor};background:${skin.rarityBg}">${skin.rarity}</span>
+      </div>
+      <div class="skin-foot">
+        <span>${skin.desc}</span>
+        <span class="skin-state ${skin.equipped ? 'on' : ''}">${skin.equipped ? '✓ 使用中' : (skin.unlocked ? '已解锁' : '🔒 ' + skin.unlock)}</span>
+      </div>
+    </div>`).join('');
+}
+
+let currentId = 'classic';
+
+function renderDetail(id) {
+  currentId = id;
+  const skin = SKINS.filter(s => s.id === id)[0];
+
+  document.getElementById('chips').innerHTML = SKINS.map(s => `
+    <div class="chip ${s.id === id ? 'on' : ''}" data-id="${s.id}">
+      <span class="dot" style="background:linear-gradient(135deg,${s.tokens.hero_from},${s.tokens.hero_to})"></span>
+      ${s.emoji} ${s.name}
+      <small>${s.unlocked ? s.unlock : '🔒 ' + s.unlock}</small>
+    </div>`).join('');
+
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="stage-col">
+      <div class="stage-label"><b>学习</b><i>hero 渐变 / 卡片 / 关卡节点</i></div>
+      <div class="app big ${skin.dark ? 'dark' : ''}" style="${varsOf(skin)}">${learnScreen(skin, true)}</div>
+    </div>
+    <div class="stage-col">
+      <div class="stage-label"><b>我的</b><i>头像环 / 经验条 / 皮肤缩略</i></div>
+      <div class="app big ${skin.dark ? 'dark' : ''}" style="${varsOf(skin)}">${meScreen(skin, true)}</div>
+    </div>
+    <div class="stage-col">
+      <div class="stage-label"><b>答题</b><i>选项 / 反馈条 / 主按钮</i></div>
+      <div class="app big ${skin.dark ? 'dark' : ''}" style="${varsOf(skin)}">${quizScreen(skin)}</div>
+    </div>`;
+
+  document.getElementById('swatches').innerHTML = [
+    ['底色', 'bg'], ['卡片', 'card'], ['主色', 'primary'], ['主色暗', 'primary_dark'],
+    ['浅底', 'primary_soft'], ['强调', 'accent'], ['正文', 'text'], ['次要', 'sub'],
+    ['更淡', 'muted'], ['分割线', 'line'], ['进度槽', 'track'],
+  ].map(([label, key]) => `
+    <div class="sw"><i style="background:${skin.tokens[key]}"></i>${label} ${skin.tokens[key]}</div>`).join('');
+
+  document.getElementById('chips').querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => renderDetail(el.dataset.id));
+  });
+}
+
+renderGallery();
+renderDetail('classic');
+document.querySelectorAll('.skin-card').forEach((card, i) => {
+  card.style.cursor = 'pointer';
+  card.addEventListener('click', () => {
+    renderDetail(SKINS[i].id);
+    document.querySelector('.detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ============================================================
+// 深链：?skin=cyber 直接看某套；?only=detail / gallery 只看一半（截图用）
+// ============================================================
+(function () {
+  const params = new URLSearchParams(location.search);
+  const pick = params.get('skin');
+  if (pick && SKINS.some(s => s.id === pick)) {
+    renderDetail(pick);
+  }
+  const only = params.get('only');
+  if (only === 'detail') {
+    document.querySelector('.gallery').style.display = 'none';
+    document.querySelectorAll('h2')[0].style.display = 'none';
+  } else if (only === 'gallery') {
+    document.querySelector('.detail').style.display = 'none';
+    document.querySelectorAll('h2')[1].style.display = 'none';
+    document.querySelectorAll('h2')[0].style.marginTop = '0';
+  }
+})();
+
+</script>
+</body>
+</html>

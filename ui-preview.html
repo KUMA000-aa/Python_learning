@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 学习小程序 · 前端改版预览</title>
+<style>
+  /* 外层是暗色承载页，里面的手机屏是小程序真实配色（rpx 按 375px 宽换算：1rpx = 0.5px） */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 24px 60px;
+    background: #16181d; color: #e8eaed;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .head { max-width: 1280px; margin: 0 auto 36px; }
+  .head h1 { font-size: 26px; margin: 0 0 10px; font-weight: 700; }
+  .head p { margin: 0; color: #9aa0a6; font-size: 14px; line-height: 1.7; }
+  .head code { background: #26292f; padding: 2px 6px; border-radius: 4px; color: #7ee08a; font-size: 13px; }
+  .stage { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+  .slot { width: 375px; }
+  .slot-title { text-align: center; font-size: 13px; color: #8ab4f8; font-weight: 700; margin-bottom: 12px; letter-spacing: 1px; }
+  .phone {
+    width: 375px; height: 760px; background: #fff; border-radius: 34px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5), 0 0 0 8px #23262c;
+    position: relative; display: flex; flex-direction: column;
+  }
+  .navbar {
+    height: 78px; background: #58CC02; color: #fff; display: flex; align-items: flex-end;
+    justify-content: center; padding-bottom: 10px; font-size: 17px; font-weight: 600; flex-shrink: 0;
+  }
+  .screen { flex: 1; overflow-y: auto; background: #F7F7F9; position: relative; }
+  .screen::-webkit-scrollbar { width: 0; }
+  .screen.white { background: #fff; }
+
+  /* ---------- 首页 ---------- */
+  .page { padding: 16px; }
+  .hero { background: linear-gradient(135deg,#58CC02 0%,#37A000 100%); border-radius: 18px; padding: 20px 20px 16px; color: #fff; box-shadow: 0 8px 18px rgba(88,204,2,.22); }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .hero-title { font-size: 21px; font-weight: 800; }
+  .hero-pct { font-size: 26px; font-weight: 800; line-height: 1; }
+  .pct-unit { font-size: 12px; font-weight: 600; opacity: .85; }
+  .hero-sub { font-size: 12px; opacity: .88; margin-top: 5px; }
+  .bar { height: 9px; background: rgba(255,255,255,.28); border-radius: 5px; overflow: hidden; margin-top: 14px; }
+  .bar-fill { height: 100%; background: #fff; border-radius: 5px; }
+  .hero-stats { display: flex; margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.22); }
+  .hstat { flex: 1; text-align: center; }
+  .hstat-num { font-size: 17px; font-weight: 800; }
+  .hstat-dim { font-size: 11px; font-weight: 600; opacity: .75; }
+  .hstat-label { font-size: 10px; opacity: .8; margin-top: 3px; }
+
+  .continue { display: flex; align-items: center; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1.5px solid #DCEFC8; box-shadow: 0 3px 9px rgba(0,0,0,.04); }
+  .continue-icon { width: 34px; height: 34px; border-radius: 50%; background: #58CC02; color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+  .continue-main { flex: 1; min-width: 0; }
+  .continue-title { font-size: 15px; font-weight: 700; }
+  .continue-sub { font-size: 12px; color: #9A9A9A; margin-top: 3px; }
+  .continue-cta { padding: 7px 18px; border-radius: 999px; background: #58CC02; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 2.5px 0 #46A302; }
+
+  .course { background: #fff; border-radius: 16px; padding: 16px 14px 18px; margin-top: 14px; box-shadow: 0 3px 9px rgba(0,0,0,.04); }
+  .course-title { font-size: 17px; font-weight: 800; padding: 0 4px; }
+  .course-desc { font-size: 12px; color: #9A9A9A; margin-top: 4px; padding: 0 4px; }
+  .unit { margin-top: 16px; }
+  .unit-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px 12px 0 0; color: #fff; background: #58CC02; }
+  .unit-title { font-size: 14px; font-weight: 700; }
+  .unit-meta { font-size: 11px; opacity: .9; }
+  .unit-bar { height: 6px; background: #F0F0F0; border-radius: 0 0 5px 5px; overflow: hidden; }
+  .unit-bar-fill { height: 100%; background: #58CC02; }
+  .path { display: flex; flex-direction: column; padding: 22px 4px 4px; }
+  .node-wrap { display: flex; flex-direction: column; align-items: center; width: 115px; margin-bottom: 20px; }
+  .start-bubble { padding: 3px 11px; border-radius: 999px; background: #FFC800; color: #7A5B00; font-size: 11px; font-weight: 800; margin-bottom: 5px; }
+  .node { width: 76px; height: 76px; border-radius: 50%; border: 3px solid transparent; display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 800; color: #fff; background: #E5E5E5; box-shadow: 0 5px 0 #D2D2D2; }
+  .node.done { background: #58CC02; box-shadow: 0 5px 0 #46A302; font-size: 28px; }
+  .node.doing { background: #fff; border-color: #58CC02; color: #46A302; box-shadow: 0 5px 0 #DCEFC8; }
+  .node.todo { background: #EFEFEF; color: #B4B4B4; box-shadow: 0 5px 0 #E2E2E2; }
+  .node-title { font-size: 12px; font-weight: 600; color: #5B5B5B; text-align: center; margin-top: 9px; line-height: 1.4; max-width: 110px; }
+  .node-meta { font-size: 10px; margin-top: 3px; }
+  .node-meta.done { color: #58A000; font-weight: 700; }
+  .node-meta.doing { color: #FF9600; }
+  .node-meta.todo { color: #B8B8B8; }
+
+  /* ---------- 答题页 ---------- */
+  .topbar { display: flex; align-items: center; padding: 14px 16px; }
+  .close { width: 28px; font-size: 17px; color: #C4C4C4; font-weight: 700; }
+  .bar-grey { flex: 1; height: 9px; background: #EFEFEF; border-radius: 5px; overflow: hidden; margin: 0 10px; }
+  .bar-grey .bar-fill { background: #58CC02; }
+  .counter { font-size: 12px; color: #9A9A9A; min-width: 34px; text-align: right; font-weight: 600; }
+  .content-lv { padding: 8px 20px 20px; }
+  .qhead { display: flex; align-items: center; justify-content: space-between; }
+  .chip { font-size: 11px; color: #58A000; background: #F0FAE6; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+  .qpos { font-size: 11px; color: #B0B0B0; }
+  .stem { font-size: 20px; font-weight: 800; line-height: 1.6; margin: 13px 0 22px; color: #2F2F2F; }
+  .option { display: flex; align-items: center; padding: 13px 12px; margin-bottom: 10px; border: 1.5px solid #E8E8E8; border-radius: 12px; background: #fff; }
+  .option.correct { border-color: #58CC02; background: #F1FBE7; }
+  .option.wrong { border-color: #FF4B4B; background: #FFF5F5; }
+  .letter { width: 29px; height: 29px; border-radius: 50%; border: 1.5px solid #E0E0E0; color: #9A9A9A; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-right: 11px; flex-shrink: 0; }
+  .option.correct .letter { border-color: #58CC02; background: #58CC02; color: #fff; }
+  .option.wrong .letter { border-color: #FF4B4B; background: #FF4B4B; color: #fff; }
+  .option-text { flex: 1; font-size: 15px; line-height: 1.5; }
+  .option.correct .option-text { color: #3E8E00; font-weight: 600; }
+  .option.wrong .option-text { color: #D93636; }
+  .mark { width: 20px; text-align: center; font-size: 17px; font-weight: 800; margin-left: 6px; }
+  .option.correct .mark { color: #58CC02; }
+  .option.wrong .mark { color: #FF4B4B; }
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: #fff; border-top: 1.5px solid #F2F2F2; }
+  .footer.bad { background: #FFF5F5; border-top-color: #FFD2D2; }
+  .fb-head { display: flex; align-items: center; }
+  .fb-icon { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-right: 7px; }
+  .footer.bad .fb-icon { background: #FF4B4B; }
+  .fb-title { font-size: 16px; font-weight: 800; color: #D93636; }
+  .fb-line { font-size: 13px; color: #5B5B5B; margin-top: 5px; }
+  .fb-exp { font-size: 12px; color: #7A7A7A; line-height: 1.7; margin-top: 4px; }
+  .btn { height: 48px; line-height: 48px; text-align: center; border-radius: 999px; background: #58CC02; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 1px; box-shadow: 0 4px 0 #46A302; margin-top: 10px; }
+
+  /* ---------- 结果页 ---------- */
+  .page-rs { padding: 24px 20px 30px; }
+  .card { background: linear-gradient(180deg,#FFF3E6 0%,#fff 46%); border-radius: 18px; padding: 26px 20px 22px; text-align: center; box-shadow: 0 5px 14px rgba(0,0,0,.06); }
+  .emoji { font-size: 52px; line-height: 1; }
+  .title { font-size: 19px; font-weight: 800; margin-top: 10px; }
+  .level-name { font-size: 12px; color: #9A9A9A; margin-top: 5px; }
+  .score { font-size: 52px; font-weight: 800; line-height: 1.1; margin-top: 8px; color: #FF9600; }
+  .score-unit { font-size: 15px; font-weight: 500; color: #9A9A9A; margin-left: 3px; }
+  .stats { display: flex; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid #F2F2F2; }
+  .stat { flex: 1; }
+  .stat .num { font-size: 20px; font-weight: 800; }
+  .num-unit, .num-dim { font-size: 12px; font-weight: 600; color: #9A9A9A; }
+  .stat .label { font-size: 11px; color: #9A9A9A; margin-top: 4px; }
+  .divider { width: 1px; height: 28px; background: #EFEFEF; }
+  .review { margin-top: 18px; padding-top: 15px; border-top: 1px solid #F2F2F2; text-align: left; }
+  .review-title { font-size: 12px; color: #9A9A9A; font-weight: 700; margin-bottom: 9px; }
+  .review-list { display: flex; flex-wrap: wrap; }
+  .rv { display: flex; align-items: center; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; margin: 0 7px 7px 0; }
+  .rv.ok { background: #F1FBE7; color: #3E8E00; }
+  .rv.bad { background: #FFF0F0; color: #D93636; }
+  .rv-no { margin-right: 5px; }
+  .rv-ans { margin-left: 6px; font-weight: 500; opacity: .8; }
+  .hint { font-size: 12px; color: #9A9A9A; margin-top: 15px; line-height: 1.6; }
+  .actions { margin-top: 22px; }
+  .btn.ghost { background: #fff; color: #58CC02; border: 1.5px solid #DCEFC8; box-shadow: 0 4px 0 #EFF7E7; }
+  .back-home { margin-top: 16px; text-align: center; font-size: 13px; color: #9A9A9A; text-decoration: underline; }
+  .note { max-width: 1280px; margin: 36px auto 0; color: #9aa0a6; font-size: 13px; line-height: 1.8; }
+  .note b { color: #e8eaed; }
+  .note ul { margin: 8px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>🐍 Python 学习 · 小程序前端改版预览</h1>
+  <p>三屏静态还原（首页 / 答题 / 结算），数据取自后端 <code>seed.py</code> 演示数据。实际效果请在微信开发者工具中导入 <code>python-learning-miniapp/</code> 编译查看。</p>
+</div>
+
+<div class="stage">
+
+  <!-- ============ 首页 ============ -->
+  <div class="slot">
+    <div class="slot-title">首页 · pages/index</div>
+    <div class="phone">
+      <div class="navbar">Python 学习</div>
+      <div class="screen">
+        <div class="page">
+          <div class="hero">
+            <div class="hero-top">
+              <div class="hero-title">🐍 Python 学习</div>
+              <div class="hero-pct">50<span class="pct-unit">%</span></div>
+            </div>
+            <div class="hero-sub">每天一小关，离独立写代码更近一步</div>
+            <div class="bar"><div class="bar-fill" style="width:50%"></div></div>
+            <div class="hero-stats">
+              <div class="hstat"><div class="hstat-num">1<span class="hstat-dim">/2</span></div><div class="hstat-label">已通关</div></div>
+              <div class="hstat"><div class="hstat-num">83</div><div class="hstat-label">平均分</div></div>
+              <div class="hstat"><div class="hstat-num">3</div><div class="hstat-label">挑战次数</div></div>
+            </div>
+          </div>
+
+          <div class="continue">
+            <div class="continue-icon">▶</div>
+            <div class="continue-main">
+              <div class="continue-title">继续学习</div>
+              <div class="continue-sub">数据类型与字符串</div>
+            </div>
+            <div class="continue-cta">开始</div>
+          </div>
+
+          <div class="course">
+            <div class="course-title">Python 入门</div>
+            <div class="course-desc">从零开始学 Python 的第一门课</div>
+
+            <div class="unit">
+              <div class="unit-head">
+                <div class="unit-title">基础语法</div>
+                <div class="unit-meta">1/2 关</div>
+              </div>
+              <div class="unit-bar"><div class="unit-bar-fill" style="width:50%"></div></div>
+
+              <div class="path">
+                <div class="node-wrap" style="align-self:flex-start">
+                  <div class="node done">👑</div>
+                  <div class="node-title">变量与 print</div>
+                  <div class="node-meta done">100 分</div>
+                </div>
+                <div class="node-wrap" style="align-self:center">
+                  <div class="start-bubble">开始</div>
+                  <div class="node doing">2</div>
+                  <div class="node-title">数据类型与字符串</div>
+                  <div class="node-meta doing">上次 66.67 分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 答题页 ============ -->
+  <div class="slot">
+    <div class="slot-title">答题页 · pages/level（已判分）</div>
+    <div class="phone">
+      <div class="navbar">变量与 print</div>
+      <div class="screen white">
+        <div class="topbar">
+          <div class="close">✕</div>
+          <div class="bar-grey"><div class="bar-fill" style="width:33%"></div></div>
+          <div class="counter">1/3</div>
+        </div>
+
+        <div class="content-lv">
+          <div class="qhead">
+            <div class="chip">单选题</div>
+            <div class="qpos">第 1 题 / 共 3 题</div>
+          </div>
+          <div class="stem">下列哪个是合法的 Python 变量名？</div>
+
+          <div class="option"><div class="letter">A</div><div class="option-text">2name</div></div>
+          <div class="option correct"><div class="letter">B</div><div class="option-text">my_var</div><div class="mark">✓</div></div>
+          <div class="option wrong"><div class="letter">C</div><div class="option-text">class</div><div class="mark">✕</div></div>
+          <div class="option"><div class="letter">D</div><div class="option-text">my-var</div></div>
+        </div>
+
+        <div class="footer bad">
+          <div class="fb-head">
+            <div class="fb-icon">✕</div>
+            <div class="fb-title">再看看解析</div>
+          </div>
+          <div class="fb-line">正确答案：B</div>
+          <div class="fb-exp">变量名不能以数字开头，不能用关键字(class)，不能含连字符。</div>
+          <div class="btn">下一题</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 结果页 ============ -->
+  <div class="slot">
+    <div class="slot-title">结果页 · pages/result</div>
+    <div class="phone">
+      <div class="navbar">闯关结果</div>
+      <div class="screen">
+        <div class="page-rs">
+          <div class="card">
+            <div class="emoji">💪</div>
+            <div class="title">差一点，再练一次</div>
+            <div class="level-name">数据类型与字符串</div>
+            <div class="score">66.67<span class="score-unit">分</span></div>
+
+            <div class="stats">
+              <div class="stat"><div class="num">67<span class="num-unit">%</span></div><div class="label">正确率</div></div>
+              <div class="divider"></div>
+              <div class="stat"><div class="num">2<span class="num-dim">/3</span></div><div class="label">答对 / 总题</div></div>
+              <div class="divider"></div>
+              <div class="stat"><div class="num">2</div><div class="label">挑战次数</div></div>
+            </div>
+
+            <div class="review">
+              <div class="review-title">逐题回顾</div>
+              <div class="review-list">
+                <div class="rv ok"><span class="rv-no">第1题</span><span>✓</span></div>
+                <div class="rv bad"><span class="rv-no">第2题</span><span>✕</span><span class="rv-ans">正确 B</span></div>
+                <div class="rv ok"><span class="rv-no">第3题</span><span>✓</span></div>
+              </div>
+            </div>
+
+            <div class="hint">全部答对才算通关，再挑战一次吧</div>
+          </div>
+
+          <div class="actions">
+            <div class="btn">下一关 ›</div>
+            <div class="btn ghost">再练一次</div>
+            <div class="back-home">返回首页</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>本次改版要点</b>
+  <ul>
+    <li><b>首页</b>：多邻国式蛇形关卡地图（👑 已通关 / 描边 进行中 / 灰色 未开始），单元主题色、单元进度条、继续学习直达入口，顶部统计全部来自真实进度接口。</li>
+    <li><b>答题页</b>：判分后底部固定反馈条（✓ / ✕ + 正确答案 + 解析），选项对错双色标记，进度条按已答题目增长，退出二次确认，导航栏显示关卡名。</li>
+    <li><b>结果页</b>：正确率 + 答对/总题 + 挑战次数三栏统计，新增逐题回顾，支持「下一关 / 再练一次 / 返回首页」。</li>
+    <li><b>稳定性</b>：401 自动重登录并重放请求、结算数据走内存缓存不再塞 URL、错误时用 <code>/health</code> 区分「后端没启动」和「接口报错」、加载骨架屏与空态。</li>
+  </ul>
+</div>
+
+</body>
+</html>
