@@ -120,12 +120,12 @@ SKINS = [
     {
         "id": "sakura",
         "name": "樱花粉",
-        "subtitle": "Lv4 解锁 · 温柔一点",
+        "subtitle": "Lv2 解锁 · 温柔一点",
         "desc": "粉白配色配暖橙星星，答错题的时候也不会太有压力。",
         "emoji": "🌸",
         "rarity": "rare",
         "unlock_type": "level",
-        "min_level": 4,
+        "min_level": 2,
         "dark": False,
         "tags": ["温柔", "治愈"],
         "tokens": {
@@ -154,12 +154,12 @@ SKINS = [
     {
         "id": "parchment",
         "name": "羊皮卷",
-        "subtitle": "Lv6 解锁 · 复古手稿",
+        "subtitle": "Lv3 解锁 · 复古手稿",
         "desc": "牛皮纸底 + 棕墨主色，像在翻一本旧 Python 手册。",
         "emoji": "📜",
         "rarity": "rare",
         "unlock_type": "level",
-        "min_level": 6,
+        "min_level": 3,
         "dark": False,
         "tags": ["复古", "纸感"],
         "tokens": {
@@ -222,12 +222,12 @@ SKINS = [
     {
         "id": "cyber",
         "name": "赛博夜",
-        "subtitle": "Lv9 解锁 · 深色 · 霓虹",
+        "subtitle": "Lv3 解锁 · 深色 · 霓虹",
         "desc": "深底 + 电光蓝，夜间刷题专用。全程深色卡片，眼睛不容易干。",
         "emoji": "🌃",
         "rarity": "epic",
         "unlock_type": "level",
-        "min_level": 9,
+        "min_level": 3,
         "dark": True,
         "tags": ["深色", "夜间"],
         "tokens": {
@@ -256,12 +256,12 @@ SKINS = [
     {
         "id": "royal",
         "name": "曜金",
-        "subtitle": "Lv13 解锁 · 深色 · 黑金",
+        "subtitle": "Lv3 解锁 · 深色 · 黑金",
         "desc": "黑底描金边，段位越高越压得住。适合已经打到王者段的人。",
         "emoji": "👑",
         "rarity": "legend",
         "unlock_type": "level",
-        "min_level": 13,
+        "min_level": 3,
         "dark": True,
         "tags": ["深色", "尊贵"],
         "tokens": {

@@ -305,7 +305,7 @@
     · 色板令牌共 20 个：<code>bg / card / text / sub / muted / line / track / primary / primary_dark / primary_soft / accent / on_primary / hero_from / hero_to / hero_text / hero_border / glow / nav / nav_text</code><br>
     · 页面根节点挂 <code>style="--sk-primary:#58CC02; ..."</code>，WXSS 里写 <code>var(--sk-primary, 兜底值)</code><br>
     · 深色皮肤（赛博夜 / 曜金）连卡片、正文、分割线一起反向，所以不会出现「深底浅卡片里黑字」<br>
-    · 解锁条件：等级款达到 <code>min_level</code>；限定款「极光」要求全部关卡 3 星通关（当前演示账号 6/6 星，已解锁）<br>
+    · 解锁条件：等级款达到 <code>min_level</code>；限定款「极光」要求全部关卡 3 星通关（当前演示账号 6/33 星，还差 27 星）<br>
     · 换皮肤只改 <code>users.skin</code> 一个字段，成绩、经验、头像框都不受影响
   </div>
 </div>
@@ -329,31 +329,31 @@ const SKINS = [
   },
   {
     id: 'sakura', name: '樱花粉', emoji: '🌸', rarity: '稀有', rarityColor: '#1CB0F6', rarityBg: '#E8F6FF',
-    unlock: 'Lv4 解锁', unlocked: false, dark: false,
+    unlock: 'Lv2 解锁', unlocked: true, dark: false,
     desc: '粉白配色配暖橙星星，答错也不会太有压力',
     tokens: { bg:'#FFF4F8', card:'#FFFFFF', border:'#FBE4EC', text:'#3E2A33', sub:'#7A5B67', muted:'#B294A0', line:'#FBEAF0', track:'#FBE6EE', primary:'#FF5E93', primary_dark:'#E13E76', primary_soft:'#FFEAF1', accent:'#FFB86B', on_primary:'#FFFFFF', hero_from:'#FF8FB0', hero_to:'#E2467C', hero_text:'#FFFFFF', hero_border:'rgba(255,255,255,.28)', glow:'rgba(255,94,147,.12)', nav:'#F0558A' }
   },
   {
     id: 'parchment', name: '羊皮卷', emoji: '📜', rarity: '稀有', rarityColor: '#1CB0F6', rarityBg: '#E8F6FF',
-    unlock: 'Lv6 解锁', unlocked: false, dark: false,
+    unlock: 'Lv3 解锁', unlocked: true, dark: false,
     desc: '牛皮纸底 + 棕墨主色，像在翻旧手册',
     tokens: { bg:'#F4EADA', card:'#FFFBF2', border:'#EADFC8', text:'#43331F', sub:'#7A6448', muted:'#A89577', line:'#EDE2CC', track:'#E8DCC5', primary:'#B0722F', primary_dark:'#8C5620', primary_soft:'#F8EEDC', accent:'#C0392B', on_primary:'#FFF9EE', hero_from:'#C68F55', hero_to:'#7E5122', hero_text:'#FFF8EA', hero_border:'rgba(255,248,234,.28)', glow:'rgba(169,116,63,.14)', nav:'#9A6226' }
   },
   {
     id: 'aurora', name: '极光', emoji: '🌌', rarity: '限定', rarityColor: '#FF5E93', rarityBg: '#FFEDF3',
-    unlock: '全关 3 星', unlocked: true, dark: false,
+    unlock: '全关 3 星', unlocked: false, dark: false,
     desc: '紫到青的极光渐变，满星才拿得到',
     tokens: { bg:'#F3F0FF', card:'#FFFFFF', border:'#E7E2FB', text:'#2C2545', sub:'#635B85', muted:'#9C95BC', line:'#EDE9FB', track:'#EAE5FA', primary:'#7C5CFF', primary_dark:'#5B3FD6', primary_soft:'#F0EBFF', accent:'#00D4C8', on_primary:'#FFFFFF', hero_from:'#8B5CF6', hero_to:'#12B5C9', hero_text:'#FFFFFF', hero_border:'rgba(255,255,255,.26)', glow:'rgba(124,92,255,.14)', nav:'#6D4BE8' }
   },
   {
     id: 'cyber', name: '赛博夜', emoji: '🌃', rarity: '史诗', rarityColor: '#A855F7', rarityBg: '#F4EBFF',
-    unlock: 'Lv9 解锁', unlocked: false, dark: true,
+    unlock: 'Lv3 解锁', unlocked: true, dark: true,
     desc: '深底 + 电光蓝，夜间刷题专用',
     tokens: { bg:'#0D0F16', card:'#161A25', border:'#242A3A', text:'#E9EFFA', sub:'#9AA6C0', muted:'#6D7896', line:'#232938', track:'#1E2431', primary:'#4C6FFF', primary_dark:'#2F4EDC', primary_soft:'#1A2340', accent:'#00E5FF', on_primary:'#FFFFFF', hero_from:'#2A2168', hero_to:'#0B0E18', hero_text:'#EAF6FF', hero_border:'rgba(0,229,255,.35)', glow:'rgba(0,229,255,.10)', nav:'#10141F' }
   },
   {
     id: 'royal', name: '曜金', emoji: '👑', rarity: '传说', rarityColor: '#E0A100', rarityBg: '#FFF7E0',
-    unlock: 'Lv13 解锁', unlocked: false, dark: true,
+    unlock: 'Lv3 解锁', unlocked: true, dark: true,
     desc: '黑底描金边，段位越高越压得住',
     tokens: { bg:'#100E0A', card:'#1A1712', border:'#2A241A', text:'#F5EEDC', sub:'#B9AE93', muted:'#877C63', line:'#262117', track:'#221D14', primary:'#B5820A', primary_dark:'#8A6104', primary_soft:'#241E12', accent:'#F2C14E', on_primary:'#FFF6DF', hero_from:'#3A2A12', hero_to:'#14100A', hero_text:'#F7EDD6', hero_border:'rgba(242,193,78,.40)', glow:'rgba(232,185,58,.10)', nav:'#100E0A' }
   },

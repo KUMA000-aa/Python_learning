@@ -35,15 +35,18 @@ EXPLORE_UNIT = 15
 
 # 头像框：名字刻意避开段位名（不然「青铜段位」却拿到「白银环」会很乱），
 # 改用材质/意象命名，解锁节奏跟段位错开，让每个段位里都有新东西可拿。
+# 门槛按「现有题库能真的摸到」来定：11 关全 3 星 = 2575 EXP ≈ Lv6，
+# 所以 8 个框全部压在 Lv1~Lv3，先让人能玩到、能用上；
+# 后续题库扩到能撑 Lv15+ 时，再把后几个框的 min_level 往上调回去即可。
 AVATAR_FRAMES = [
     {"id": "f1", "name": "素铁环", "min_level": 1, "accent": "#6E7B8B", "emoji": "🥉"},
-    {"id": "f2", "name": "银纹环", "min_level": 2, "accent": "#9AA7B8", "emoji": "🥈"},
-    {"id": "f3", "name": "金纹环", "min_level": 4, "accent": "#F5B400", "emoji": "🥇"},
-    {"id": "f4", "name": "翡翠环", "min_level": 6, "accent": "#22B573", "emoji": "💎"},
-    {"id": "f5", "name": "星轨环", "min_level": 9, "accent": "#7C6CFF", "emoji": "🌌"},
-    {"id": "f6", "name": "传说之冠", "min_level": 12, "accent": "#FF5C8A", "emoji": "👑"},
-    {"id": "f7", "name": "星耀环", "min_level": 16, "accent": "#00C2D1", "emoji": "✨"},
-    {"id": "f8", "name": "赤霄环", "min_level": 22, "accent": "#D93A3A", "emoji": "🔥"},
+    {"id": "f2", "name": "银纹环", "min_level": 1, "accent": "#9AA7B8", "emoji": "🥈"},
+    {"id": "f3", "name": "金纹环", "min_level": 2, "accent": "#F5B400", "emoji": "🥇"},
+    {"id": "f4", "name": "翡翠环", "min_level": 2, "accent": "#22B573", "emoji": "💎"},
+    {"id": "f5", "name": "星轨环", "min_level": 2, "accent": "#7C6CFF", "emoji": "🌌"},
+    {"id": "f6", "name": "传说之冠", "min_level": 3, "accent": "#FF5C8A", "emoji": "👑"},
+    {"id": "f7", "name": "星耀环", "min_level": 3, "accent": "#00C2D1", "emoji": "✨"},
+    {"id": "f8", "name": "赤霄环", "min_level": 3, "accent": "#D93A3A", "emoji": "🔥"},
 ]
 
 DEFAULT_FRAME = AVATAR_FRAMES[0]["id"]
