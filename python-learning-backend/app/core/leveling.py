@@ -39,14 +39,22 @@ EXPLORE_UNIT = 15
 # 所以 8 个框全部压在 Lv1~Lv3，先让人能玩到、能用上；
 # 后续题库扩到能撑 Lv15+ 时，再把后几个框的 min_level 往上调回去即可。
 AVATAR_FRAMES = [
-    {"id": "f1", "name": "素铁环", "min_level": 1, "accent": "#6E7B8B", "emoji": "🥉"},
-    {"id": "f2", "name": "银纹环", "min_level": 1, "accent": "#9AA7B8", "emoji": "🥈"},
-    {"id": "f3", "name": "金纹环", "min_level": 2, "accent": "#F5B400", "emoji": "🥇"},
-    {"id": "f4", "name": "翡翠环", "min_level": 2, "accent": "#22B573", "emoji": "💎"},
-    {"id": "f5", "name": "星轨环", "min_level": 2, "accent": "#7C6CFF", "emoji": "🌌"},
-    {"id": "f6", "name": "传说之冠", "min_level": 3, "accent": "#FF5C8A", "emoji": "👑"},
-    {"id": "f7", "name": "星耀环", "min_level": 3, "accent": "#00C2D1", "emoji": "✨"},
-    {"id": "f8", "name": "赤霄环", "min_level": 3, "accent": "#D93A3A", "emoji": "🔥"},
+    # accent 是主色，accent2 是渐变末端色：前端用 linear-gradient(135deg, accent, accent2)
+    # 画成一圈渐变环，比纯色描边更有层次。
+    {"id": "f1", "name": "素铁环", "min_level": 1, "accent": "#6E7B8B", "accent2": "#4E5A6A", "emoji": "🥉"},
+    {"id": "f2", "name": "银纹环", "min_level": 1, "accent": "#9AA7B8", "accent2": "#71808F", "emoji": "🥈"},
+    {"id": "f3", "name": "金纹环", "min_level": 2, "accent": "#F5B400", "accent2": "#D18F00", "emoji": "🥇"},
+    {"id": "f4", "name": "翡翠环", "min_level": 2, "accent": "#22B573", "accent2": "#158A55", "emoji": "💎"},
+    {"id": "f5", "name": "星轨环", "min_level": 2, "accent": "#7C6CFF", "accent2": "#5A49D6", "emoji": "🌌"},
+    {"id": "f6", "name": "传说之冠", "min_level": 3, "accent": "#FF5C8A", "accent2": "#D93A6A", "emoji": "👑"},
+    {"id": "f7", "name": "星耀环", "min_level": 3, "accent": "#00C2D1", "accent2": "#0094A8", "emoji": "✨"},
+    {"id": "f8", "name": "赤霄环", "min_level": 3, "accent": "#D93A3A", "accent2": "#A82626", "emoji": "🔥"},
+    {"id": "f9", "name": "樱粉环", "min_level": 1, "accent": "#FF9EC4", "accent2": "#E86FA3", "emoji": "🌸"},
+    {"id": "f10", "name": "寒霜环", "min_level": 2, "accent": "#9AD6F0", "accent2": "#4FA3D1", "emoji": "🧊"},
+    {"id": "f11", "name": "贝壳环", "min_level": 2, "accent": "#F0D3A8", "accent2": "#B98E5E", "emoji": "🐚"},
+    {"id": "f12", "name": "蝶影环", "min_level": 3, "accent": "#B78BFF", "accent2": "#7B4FE0", "emoji": "🦋"},
+    {"id": "f13", "name": "流星环", "min_level": 3, "accent": "#FFC46B", "accent2": "#E07B39", "emoji": "☄️"},
+    {"id": "f14", "name": "羽落环", "min_level": 3, "accent": "#CFE3D4", "accent2": "#8FAF9B", "emoji": "🪶"},
 ]
 
 DEFAULT_FRAME = AVATAR_FRAMES[0]["id"]

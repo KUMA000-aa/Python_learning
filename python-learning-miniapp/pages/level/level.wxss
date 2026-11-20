@@ -168,7 +168,7 @@ page {
   margin-bottom: 20rpx;
   border: 3rpx solid var(--sk-line, #E8E8E8);
   border-radius: 24rpx;
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -376,7 +376,7 @@ page {
   bottom: 0;
   padding: 24rpx 40rpx;
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border-top: 3rpx solid #F2F2F2;
 }
 
@@ -542,7 +542,7 @@ page {
   padding: 0 28rpx;
   border: 3rpx solid var(--sk-line, #E8E8E8);
   border-radius: 20rpx;
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   font-size: 32rpx;
   color: var(--sk-text, #2F2F2F);
   box-sizing: border-box;

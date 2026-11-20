@@ -4,7 +4,7 @@
 
 /* ===== 成绩卡 ===== */
 .card {
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border-radius: 36rpx;
   padding: 52rpx 40rpx 44rpx;
   text-align: center;
@@ -345,7 +345,7 @@
 
 .btn.ghost {
   margin-top: 24rpx;
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   color: var(--sk-primary, #58CC02);
   border: 3rpx solid var(--sk-border, #DCEFC8);
   box-shadow: 0 8rpx 0 var(--sk-primary-soft, #EFF7E7);
@@ -370,7 +370,7 @@
   margin-top: 28rpx;
   padding: 26rpx 28rpx;
   border-radius: 28rpx;
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border: 2rpx solid var(--sk-line, #EEF1F4);
   animation: fadeUp 0.32s ease both;
   animation-delay: 1.42s;

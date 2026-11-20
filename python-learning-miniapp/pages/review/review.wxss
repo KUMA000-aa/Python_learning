@@ -36,7 +36,7 @@
 
 /* ===== 错题卡 ===== */
 .card {
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border-radius: 32rpx;
   padding: 28rpx 26rpx;
   margin-top: 24rpx;
@@ -106,7 +106,7 @@
   margin-bottom: 14rpx;
   border: 3rpx solid var(--sk-line, #EFEFEF);
   border-radius: 20rpx;
-  background: var(--sk-card, #FCFCFC);
+  background: var(--sk-card-grad, var(--sk-card, #FCFCFC));
 }
 
 .opt-hover {
@@ -129,7 +129,7 @@
   border-radius: 50%;
   border: 2rpx solid var(--sk-line, #E0E0E0);
   color: var(--sk-muted, #9A9A9A);
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   font-size: 24rpx;
   font-weight: 800;
   display: flex;

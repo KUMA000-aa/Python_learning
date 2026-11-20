@@ -101,7 +101,7 @@
   margin-top: 28rpx;
   padding: 28rpx 32rpx;
   border-radius: 32rpx;
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border: 3rpx solid var(--sk-border, #DCEFC8);
   box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.04);
 }
@@ -158,7 +158,7 @@
    课程 / 单元
    ============================================================ */
 .course {
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border-radius: 32rpx;
   padding: 32rpx 28rpx 36rpx;
   margin-top: 28rpx;
@@ -272,7 +272,7 @@
 
 /* 进行中：白底 + 主题色描边 */
 .node.doing {
-  background: var(--sk-card, #FFFFFF);
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border-color: var(--sk-primary, #58CC02);
   color: var(--sk-primary, #46A302);
   box-shadow: 0 10rpx 0 var(--sk-primary-soft, #DCEFC8);

@@ -120,6 +120,7 @@ class ProfileStatsOut(BaseModel):
     avatar_frame: str = "f1"          # 当前佩戴的框 id
     avatar_frame_name: str = ""
     avatar_frame_accent: str = ""
+    avatar_frame_accent2: str = ""   # 渐变环末端色
     avatar_frame_emoji: str = ""
     frames: list[AvatarFrameOut] = [] # 全部框 + 解锁状态
 

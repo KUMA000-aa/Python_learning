@@ -42,6 +42,7 @@ Page({
     avatarFrame: 'f1',
     frameName: '',
     frameAccent: '#B87333',
+    frameAccent2: '#8C5620',
     frameEmoji: '🥉',
     frames: [],
     unlockedFrames: 0,
@@ -99,7 +100,14 @@ Page({
     const correct = Number(stats.correct_count || 0)
     const answered = Number(stats.answered_count || 0)
 
-    const frames = Array.isArray(stats.frames) ? stats.frames : []
+    // 头像框圆环：有 accent2 就做成双色渐变环，没有就退回单色
+    const frames = (Array.isArray(stats.frames) ? stats.frames : []).map((f) =>
+      Object.assign({}, f, {
+        ringStyle: f.unlocked
+          ? 'background: linear-gradient(135deg, ' + f.accent + ', ' + (f.accent2 || f.accent) + ')'
+          : '',
+      })
+    )
     const skins = Array.isArray(stats.skins) ? stats.skins : []
 
     const patch = {
@@ -127,6 +135,7 @@ Page({
       avatarFrame: stats.avatar_frame || 'f1',
       frameName: stats.avatar_frame_name || '',
       frameAccent: stats.avatar_frame_accent || '#B87333',
+      frameAccent2: stats.avatar_frame_accent2 || stats.avatar_frame_accent || '#8C5620',
       frameEmoji: stats.avatar_frame_emoji || '🥉',
       frames,
       unlockedFrames: frames.filter((f) => f.unlocked).length,
@@ -199,6 +208,7 @@ Page({
           avatarFrame: worn.id,
           frameName: worn.name,
           frameAccent: worn.accent,
+          frameAccent2: worn.accent2 || worn.accent,
           frameEmoji: worn.emoji,
         })
         wx.showToast({ title: '已佩戴「' + worn.name + '」', icon: 'none' })

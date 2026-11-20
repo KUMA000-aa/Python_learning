@@ -155,6 +155,7 @@ def get_profile_stats(
         avatar_frame=equipped["id"],
         avatar_frame_name=equipped["name"],
         avatar_frame_accent=equipped["accent"],
+        avatar_frame_accent2=equipped.get("accent2", equipped["accent"]),
         avatar_frame_emoji=equipped["emoji"],
         frames=frames_state(level, equipped["id"]),
         skin=skin["id"],

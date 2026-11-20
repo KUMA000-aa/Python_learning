@@ -317,7 +317,7 @@
 | 段位 | 每段 5 级：黑铁 Lv1-5 / 青铜 6-10 / 白银 11-15 / 黄金 16-20 / 钻石 21-25 / 王者 26-30 |
 | 段内小级 | Ⅴ → Ⅰ 递减（Ⅴ 刚进段、Ⅰ 即将晋级），满级 Lv30 显示「最强王者」 |
 | 跨段 | 结算 `tier_up = true`，前端横幅由「升级」改为「晋级！黑铁 → 青铜」 |
-| 头像框 | Lv1 素铁环 / Lv1 银纹环 / Lv2 金纹环 / Lv2 翡翠环 / Lv2 星轨环 / Lv3 传说之冠 / Lv3 星耀环 / Lv3 赤霄环 |
+| 头像框 | Lv1 素铁 / Lv1 银纹 / Lv1 樱粉 / Lv2 金纹 / Lv2 翡翠 / Lv2 星轨 / Lv2 寒霜 / Lv2 贝壳 / Lv3 传说之冠 / Lv3 星耀 / Lv3 赤霄 / Lv3 蝶影 / Lv3 流星 / Lv3 羽落（共 14 个） |
 
 **错误**：`404` 关卡不存在
 
@@ -456,7 +456,7 @@
 | avatar_frame_name / accent / emoji | string | 当前头像框的名称、主色、角标 emoji |
 | skin / skin_name / skin_emoji | string | 当前皮肤 id、名称、emoji |
 | skin_dark | bool | 是否深色皮肤（前端据此决定文字/卡片是否反向） |
-| skin_tokens | object | 当前皮肤的 20 个色板令牌，前端转成 CSS 变量套到页面根节点 |
+| skin_tokens | object | 当前皮肤的 21 个色板令牌，前端转成 CSS 变量套到页面根节点 |
 | skins | array | 全部皮肤 + 解锁状态（结构同 `GET /profile/skins`） |
 | frames | array | 全部头像框及解锁状态（`unlocked` / `equipped` / `levels_left`） |
 
@@ -651,7 +651,7 @@
 | unlock_type | string | `level`（等级解锁）/ `full_stars`（全部关卡 3 星） |
 | min_level | int | 等级解锁所需等级（`full_stars` 时仍返回，供排序用） |
 | rarity / rarity_name / rarity_color / rarity_light | string | 稀有度 id、中文名、主色、浅底 |
-| tokens | object | 20 个色板令牌（见下方说明） |
+| tokens | object | 21 个色板令牌（见下方说明） |
 | unlocked | bool | 当前是否已解锁（后端按等级与星星算好） |
 | equipped | bool | 是否正在使用 |
 | unlock_hint | string | 已算好的一句话，如「Lv6 解锁 · 还差 3 级」「已获 4/6 星」 |
@@ -662,7 +662,7 @@
 | 令牌 | 用途 |
 |---|---|
 | `bg` / `glow` | 页面底色 / 顶部氛围光（半透明） |
-| `card` / `border` / `line` | 卡片底、卡片描边、分割线 |
+| `card` / `card_grad` / `border` / `line` | 卡片纯色底、卡片渐变底（有则优先，前端 `var(--sk-card-grad, var(--sk-card))`）、描边、分割线 |
 | `text` / `sub` / `muted` | 正文、次要文字、更淡的说明文字 |
 | `track` | 进度条槽底色 |
 | `primary` / `primary_dark` / `primary_soft` / `on_primary` | 主色、主色暗调（立体投影）、主色浅底、主色上的文字 |
@@ -702,6 +702,12 @@
 | 极光 `aurora` | 限定 | 全部关卡 3 星 | 否 |
 | 赛博夜 `cyber` | 史诗 | Lv3 | 是 |
 | 曜金 `royal` | 传说 | Lv3 | 是 |
+| 抹茶奶绿 `matcha` | 普通 | Lv1 | 否 |
+| 蜜桃乌龙 `peach` | 稀有 | Lv2 | 否 |
+| 紫雾 `lavender` | 稀有 | Lv2 | 否 |
+| 冰川 `glacier` | 稀有 | Lv3 | 否 |
+| 墨夜 `ink` | 史诗 | Lv3 | 是 |
+| 星云 `nebula` | 传说 | Lv3 | 是 |
 
 ---
 

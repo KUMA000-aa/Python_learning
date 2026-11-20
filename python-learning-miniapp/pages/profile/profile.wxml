@@ -2,7 +2,7 @@
   <!-- ===== 头部：头像（带头像框）+ 昵称 + 等级经验 ===== -->
   <view class="hero">
     <view class="av-box">
-      <view class="av-ring" style="border-color: {{frameAccent}}"></view>
+      <view class="av-ring" style="background: linear-gradient(135deg, {{frameAccent}}, {{frameAccent2}})"></view>
       <view class="avatar">{{avatar}}</view>
       <view class="av-lv" style="background: {{frameAccent}}">Lv{{level}}</view>
       <view class="av-frame-emoji" wx:if="{{frameEmoji}}">{{frameEmoji}}</view>
@@ -54,8 +54,8 @@
         bindtap="onPickFrame"
         hover-class="frame-hover"
       >
-        <view class="fi-ring" style="border-color: {{item.unlocked ? item.accent : '#DDE1E6'}}">
-          <text class="fi-emoji">{{item.emoji}}</text>
+        <view class="fi-ring" style="{{item.ringStyle}}">
+          <view class="fi-inner"><text class="fi-emoji">{{item.emoji}}</text></view>
           <text class="fi-lock" wx:if="{{!item.unlocked}}">🔒</text>
         </view>
         <view class="fi-name">{{item.name}}</view>
