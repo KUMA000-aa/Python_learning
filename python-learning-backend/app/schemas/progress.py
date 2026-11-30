@@ -63,3 +63,7 @@ class LevelCompleteResponse(BaseModel):
     next_tier_name: str = ""  # 下一段位名
     tier_up: bool = False     # 本次是否跨段
     prev_tier_name: str = ""  # 跨段前的段位名
+
+    # ===== 金币 =====
+    coins_gained: int = 0     # 本次获得的金币（答完且至少对 1 题才发）
+    coins_total: int = 0      # 结算后的金币余额

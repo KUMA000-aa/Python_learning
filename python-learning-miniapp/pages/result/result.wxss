@@ -304,6 +304,55 @@
 }
 
 /* ===== 逐题回顾 ===== */
+/* ===== 金币 ===== */
+.coin-gain {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 22rpx;
+  background: var(--sk-primary-soft, #F1FBE7);
+  text-align: left;
+  /* 等经验条推进完再淡入，避免四处同时动 */
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.55s;
+}
+
+.cg-emoji {
+  font-size: 38rpx;
+  margin-right: 16rpx;
+}
+
+.cg-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cg-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.cg-plus {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--sk-primary, #58CC02);
+  font-variant-numeric: tabular-nums;
+}
+
+.cg-label {
+  margin-left: 6rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--sk-sub, #6B6B6B);
+}
+
+.cg-total {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--sk-muted, #9A9A9A);
+}
+
 .review {
   margin-top: 36rpx;
   padding-top: 30rpx;

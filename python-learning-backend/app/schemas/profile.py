@@ -24,10 +24,12 @@ class AvatarFrameOut(BaseModel):
     name: str
     min_level: int
     accent: str              # 主色，前端描边/发光直接用它
+    accent2: str = ""        # 渐变末端色
     emoji: str
     unlocked: bool
     equipped: bool
     levels_left: int         # 还差几级解锁，已解锁为 0
+    via: str = ""            # level（等级解锁）/ shop（金币买）
 
 
 class FrameEquipIn(BaseModel):
@@ -123,6 +125,15 @@ class ProfileStatsOut(BaseModel):
     avatar_frame_accent2: str = ""   # 渐变环末端色
     avatar_frame_emoji: str = ""
     frames: list[AvatarFrameOut] = [] # 全部框 + 解锁状态
+
+    # ===== 金币 / 称号 / 签到 =====
+    coins: int = 0
+    title: str = ""
+    title_name: str = ""
+    title_emoji: str = ""
+    title_color: str = ""
+    checkin_streak: int = 0           # 当前连签天数
+    checkin_today: bool = False       # 今天签过没有
 
     # ===== 皮肤 =====
     skin: str = "classic"             # 当前皮肤 id

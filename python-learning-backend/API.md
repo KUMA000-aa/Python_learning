@@ -28,6 +28,11 @@
 | 13 | [POST /profile/frame](#13-post-profileframe) | 切换佩戴头像框 | ✅ |
 | 14 | [GET /profile/skins](#14-get-profileskins) | 皮肤列表（解锁状态） | ✅ |
 | 15 | [POST /profile/skin](#15-post-profileskin) | 换皮肤 | ✅ |
+| 16 | [GET /shop](#16-get-shop) | 商店：金币/商品/签到/库存 | ✅ |
+| 17 | [POST /shop/buy](#17-post-shopbuy) | 兑换商品 | ✅ |
+| 18 | [POST /shop/title](#18-post-shoptitle) | 佩戴/摘下称号 | ✅ |
+| 19 | [POST /shop/use](#19-post-shopuse) | 消耗一张道具 | ✅ |
+| 20 | [GET/POST /shop/checkin](#20-getpost-shopcheckin) | 每日连签 | ✅ |
 
 通用错误码：`401` 未带 token 或 token 失效 · `404` 资源不存在 · `422` 参数校验失败
 
@@ -708,6 +713,189 @@
 | 冰川 `glacier` | 稀有 | Lv3 | 否 |
 | 墨夜 `ink` | 史诗 | Lv3 | 是 |
 | 星云 `nebula` | 传说 | Lv3 | 是 |
+
+---
+
+## 16. `GET /shop`
+
+商店首页：金币余额、全部商品、签到状态、库存，一次拉齐。前端只按 `owned / equipped / affordable` 画按钮，不再自己判断。
+
+**请求**
+```
+GET /shop
+Authorization: Bearer <token>
+```
+
+**响应**
+```json
+{
+  "coins": 1000,
+  "items": [
+    {
+      "id": "frame:f3",
+      "kind": "frame",
+      "kind_name": "头像框",
+      "ref": "f3",
+      "name": "金纹环",
+      "emoji": "🥇",
+      "desc": "头像外圈的一枚渐变色环",
+      "detail": "等级解锁：Lv2",
+      "price": 1,
+      "color": "#F5B400",
+      "color2": "#D18F00",
+      "stackable": false,
+      "owned": true,
+      "owned_count": 0,
+      "equipped": false,
+      "unlock_hint": "已拥有",
+      "via": "level",
+      "affordable": true
+    }
+  ],
+  "checkin": {
+    "can_checkin": true,
+    "streak": 3,
+    "next_streak": 4,
+    "broken": false,
+    "gap_days": 0,
+    "last_date": "2026-11-29",
+    "today": "2026-11-30",
+    "today_reward": 5,
+    "cycle": 7
+  },
+  "inventory": { "revive": 2, "streak": 0 },
+  "titles": [{ "id": "newbie", "name": "新手村之光", "emoji": "🌱", "color": "#58CC02" }],
+  "title": "newbie",
+  "title_name": "新手村之光",
+  "title_emoji": "🌱",
+  "title_color": "#58CC02"
+}
+```
+
+**商品构成（共 41 件，售价统一 1 金币）**
+
+| kind | 数量 | 来源 | 能否重复买 |
+|---|---|---|---|
+| `consumable` | 2 | 复活卡 / 续签卡 | ✅ 按张累加 |
+| `title` | 12 | `app/core/shop.py` 的 `TITLES` | ❌ |
+| `frame` | 14 | `app/core/leveling.py` 的 `AVATAR_FRAMES` | ❌ |
+| `skin` | 13 | `app/core/skins.py` 的 `SKINS` | ❌ |
+
+`owned` 对装饰类表示「已拥有」，包含两种来源：等级/满星本来就能拿的（`via=level|stars`），和商店买到的（`via=shop`）。已经能用的商品不允许再买。
+
+---
+
+## 17. `POST /shop/buy`
+
+兑换商品。扣金币与入库在同一个事务里。
+
+**请求**
+```json
+{ "item_id": "title:newbie" }
+```
+
+**响应**
+```json
+{
+  "message": "已兑换「新手村之光」",
+  "coins": 999,
+  "item": { "id": "title:newbie", "owned": true, "...": "同 /shop 单项" },
+  "inventory": { "revive": 2, "streak": 0 }
+}
+```
+
+**错误**
+- `400` `「XXX」已经拥有了`（装饰类重复购买，或本身已通过等级解锁）
+- `400` `金币不足，还差 N 枚`
+- `404` 商品不存在
+
+---
+
+## 18. `POST /shop/title`
+
+佩戴称号。只能戴买过的；`title_id` 传空串表示摘下。
+
+**请求**
+```json
+{ "title_id": "newbie" }
+```
+
+**响应**
+```json
+{
+  "title": "newbie",
+  "title_name": "新手村之光",
+  "title_emoji": "🌱",
+  "title_color": "#58CC02",
+  "titles": [{ "id": "newbie", "name": "新手村之光", "emoji": "🌱", "color": "#58CC02" }]
+}
+```
+
+**错误**：`403` 没买过 · `404` 称号不存在
+
+---
+
+## 19. `POST /shop/use`
+
+消耗一张道具。目前用于答题页「答错后重答一次」。
+
+**请求**
+```json
+{ "item_id": "item:revive" }
+```
+
+**响应**
+```json
+{ "message": "已使用「复活卡」", "item_id": "item:revive", "inventory": { "revive": 1 } }
+```
+
+**错误**：`400` `没有「复活卡」了` · `404` 道具不存在
+
+> 服务端不校验「这张卡能不能在这一题用」——是否该出现复活按钮由前端按题目状态决定（每题限一次）。
+
+---
+
+## 20. `GET/POST /shop/checkin`
+
+**查询（GET /shop/checkin）**
+```json
+{
+  "can_checkin": true, "streak": 3, "next_streak": 4,
+  "broken": false, "gap_days": 0,
+  "last_date": "2026-11-29", "today": "2026-11-30",
+  "today_reward": 5, "cycle": 7
+}
+```
+
+**签到（POST /shop/checkin）**
+```json
+{ "use_streak_card": false }
+```
+```json
+{
+  "message": "连签第 1 天，+2 金币",
+  "coins": 1002,
+  "coins_gained": 2,
+  "streak": 1,
+  "used_streak_card": false,
+  "state": { "can_checkin": false, "...": "同上" }
+}
+```
+
+- 昨天签过 → 连签 +1；隔了不止一天 → `broken=true`，连签从 1 重来
+- `broken` 且 `use_streak_card=true` 时消耗一张续签卡，把连签接上（`旧连签 + 1`）
+- 同一天重复调用返回 `400` `今天已经签过了，明天再来`
+
+**金币规则（`app/core/economy.py`）**
+
+| 来源 | 规则 |
+|---|---|
+| 首次通关 | `5 + 星级 × 2`（3 星 = 11） |
+| 重复通关 | `1 + 星级 × 1`（3 星 = 4） |
+| 每日首签 | `2 + min(连签-1, 3)`（第 4 天起固定 5） |
+| 连签满 7 天 | 额外 `+10`（第 14/21 天同理） |
+
+闯关金币和经验分开算：经验只发一次（防刷），金币每次通关都给，但重复刷只有保底。结算接口的 `coins_gained / coins_total` 会带回给结算页。
 
 ---
 

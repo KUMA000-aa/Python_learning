@@ -106,6 +106,13 @@
   padding: 3rpx 10rpx;
 }
 
+/* 称号：和段位标签并排，用称号自己的颜色，一眼能分出「这是买的」 */
+.tag-wear {
+  margin-left: 8rpx;
+  border: 1rpx solid currentColor;
+  background: transparent;
+}
+
 .tag-frame {
   margin-left: 8rpx;
   font-size: 20rpx;
@@ -164,6 +171,95 @@
 }
 
 /* ===== 头像框收藏 ===== */
+/* ===== 金币 + 全换商店 ===== */
+.coin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding: 26rpx 30rpx;
+  border-radius: 30rpx;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 2rpx solid var(--sk-border, #EFEFEF);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.05);
+}
+
+.cc-hover {
+  opacity: 0.94;
+}
+
+.cc-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-label {
+  font-size: 21rpx;
+  color: var(--sk-muted, #A0A0A0);
+  letter-spacing: 1rpx;
+}
+
+.cc-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 4rpx;
+}
+
+.cc-num {
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sk-text, #2F2F2F);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-unit {
+  margin-left: 6rpx;
+  font-size: 22rpx;
+  color: var(--sk-muted, #A0A0A0);
+}
+
+.cc-sub {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: var(--sk-sub, #6B6B6B);
+}
+
+.cc-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-left: 16rpx;
+}
+
+.cc-btn {
+  min-width: 140rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.cc-btn.ck {
+  background: var(--sk-primary, #58CC02);
+  color: var(--sk-on-primary, #FFFFFF);
+  box-shadow: 0 3rpx 0 var(--sk-primary-dark, #46A302);
+}
+
+.cc-btn.ck.done {
+  background: var(--sk-track, #F0F0F0);
+  color: var(--sk-muted, #9A9A9A);
+  box-shadow: none;
+}
+
+.cc-btn.go {
+  margin-top: 8rpx;
+  background: var(--sk-primary-soft, #F1FBE7);
+  color: var(--sk-primary, #58CC02);
+}
+
 .frames-card {
   margin-bottom: 22rpx;
   padding: 26rpx 24rpx 18rpx;

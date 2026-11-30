@@ -38,6 +38,10 @@ COLUMN_MIGRATIONS = {
         "exp": "INTEGER DEFAULT 0 NOT NULL",
         "avatar_frame": "VARCHAR(32) DEFAULT 'f1'",
         "skin": "VARCHAR(32) DEFAULT 'classic'",
+        "coins": "INTEGER DEFAULT 0 NOT NULL",
+        "title": "VARCHAR(32) DEFAULT '' NOT NULL",
+        "checkin_streak": "INTEGER DEFAULT 0 NOT NULL",
+        "last_checkin_date": "VARCHAR(10)",
     },
 }
 

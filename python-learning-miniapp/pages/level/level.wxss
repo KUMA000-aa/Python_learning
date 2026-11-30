@@ -491,6 +491,44 @@ page {
   color: var(--sk-muted, #8A8A8A);
 }
 
+/* 复活卡：答错后的第二次机会。粉色调，和「错误」的橙色反馈区分开 */
+.revive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 18rpx;
+  background: #FFF0F5;
+  border: 2rpx dashed #FF9EC4;
+  transition: transform 0.15s ease;
+}
+
+.revive-hover {
+  transform: scale(0.98);
+}
+
+.revive.busy {
+  opacity: 0.6;
+}
+
+.revive-emoji {
+  font-size: 30rpx;
+  margin-right: 10rpx;
+}
+
+.revive-text {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #E0457B;
+}
+
+.revive-count {
+  margin-left: 12rpx;
+  font-size: 20rpx;
+  color: #C98AA4;
+}
+
 .fb-exp {
   font-size: 24rpx;
   color: var(--sk-muted, #7A7A7A);

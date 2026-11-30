@@ -524,18 +524,37 @@ def rarity_of(skin: dict) -> dict:
 
 
 # ===== 解锁判断 =====
-def is_unlocked(skin: dict, level: int, total_stars: int = 0, max_stars: int = 0) -> bool:
+def is_unlocked(
+    skin: dict,
+    level: int,
+    total_stars: int = 0,
+    max_stars: int = 0,
+    owned: set[str] | None = None,
+) -> bool:
     """
-    两种解锁条件共用同一个入口，避免各处各写一份判断。
+    解锁条件有三条，命中任意一条即可：
+    · 商店买过（owned）——花钱提前拿到，和等级解锁互不冲突
+    · full_stars 限定款：全部关卡满星
+    · level 等级款：达到 min_level
     full_stars 需要 max_stars > 0（一关都没有时不算解锁，不然新用户白拿限定皮肤）。
     """
+    if owned and skin["id"] in owned:
+        return True
     if skin.get("unlock_type") == "full_stars":
         return max_stars > 0 and total_stars >= max_stars
     return int(level) >= int(skin.get("min_level", 1))
 
 
-def unlock_hint(skin: dict, level: int, total_stars: int = 0, max_stars: int = 0) -> str:
+def unlock_hint(
+    skin: dict,
+    level: int,
+    total_stars: int = 0,
+    max_stars: int = 0,
+    owned: set[str] | None = None,
+) -> str:
     """一句话说明怎么解锁，直接给前端显示，前端不再拼字符串"""
+    if owned and skin["id"] in owned:
+        return "已拥有"
     if skin.get("unlock_type") == "full_stars":
         if max_stars <= 0:
             return "通关任意关卡后开始计算"
@@ -546,9 +565,16 @@ def unlock_hint(skin: dict, level: int, total_stars: int = 0, max_stars: int = 0
     return f"Lv{skin['min_level']} 解锁 · 还差 {left} 级"
 
 
-def _public(skin: dict, level: int, equipped: str, total_stars: int, max_stars: int) -> dict:
+def _public(
+    skin: dict,
+    level: int,
+    equipped: str,
+    total_stars: int,
+    max_stars: int,
+    owned: set[str] | None = None,
+) -> dict:
     rarity = rarity_of(skin)
-    unlocked = is_unlocked(skin, level, total_stars, max_stars)
+    unlocked = is_unlocked(skin, level, total_stars, max_stars, owned)
     return {
         "id": skin["id"],
         "name": skin["name"],
@@ -566,10 +592,18 @@ def _public(skin: dict, level: int, equipped: str, total_stars: int, max_stars: 
         "tokens": dict(skin["tokens"]),
         "unlocked": unlocked,
         "equipped": skin["id"] == equipped,
-        "unlock_hint": unlock_hint(skin, level, total_stars, max_stars),
+        "unlock_hint": unlock_hint(skin, level, total_stars, max_stars, owned),
         "levels_left": max(int(skin["min_level"]) - int(level), 0)
         if skin["unlock_type"] == "level"
         else 0,
+        # 解锁来源：level（等级）/ stars（满星）/ shop（金币买）/ ""（还没解锁）
+        "via": "shop"
+        if (owned and skin["id"] in owned)
+        else (
+            "level"
+            if skin["unlock_type"] == "level" and int(level) >= int(skin["min_level"])
+            else ("stars" if unlocked else "")
+        ),
     }
 
 
@@ -578,6 +612,7 @@ def skins_state(
     equipped: str | None = None,
     total_stars: int = 0,
     max_stars: int = 0,
+    owned: set[str] | None = None,
 ) -> list[dict]:
     """
     全部皮肤 + 解锁/佩戴状态。
@@ -586,7 +621,7 @@ def skins_state(
     """
     current = equipped if find_skin(equipped) else DEFAULT_SKIN
     return [
-        _public(skin, level, current, total_stars, max_stars)
+        _public(skin, level, current, total_stars, max_stars, owned)
         for skin in SKINS
     ]
 

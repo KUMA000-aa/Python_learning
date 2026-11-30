@@ -47,6 +47,15 @@ Page({
     frames: [],
     unlockedFrames: 0,
     pickingFrame: false,
+    // ===== 金币 / 称号 / 签到 =====
+    coins: 0,
+    title: '',
+    titleName: '',
+    titleEmoji: '',
+    titleColor: '',
+    checkinStreak: 0,
+    checkinToday: false,
+    checkinBusy: false,
     // ===== 皮肤 =====
     skinId: 'classic',
     skinName: '',
@@ -141,6 +150,13 @@ Page({
       unlockedFrames: frames.filter((f) => f.unlocked).length,
       skins,
       unlockedSkins: skins.filter((s) => s.unlocked).length,
+      coins: Number(stats.coins || 0),
+      title: stats.title || '',
+      titleName: stats.title_name || '',
+      titleEmoji: stats.title_emoji || '',
+      titleColor: stats.title_color || '',
+      checkinStreak: Number(stats.checkin_streak || 0),
+      checkinToday: !!stats.checkin_today,
       completedLevels,
       totalLevels,
       percent: totalLevels ? Math.round((completedLevels / totalLevels) * 100) : 0,
@@ -225,6 +241,33 @@ Page({
 
   onGoSkins() {
     wx.navigateTo({ url: '/pages/skins/skins' })
+  },
+
+  onGoShop() {
+    wx.navigateTo({ url: '/pages/shop/shop' })
+  },
+
+  // 「我的」页直接签到：断签时续签卡的选择放在商店页，这里走最简单的路径
+  onCheckin() {
+    if (this.data.checkinBusy) {
+      return
+    }
+    if (this.data.checkinToday) {
+      wx.showToast({ title: '今天已经签过了', icon: 'none' })
+      return
+    }
+
+    this.setData({ checkinBusy: true })
+    request({ url: '/shop/checkin', method: 'POST', data: { use_streak_card: false } })
+      .then((res) => {
+        this.setData({ checkinBusy: false })
+        wx.showToast({ title: res.message || '签到成功', icon: 'none' })
+        this.loadData()
+      })
+      .catch((err) => {
+        this.setData({ checkinBusy: false })
+        wx.showToast({ title: (err && err.message) || '签到失败', icon: 'none' })
+      })
   },
 
   onGoStudy() {

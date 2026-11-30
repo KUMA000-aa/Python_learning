@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
+from app.core.economy import coins_for_level
 from app.core.leveling import (
     first_clear_reward,
     frames_unlocked_between,
@@ -154,6 +155,16 @@ def complete_level(
     skins_unlocked = skins_unlocked_between(prev_level, level)
     tier_up = tier_up_between(prev_level, level)
 
+    # ===== 金币 =====
+    # 口径和经验分开：经验只发一次（防刷），金币每次闯关都给，
+    # 但首通比重复刷给得多，重复刷只能拿个保底，防止无脑刷简单关。
+    coins_gained = 0
+    if answered_all and correct > 0:
+        coins_gained, _coin_detail = coins_for_level(stars, exp_first_clear)
+        current_user.coins = int(current_user.coins or 0) + coins_gained
+
+    coins_total = int(current_user.coins or 0)
+
     db.commit()
     db.refresh(progress)
 
@@ -196,4 +207,6 @@ def complete_level(
         next_tier_name=snapshot["next_tier_name"],
         tier_up=bool(tier_up),
         prev_tier_name=tier_of(prev_level)["name"],
+        coins_gained=coins_gained,
+        coins_total=coins_total,
     )

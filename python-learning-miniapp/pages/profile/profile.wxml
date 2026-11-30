@@ -13,6 +13,7 @@
 
       <view class="hero-tags">
         <text class="tag-title" style="background: {{tierLight}}; color: {{tierColor}}">Lv{{level}} · {{tierName}} {{tierRoman}}</text>
+        <text class="tag-title tag-wear" wx:if="{{titleName}}" style="background: var(--sk-primary-soft, #F1FBE7); color: {{titleColor}}">{{titleEmoji}} {{titleName}}</text>
         <text class="tag-frame" wx:if="{{frameName}}">{{frameName}}</text>
         <text class="tag-skin" wx:if="{{skinName}}">{{skinEmoji}} {{skinName}}</text>
       </view>
@@ -36,6 +37,27 @@
         <text class="tier-text" wx:if="{{tierLevelsLeft > 0}}">再升 {{tierLevelsLeft}} 级晋级「{{nextTierName}}」</text>
         <text class="tier-text" wx:else>下一级就晋级「{{nextTierName}}」</text>
       </view>
+    </view>
+  </view>
+
+  <!-- ===== 金币 + 兑换商店 ===== -->
+  <view class="coin-card">
+    <view class="cc-main" bindtap="onGoShop" hover-class="cc-hover">
+      <view class="cc-label">金币余额</view>
+      <view class="cc-row">
+        <text class="cc-num">{{coins}}</text>
+        <text class="cc-unit">枚</text>
+      </view>
+      <view class="cc-sub">
+        <block wx:if="{{checkinToday}}">✅ 今天已签到 · 已连签 {{checkinStreak}} 天</block>
+        <block wx:elif="{{checkinStreak > 0}}">🔥 已连签 {{checkinStreak}} 天，今天还没签</block>
+        <block wx:else>连续签到和闯关都能拿金币</block>
+      </view>
+    </view>
+
+    <view class="cc-btns">
+      <view class="cc-btn ck {{checkinToday ? 'done' : ''}}" bindtap="onCheckin">{{checkinToday ? '已签' : '签到'}}</view>
+      <view class="cc-btn go" bindtap="onGoShop">兑换 ›</view>
     </view>
   </view>
 

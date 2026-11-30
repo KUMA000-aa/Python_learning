@@ -1,0 +1,97 @@
+<view class="page sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 金币卡 ===== -->
+  <view class="wallet">
+    <view class="w-main">
+      <view class="w-label">我的金币</view>
+      <view class="w-coins">
+        <text class="w-num">{{coins}}</text>
+        <text class="w-unit">枚</text>
+      </view>
+      <view class="w-hint" wx:if="{{checkin}}">
+        <block wx:if="{{checkin.streak > 0}}">已连签 {{checkin.streak}} 天</block>
+        <block wx:else>还没开始连签</block>
+        <text wx:if="{{checkin.broken}}"> · 断签了</text>
+      </view>
+    </view>
+
+    <view
+      class="checkin {{checkin.can_checkin ? '' : 'done'}}"
+      hover-class="{{checkin.can_checkin ? 'checkin-hover' : ''}}"
+      bindtap="onCheckin"
+    >
+      <text class="ck-emoji">{{checkin.can_checkin ? '📅' : '✅'}}</text>
+      <text class="ck-text" wx:if="{{checkin.can_checkin}}">签到 +{{checkin.today_reward}}</text>
+      <text class="ck-text" wx:else>今日已签</text>
+    </view>
+  </view>
+
+  <!-- ===== 当前称号 ===== -->
+  <view class="wearing" wx:if="{{titleName}}">
+    <text class="wr-label">当前称号</text>
+    <text class="wr-pill" style="color: {{titleColor}}; border-color: {{titleColor}}">{{titleEmoji}} {{titleName}}</text>
+  </view>
+
+  <!-- ===== 分类 ===== -->
+  <scroll-view class="tabs" scroll-x="true" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="tabs-inner">
+      <view
+        class="tab {{tab === item.key ? 'on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onSwitchTab"
+      >{{item.name}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- ===== 加载中 ===== -->
+  <view wx:if="{{loading}}" class="sk-wrap">
+    <view class="sk sk-row"></view>
+    <view class="sk sk-row"></view>
+    <view class="sk sk-row"></view>
+  </view>
+
+  <!-- ===== 加载失败 ===== -->
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-emoji">🛒</view>
+    <view class="state-text">{{error}}</view>
+    <view class="state-btn" bindtap="onRetry">重试</view>
+  </view>
+
+  <!-- ===== 商品 ===== -->
+  <view wx:else class="grid">
+    <view
+      class="item"
+      wx:for="{{shown}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTapItem"
+      hover-class="item-hover"
+    >
+      <view class="it-top" style="background: {{item.tone}}">
+        <text class="it-emoji">{{item.emoji}}</text>
+        <text class="it-flag" wx:if="{{item.equipped}}">使用中</text>
+      </view>
+
+      <view class="it-body">
+        <view class="it-name">{{item.name}}</view>
+        <view class="it-desc">{{item.desc}}</view>
+
+        <view class="it-meta">
+          <text class="it-price" wx:if="{{item.kind === 'consumable' || !item.owned}}">🪙 {{item.price}}</text>
+          <text class="it-hint">{{item.countText || item.unlock_hint}}</text>
+        </view>
+
+        <view class="it-btn {{item.btnTone}}">{{item.btnText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 玩法说明 ===== -->
+  <view class="tips" wx:if="{{!loading && !error}}">
+    <view class="tip-title">金币怎么来</view>
+    <view class="tip-row"><text class="tip-dot">🎯</text>闯关：答完一整关就给，首次通关按星级多给</view>
+    <view class="tip-row"><text class="tip-dot">📅</text>每日连签：基础 2 枚，连签越久越多，满 7 天有额外奖励</view>
+    <view class="tip-row"><text class="tip-dot">🧪</text>测试期：所有商品统一 1 金币</view>
+  </view>
+</view>

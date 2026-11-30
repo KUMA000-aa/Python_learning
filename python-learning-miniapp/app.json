@@ -5,6 +5,7 @@
     "pages/review/review",
     "pages/profile/profile",
     "pages/skins/skins",
+    "pages/shop/shop",
     "pages/level/level",
     "pages/result/result"
   ],

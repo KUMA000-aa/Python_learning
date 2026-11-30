@@ -72,6 +72,10 @@ Page({
     comboNextName: '',
     brokenCombo: 0, // 刚被中断的连击数，用于"连击中断"提示
     breakText: '', // 断连专属安慰文案
+    // ===== 复活卡 =====
+    reviveCount: 0, // 手里还有几张（进页面拉一次库存）
+    showRevive: false, // 本题答错后是否给「用一张重答」
+    reviving: false,
     // ===== 音效 =====
     soundOn: true,
   },
@@ -97,6 +101,18 @@ Page({
       return
     }
     this.loadQuestions(levelId)
+    this.loadRevive()
+  },
+
+  // 拉一次复活卡库存：失败就当作 0 张，不能因为商店接口挂了影响答题
+  loadRevive() {
+    request({ url: '/shop' })
+      .then((state) => {
+        this.setData({
+          reviveCount: Number(((state && state.inventory) || {}).revive || 0),
+        })
+      })
+      .catch(() => {})
   },
 
   loadQuestions(levelId) {
@@ -184,6 +200,7 @@ Page({
       comboShow: false,
       brokenCombo: 0,
       breakText: '',
+      showRevive: false,
     })
     this.refreshPercent()
   },
@@ -366,8 +383,16 @@ Page({
     }
 
     // 连击与音效：先算出新状态，再一次性 setData
+    if (!correct) {
+      // 复活卡重答成功要把连击接回去，所以先记住断连前的数字
+      this.comboBeforeBreak = this.data.combo
+    }
     const comboPatch = correct ? this.bumpCombo() : this.breakCombo()
     Object.assign(patch, comboPatch)
+
+    // 答错 + 手里有卡 + 本题还没复活过 → 给一次重答机会
+    patch.showRevive =
+      !correct && this.data.reviveCount > 0 && this.reviveUsedIndex !== this.data.index
 
     this.setData(patch)
     this.refreshPercent()
@@ -384,6 +409,54 @@ Page({
       audio.playWrong()
       this.buzz('heavy')
     }
+  },
+
+  // ===== 复活卡：用一张，把这一题重新答一次 =====
+  onUseRevive() {
+    if (
+      this.data.reviving ||
+      !this.data.showRevive ||
+      this.reviveUsedIndex === this.data.index
+    ) {
+      return
+    }
+    this.setData({ reviving: true })
+
+    request({ url: '/shop/use', method: 'POST', data: { item_id: 'item:revive' } })
+      .then((res) => {
+        // 本题用过一次就不再给机会
+        this.reviveUsedIndex = this.data.index
+        // 撤掉这一题的作答痕迹：结算按每题最新一次记录算，重答正确会覆盖掉错的
+        const review = this.data.review.filter((item) => item.index !== this.data.index)
+
+        this.setData({
+          reviving: false,
+          showRevive: false,
+          reviveCount: Number((((res && res.inventory) || {}).revive) || 0),
+          answered: false,
+          isCorrect: false,
+          selectedLetter: '',
+          correctLetter: '',
+          correctAnswer: '',
+          explanation: '',
+          submitting: false,
+          fillValue: '',
+          blankValues: this.data.blankValues.map(() => ''),
+          canSubmit: false,
+          review,
+          // 连击接回来，这张卡才有「把人救回来」的感觉
+          combo: this.comboBeforeBreak || 0,
+          comboShow: false,
+          brokenCombo: 0,
+          breakText: '',
+        })
+        this.refreshPercent()
+        wx.showToast({ title: '复活成功，再答一次', icon: 'none' })
+      })
+      .catch((err) => {
+        this.setData({ reviving: false })
+        wx.showToast({ title: (err && err.message) || '复活卡不足', icon: 'none' })
+      })
   },
 
   // 按题型把正确答案格式化成适合展示的文本

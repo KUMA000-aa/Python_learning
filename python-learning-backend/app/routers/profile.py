@@ -6,13 +6,17 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
+from app.core import inventory
+from app.core.economy import checkin_state
 from app.core.leveling import (
     DEFAULT_FRAME,
     find_frame,
+    frame_unlocked,
     frames_state,
     level_progress,
 )
 from app.core.scoring import STARS_MAX
+from app.core.shop import find_title
 from app.core.skins import (
     find_skin as find_skin_by_id,
     is_unlocked,
@@ -115,6 +119,12 @@ def get_profile_stats(
     # 皮肤：只返回当前这套的色板 + 全量列表（前端拿 tokens 直接套 CSS 变量）
     skin = skin_payload(level, current_user.skin, total_stars, max_stars)
 
+    # 商店买到的装饰：买了就提前解锁，和等级解锁并行
+    owned_frames = inventory.owned_refs(db, current_user.id, "frame")
+    owned_skins = inventory.owned_refs(db, current_user.id, "skin")
+    wearing_title = find_title(current_user.title)
+    checkin = checkin_state(current_user.last_checkin_date, current_user.checkin_streak)
+
     return ProfileStatsOut(
         user_id=current_user.id,
         nickname=current_user.nickname,
@@ -157,13 +167,20 @@ def get_profile_stats(
         avatar_frame_accent=equipped["accent"],
         avatar_frame_accent2=equipped.get("accent2", equipped["accent"]),
         avatar_frame_emoji=equipped["emoji"],
-        frames=frames_state(level, equipped["id"]),
+        frames=frames_state(level, equipped["id"], owned_frames),
         skin=skin["id"],
         skin_name=skin["name"],
         skin_emoji=skin["emoji"],
         skin_dark=skin["dark"],
         skin_tokens=skin["tokens"],
-        skins=skins_state(level, skin["id"], total_stars, max_stars),
+        skins=skins_state(level, skin["id"], total_stars, max_stars, owned_skins),
+        coins=int(current_user.coins or 0),
+        title=wearing_title["id"] if wearing_title else "",
+        title_name=wearing_title["name"] if wearing_title else "",
+        title_emoji=wearing_title["emoji"] if wearing_title else "",
+        title_color=wearing_title["color"] if wearing_title else "",
+        checkin_streak=int(current_user.checkin_streak or 0),
+        checkin_today=not checkin["can_checkin"],
     )
 
 
@@ -225,7 +242,8 @@ def list_frames(
 ):
     """全部头像框：返回解锁状态与当前佩戴的那一个"""
     snapshot = level_progress(current_user.exp or 0)
-    return frames_state(snapshot["level"], current_user.avatar_frame)
+    owned = inventory.owned_refs(db, current_user.id, "frame")
+    return frames_state(snapshot["level"], current_user.avatar_frame, owned)
 
 
 @router.post("/frame", response_model=list[AvatarFrameOut])
@@ -235,25 +253,26 @@ def equip_frame(
     current_user: User = Depends(get_current_user),
 ):
     """
-    切换头像框。只能佩戴已解锁的框——等级不够时后端拒绝，
+    切换头像框。只能佩戴已解锁的框——等级不够、也没买过时后端拒绝，
     避免前端改参数就能提前用上高级框。
     """
     snapshot = level_progress(current_user.exp or 0)
     level = snapshot["level"]
+    owned = inventory.owned_refs(db, current_user.id, "frame")
 
     frame = find_frame(payload.frame_id)
     if frame is None:
         raise HTTPException(status_code=404, detail="头像框不存在")
-    if level < frame["min_level"]:
+    if not frame_unlocked(frame, level, owned):
         raise HTTPException(
             status_code=403,
-            detail=f"达到 Lv{frame['min_level']} 才能解锁「{frame['name']}」",
+            detail=f"达到 Lv{frame['min_level']} 或去商店兑换才能用「{frame['name']}」",
         )
 
     current_user.avatar_frame = frame["id"]
     db.commit()
 
-    return frames_state(level, frame["id"])
+    return frames_state(level, frame["id"], owned)
 
 
 @router.get("/skins", response_model=list[SkinOut])
@@ -264,7 +283,13 @@ def list_skins(
     """全部皮肤：解锁状态、当前佩戴、解锁提示都在里面，前端不做判断"""
     snapshot = level_progress(current_user.exp or 0)
     total_stars, max_stars = _star_totals(db, current_user.id)
-    return skins_state(snapshot["level"], current_user.skin, total_stars, max_stars)
+    return skins_state(
+        snapshot["level"],
+        current_user.skin,
+        total_stars,
+        max_stars,
+        inventory.owned_refs(db, current_user.id, "skin"),
+    )
 
 
 @router.post("/skin", response_model=list[SkinOut])
@@ -282,12 +307,13 @@ def equip_skin(
     snapshot = level_progress(current_user.exp or 0)
     level = snapshot["level"]
     total_stars, max_stars = _star_totals(db, current_user.id)
+    owned = inventory.owned_refs(db, current_user.id, "skin")
 
     skin = find_skin_by_id(payload.skin_id)
     if skin is None:
         raise HTTPException(status_code=404, detail="皮肤不存在")
 
-    if not is_unlocked(skin, level, total_stars, max_stars):
+    if not is_unlocked(skin, level, total_stars, max_stars, owned):
         if skin["unlock_type"] == "full_stars":
             raise HTTPException(
                 status_code=403,
@@ -295,10 +321,10 @@ def equip_skin(
             )
         raise HTTPException(
             status_code=403,
-            detail=f"达到 Lv{skin['min_level']} 才能解锁「{skin['name']}」",
+            detail=f"达到 Lv{skin['min_level']} 或去商店兑换才能用「{skin['name']}」",
         )
 
     current_user.skin = skin["id"]
     db.commit()
 
-    return skins_state(level, skin["id"], total_stars, max_stars)
+    return skins_state(level, skin["id"], total_stars, max_stars, owned)

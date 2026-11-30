@@ -127,6 +127,17 @@
       </view>
       <view class="fb-line break" wx:if="{{!isCorrect && brokenCombo >= 2}}">{{breakText}}</view>
       <view class="fb-line" wx:if="{{!isCorrect}}">正确答案：{{correctAnswer}}</view>
+      <!-- 复活卡：答错后给一次重答机会，用掉一张 -->
+      <view
+        class="revive {{reviving ? 'busy' : ''}}"
+        wx:if="{{showRevive}}"
+        hover-class="revive-hover"
+        bindtap="onUseRevive"
+      >
+        <text class="revive-emoji">💖</text>
+        <text class="revive-text">用复活卡重答</text>
+        <text class="revive-count">剩 {{reviveCount}} 张</text>
+      </view>
       <view class="fb-exp" wx:if="{{explanation}}">{{explanation}}</view>
     </view>
     <view wx:else class="fb idle">

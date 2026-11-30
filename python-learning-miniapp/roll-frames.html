@@ -2,33 +2,36 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>结算页 · 滚动加分</title>
+<title>结算页 · 逐格加分</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     background: #EEF2F7;
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    padding: 24px 16px 40px;
+    padding: 22px 16px 44px;
+    color: #1F2430;
   }
-  .row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  h1 { font-size: 15px; font-weight: 700; text-align: center; color: #4A5568; margin-bottom: 4px; }
+  .sub { font-size: 12px; text-align: center; color: #8A94A6; margin-bottom: 18px; }
+
+  .stage { display: flex; justify-content: center; }
   .card {
     width: 375px;
     background: #fff;
     border-radius: 18px;
-    padding: 26px 20px 22px;
+    padding: 26px 20px 20px;
     text-align: center;
     box-shadow: 0 5px 14px rgba(0,0,0,.06);
   }
   .card.pass { background: linear-gradient(180deg, #F1FBE7 0%, #fff 46%); }
-  .card.fail { background: linear-gradient(180deg, #FFF3E6 0%, #fff 46%); }
   .emoji { font-size: 52px; line-height: 1; }
   .title { font-size: 19px; font-weight: 800; margin-top: 10px; }
+
   .score-wrap { position: relative; display: inline-block; margin-top: 8px; }
-  .score { font-size: 52px; font-weight: 800; line-height: 1.1; }
-  .card.pass .score { color: #58CC02; }
-  .card.fail .score { color: #FF9600; }
+  .score { font-size: 52px; font-weight: 800; line-height: 1.1; color: #58CC02; }
   .score-unit { font-size: 15px; font-weight: 500; color: #9A9A9A; margin-left: 3px; }
 
+  /* 与 result.wxss 同比例：right -56rpx / top 6rpx → -28px / 3px */
   .score-delta {
     position: absolute;
     right: -28px;
@@ -36,48 +39,140 @@
     font-size: 13px;
     font-weight: 800;
     line-height: 1;
-    color: #FF9600;
+    color: #58CC02;
+    opacity: 0;
     pointer-events: none;
-    animation-duration: .6s;
-    animation-timing-function: cubic-bezier(.2,.9,.25,1);
-    animation-fill-mode: both;
-  }
-  .card.pass .score-delta { color: #58CC02; }
-
-  @keyframes scoreFloatA {
-    0% { opacity: 0; transform: translate(0, 7px) scale(.8); }
-    22% { opacity: 1; transform: translate(0, 0) scale(1.06); }
-    100% { opacity: 0; transform: translate(0, -27px) scale(1); }
   }
 
-  .cap { font-size: 12px; color: #6B7280; text-align: center; margin: 8px 0 14px; }
-  .frame { border: 1px dashed #D3DAE4; border-radius: 14px; padding: 8px; }
-  .frame .cap { margin: 4px 0 0; }
+  .meta { margin-top: 16px; font-size: 12px; color: #8A94A6; height: 16px; }
+  .meta b { color: #58CC02; }
+
+  .frames { margin-top: 26px; }
+  .frames h2 { font-size: 13px; color: #4A5568; text-align: center; margin-bottom: 12px; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .frame { border: 1px dashed #D3DAE4; border-radius: 12px; padding: 8px; background: rgba(255,255,255,.5); }
+  .frame .card { width: 300px; padding: 18px 16px 14px; box-shadow: none; }
+  .frame .emoji { font-size: 36px; }
+  .frame .title { font-size: 16px; margin-top: 6px; }
+  .frame .score { font-size: 42px; }
+  .cap { font-size: 11px; color: #8A94A6; text-align: center; margin-top: 6px; }
 </style>
 </head>
 <body>
-  <div class="cap" style="margin-bottom:16px">5 个时刻：+N 从右下冒出 → 上浮 → 淡出（负延迟定格）</div>
-  <div class="row" id="row"></div>
+  <h1>结算页逐格加分（自动循环）</h1>
+  <div class="sub">240ms 起手 → 每 120ms 加一格 → 840ms 落定回弹，共 5 格</div>
+
+  <div class="stage">
+    <div class="card pass">
+      <div class="emoji">🏆</div>
+      <div class="title">本关通过！</div>
+      <div class="score-wrap">
+        <div class="score" id="score">0<span class="score-unit">分</span></div>
+        <div class="score-delta" id="delta">+20</div>
+      </div>
+      <div class="meta" id="meta">等待开始…</div>
+    </div>
+  </div>
+
+  <div class="frames">
+    <h2>+N 的飞行轨迹（同一格，5 个时刻定帧）</h2>
+    <div class="row" id="row"></div>
+  </div>
 
 <script>
-  const frames = [-40, -140, -260, -400, -540];
+  // ---------- 可播放的演示 ----------
+  const scoreEl = document.getElementById('score');
+  const deltaEl = document.getElementById('delta');
+  const metaEl = document.getElementById('meta');
+  const PLAN = [20, 40, 60, 80, 100]; // 与 buildRollPlan(100, 6, 6) 一致
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function setScore(n) {
+    scoreEl.innerHTML = n + '<span class="score-unit">分</span>';
+  }
+
+  function bump() {
+    scoreEl.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.08)', offset: 0.42 },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 180, easing: 'ease-out' }
+    );
+  }
+
+  function float(text) {
+    deltaEl.textContent = '+' + text;
+    deltaEl.animate(
+      [
+        { opacity: 0, transform: 'translate(0, 7px) scale(.8)' },
+        { opacity: 1, transform: 'translate(0, 0) scale(1.06)', offset: 0.22 },
+        { opacity: 0, transform: 'translate(0, -27px) scale(1)' },
+      ],
+      { duration: 600, easing: 'cubic-bezier(.2,.9,.25,1)' }
+    );
+  }
+
+  async function playOnce() {
+    setScore(0);
+    metaEl.textContent = '成绩卡入场…';
+    await sleep(240);
+
+    let prev = 0;
+    for (const n of PLAN) {
+      setScore(n);
+      bump();
+      float(n - prev);
+      metaEl.innerHTML = '本格 <b>+' + (n - prev) + '</b> · 累计 ' + n;
+      prev = n;
+      await sleep(120);
+    }
+
+    metaEl.innerHTML = '落定 <b>' + prev + ' 分</b> · 回弹';
+    scoreEl.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.16)', offset: 0.38 },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }
+    );
+    await sleep(1400);
+  }
+
+  async function loop() {
+    while (true) {
+      await playOnce();
+    }
+  }
+  loop();
+
+  // ---------- 定帧对照 ----------
+  // 不用「负延迟 + paused」定格：Chrome 下负延迟的暂停帧会偏移，
+  // 标注的时刻和图对不上。这里直接把关键帧的中间态写成内联值，所见即所得。
+  const frames = [
+    { at: '0%', op: 0, y: 7, s: 0.8 },
+    { at: '22%', op: 1, y: 0, s: 1.06 },
+    { at: '55%', op: 0.55, y: -15, s: 1.03 },
+    { at: '85%', op: 0.2, y: -23, s: 1 },
+  ];
   const row = document.getElementById('row');
-  frames.forEach((delay, i) => {
-    const pass = i < 3;
+  frames.forEach((f) => {
     const el = document.createElement('div');
     el.className = 'frame';
-    el.innerHTML = `
-      <div class="card ${pass ? 'pass' : 'fail'}">
-        <div class="emoji">${pass ? '🏆' : '💪'}</div>
-        <div class="title">${pass ? '本关通过！' : '差一点，再练一次'}</div>
-        <div class="score-wrap">
-          <div class="score">${pass ? 100 : 67}<span class="score-unit">分</span></div>
-          <span class="score-delta"
-                style="animation-name: scoreFloatA; animation-delay: ${delay}ms; animation-play-state: paused"
-          >+${pass ? 20 : 17}</span>
-        </div>
-      </div>
-      <div class="cap">t = ${(delay + 600) / 1000}s</div>`;
+    el.innerHTML =
+      '<div class="card pass">' +
+        '<div class="emoji">🏆</div>' +
+        '<div class="title">本关通过！</div>' +
+        '<div class="score-wrap">' +
+          '<div class="score">100<span class="score-unit">分</span></div>' +
+          '<div class="score-delta" style="opacity:' + f.op +
+            '; transform: translate(0,' + f.y + 'px) scale(' + f.s + ')">+20</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cap">' + f.at + '（' + Math.round(600 * parseInt(f.at, 10) / 100) + 'ms）</div>';
     row.appendChild(el);
   });
 </script>

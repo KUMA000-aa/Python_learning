@@ -271,21 +271,38 @@ def find_frame(frame_id: str | None) -> dict | None:
     return None
 
 
-def frames_state(level: int, equipped: str | None = None) -> list[dict]:
+def frame_unlocked(frame: dict, level: int, owned: set[str] | None = None) -> bool:
+    """等级达标 or 商店买过，都算可用"""
+    if owned and frame["id"] in owned:
+        return True
+    return _clamp_level(level) >= int(frame["min_level"])
+
+
+def frames_state(
+    level: int,
+    equipped: str | None = None,
+    owned: set[str] | None = None,
+) -> list[dict]:
     """
     全部头像框 + 是否已解锁。
     前端用它渲染「已解锁/还差几级」两种状态，不用再写判断逻辑。
+    owned 是商店买到的框 id 集合：买了就提前解锁，不再看等级。
     """
     level = _clamp_level(level)
     current = equipped or DEFAULT_FRAME
+    bought = set(owned or ())
     result = []
     for frame in AVATAR_FRAMES:
+        by_level = level >= frame["min_level"]
+        by_shop = frame["id"] in bought
         result.append(
             {
                 **frame,
-                "unlocked": level >= frame["min_level"],
+                "unlocked": by_level or by_shop,
                 "equipped": frame["id"] == current,
-                "levels_left": max(frame["min_level"] - level, 0),
+                "levels_left": 0 if (by_level or by_shop) else frame["min_level"] - level,
+                # 解锁来源：shop 会显示「已购买」，前端据此换个标签
+                "via": "shop" if by_shop else ("level" if by_level else ""),
             }
         )
     return result

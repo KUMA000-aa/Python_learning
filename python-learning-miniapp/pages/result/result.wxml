@@ -119,6 +119,18 @@
         </view>
       </view>
 
+      <!-- ===== 金币 ===== -->
+      <view class="coin-gain" wx:if="{{coinsGained > 0}}">
+        <text class="cg-emoji">🪙</text>
+        <view class="cg-main">
+          <view class="cg-line">
+            <text class="cg-plus">+{{coinsGained}}</text>
+            <text class="cg-label">金币</text>
+          </view>
+          <view class="cg-total">当前余额 {{coinsTotal}} 枚 · 去「我的 → 兑换」花掉</view>
+        </view>
+      </view>
+
       <!-- ===== 逐题回顾 ===== -->
       <view class="review" wx:if="{{review.length}}">
         <view class="review-title">逐题回顾</view>

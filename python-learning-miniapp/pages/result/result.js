@@ -90,6 +90,9 @@ Page({
     prevTierName: '',
     framesUnlocked: [],  // 本次升级解锁的头像框
     skinsUnlocked: [],   // 本次升级解锁的皮肤（等级解锁款）
+    // ===== 金币 =====
+    coinsGained: 0,
+    coinsTotal: 0,
     review: [],
   },
 
@@ -227,6 +230,8 @@ Page({
       prevTierName: summary.prev_tier_name || '',
       framesUnlocked,
       skinsUnlocked,
+      coinsGained: Number(summary.coins_gained || 0),
+      coinsTotal: Number(summary.coins_total || 0),
       maxCombo: comboMax,
       comboTier: comboBest.tier,
       comboTag: comboBest.tag,

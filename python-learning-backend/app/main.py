@@ -11,6 +11,7 @@ from app.routers import (
     levels,
     profile,
     progress,
+    shop,
 )
 
 # 启动时自动补齐新增字段（幂等，可安全重复执行；老库升级不用手动跑迁移）
@@ -25,6 +26,7 @@ app.include_router(answers.router)
 app.include_router(progress.router)
 app.include_router(profile.router)
 app.include_router(leaderboard.router)
+app.include_router(shop.router)
 
 
 @app.get("/health")

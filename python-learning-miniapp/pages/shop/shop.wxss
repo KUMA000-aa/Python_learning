@@ -1,0 +1,331 @@
+.page {
+  padding: 24rpx 32rpx calc(60rpx + env(safe-area-inset-bottom));
+}
+
+/* ===== 金币卡 ===== */
+.wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34rpx 36rpx;
+  border-radius: 34rpx;
+  background: linear-gradient(135deg, var(--sk-primary, #58CC02), var(--sk-primary-dark, #46A302));
+  color: var(--sk-on-primary, #FFFFFF);
+  box-shadow: 0 14rpx 30rpx rgba(0, 0, 0, 0.12);
+}
+
+.w-label {
+  font-size: 22rpx;
+  opacity: 0.85;
+  letter-spacing: 1rpx;
+}
+
+.w-coins {
+  display: flex;
+  align-items: baseline;
+  margin-top: 8rpx;
+}
+
+.w-num {
+  font-size: 70rpx;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-unit {
+  font-size: 24rpx;
+  margin-left: 8rpx;
+  opacity: 0.9;
+}
+
+.w-hint {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  opacity: 0.88;
+}
+
+.checkin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 170rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2rpx solid rgba(255, 255, 255, 0.42);
+  transition: transform 0.15s ease;
+}
+
+.checkin-hover {
+  transform: scale(0.96);
+}
+
+.checkin.done {
+  opacity: 0.72;
+}
+
+.ck-emoji {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.ck-text {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ===== 当前称号 ===== */
+.wearing {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+  padding: 0 6rpx;
+}
+
+.wr-label {
+  font-size: 22rpx;
+  color: var(--sk-muted, #A0A0A0);
+  margin-right: 14rpx;
+}
+
+.wr-pill {
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  border: 2rpx solid currentColor;
+  background: var(--sk-card, #FFFFFF);
+}
+
+/* ===== 分类 ===== */
+.tabs {
+  margin: 26rpx 0 22rpx;
+  white-space: nowrap;
+}
+
+.tabs-inner {
+  display: flex;
+}
+
+.tab {
+  flex: none;
+  margin-right: 16rpx;
+  padding: 14rpx 30rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--sk-sub, #6B6B6B);
+  background: var(--sk-card, #FFFFFF);
+  border: 2rpx solid var(--sk-border, #EDEDED);
+}
+
+.tab.on {
+  color: var(--sk-on-primary, #FFFFFF);
+  background: var(--sk-primary, #58CC02);
+  border-color: var(--sk-primary, #58CC02);
+}
+
+/* ===== 商品网格 ===== */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.item {
+  width: 333rpx;
+  margin-bottom: 24rpx;
+  border-radius: 28rpx;
+  overflow: hidden;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 2rpx solid var(--sk-border, #EFEFEF);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.05);
+  transition: transform 0.15s ease;
+}
+
+.item-hover {
+  transform: scale(0.975);
+}
+
+.it-top {
+  position: relative;
+  height: 148rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.it-emoji {
+  font-size: 62rpx;
+  line-height: 1;
+}
+
+.it-flag {
+  position: absolute;
+  right: 12rpx;
+  top: 12rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(0, 0, 0, 0.34);
+  color: #ffffff;
+  font-size: 18rpx;
+  font-weight: 600;
+}
+
+.it-body {
+  padding: 18rpx 20rpx 20rpx;
+}
+
+.it-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--sk-text, #2F2F2F);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it-desc {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  line-height: 1.45;
+  color: var(--sk-muted, #A0A0A0);
+  height: 58rpx;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.it-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  min-height: 30rpx;
+}
+
+.it-price {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--sk-accent, #FFB300);
+}
+
+.it-hint {
+  font-size: 18rpx;
+  color: var(--sk-muted, #B5B5B5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200rpx;
+}
+
+.it-btn {
+  margin-top: 14rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.it-btn.buy {
+  background: var(--sk-primary, #58CC02);
+  color: var(--sk-on-primary, #FFFFFF);
+  box-shadow: 0 4rpx 0 var(--sk-primary-dark, #46A302);
+}
+
+.it-btn.owned {
+  background: var(--sk-primary-soft, #F1FBE7);
+  color: var(--sk-primary-dark, #46A302);
+}
+
+.it-btn.using {
+  background: var(--sk-track, #EFEFEF);
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.it-btn.poor {
+  background: var(--sk-track, #F2F2F2);
+  color: var(--sk-muted, #AAAAAA);
+}
+
+/* ===== 玩法说明 ===== */
+.tips {
+  margin-top: 10rpx;
+  padding: 28rpx 30rpx;
+  border-radius: 26rpx;
+  background: var(--sk-card, #FFFFFF);
+  border: 2rpx solid var(--sk-border, #EFEFEF);
+}
+
+.tip-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--sk-text, #4A4A4A);
+  margin-bottom: 14rpx;
+}
+
+.tip-row {
+  display: flex;
+  align-items: flex-start;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--sk-sub, #6B6B6B);
+  margin-top: 8rpx;
+}
+
+.tip-dot {
+  flex: none;
+  margin-right: 10rpx;
+}
+
+/* ===== 骨架 / 错误 ===== */
+.sk-wrap {
+  padding: 20rpx 0;
+}
+
+.sk {
+  height: 240rpx;
+  border-radius: 28rpx;
+  margin-bottom: 20rpx;
+  background: linear-gradient(90deg, var(--sk-track, #EFEFEF) 25%, var(--sk-line, #E4E4E4) 37%, var(--sk-track, #EFEFEF) 63%);
+  background-size: 400% 100%;
+  animation: skShine 1.3s ease infinite;
+}
+
+@keyframes skShine {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+.state {
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+.state-emoji {
+  font-size: 88rpx;
+}
+
+.state-text {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.state-btn {
+  display: inline-block;
+  margin-top: 32rpx;
+  padding: 16rpx 56rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--sk-on-primary, #FFFFFF);
+  background: var(--sk-primary, #58CC02);
+}
