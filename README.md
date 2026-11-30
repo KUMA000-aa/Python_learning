@@ -187,6 +187,7 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
 |------|------|----------|
 | 星级 | 3 / 2 / 1 / 0，全对为 3 星 | `app/core/scoring.py` |
 | 经验 | 首次闯关才发，重复挑战为 0 | `app/core/leveling.py` |
+| 金币 | 同样每关只发一次（首通 `5 + 星×2`，重复闯关 0），另有每日连签 | `app/core/economy.py` |
 | 等级 | `need(lv) = 120 + 100×(lv-1) + 12×(lv-1)²`，上限 Lv30 | `app/core/leveling.py` |
 | 皮肤解锁 | 等级解锁 或 全部关卡 3 星 | `app/core/skins.py` |
 

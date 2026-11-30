@@ -303,7 +303,6 @@
   background: var(--sk-track, #EFEFEF);
 }
 
-/* ===== 逐题回顾 ===== */
 /* ===== 金币 ===== */
 .coin-gain {
   display: flex;
@@ -338,6 +337,15 @@
   font-weight: 800;
   color: var(--sk-primary, #58CC02);
   font-variant-numeric: tabular-nums;
+}
+
+/* 重复闯关（金币已领过）：整块压成中性灰，避免绿色的 “+0” 像在报错 */
+.coin-gain.muted {
+  background: var(--sk-track, #F4F5F7);
+}
+
+.cg-plus.zero {
+  color: var(--sk-muted, #9AA0A6);
 }
 
 .cg-label {

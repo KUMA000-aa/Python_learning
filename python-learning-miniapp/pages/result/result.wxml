@@ -119,15 +119,18 @@
         </view>
       </view>
 
-      <!-- ===== 金币 ===== -->
-      <view class="coin-gain" wx:if="{{coinsGained > 0}}">
+      <!-- ===== 金币 =====
+           重复闯关拿 0 币时也保留这一栏，只把“+N”换成“已领取”，
+           否则凭空少一块会让人以为金币丢了或结算坏了 -->
+      <view class="coin-gain {{coinsGained > 0 ? '' : 'muted'}}" wx:if="{{hasCoins}}">
         <text class="cg-emoji">🪙</text>
         <view class="cg-main">
           <view class="cg-line">
-            <text class="cg-plus">+{{coinsGained}}</text>
+            <text class="cg-plus" wx:if="{{coinsGained > 0}}">+{{coinsGained}}</text>
+            <text class="cg-plus zero" wx:else>+0</text>
             <text class="cg-label">金币</text>
           </view>
-          <view class="cg-total">当前余额 {{coinsTotal}} 枚 · 去「我的 → 兑换」花掉</view>
+          <view class="cg-total">{{coinNote}}</view>
         </view>
       </view>
 

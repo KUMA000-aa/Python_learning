@@ -118,6 +118,18 @@ def main():
     check(stats["coins"] == client.get("/shop", headers=headers).json()["coins"], "我的页金币与商店一致")
 
     print("\n[7] 每日连签")
+    # 测试库是真实库的副本，可能今天已经签过。先清掉签到状态，
+    # 保证每次都从「连签第 1 天」开始验证，脚本连跑两次也不会误判失败。
+    from app.core.database import SessionLocal
+    from app.models.user import User
+
+    db = SessionLocal()
+    u = db.query(User).filter(User.id == login["user_id"]).first()
+    u.last_checkin_date = None
+    u.checkin_streak = 0
+    db.commit()
+    db.close()
+
     checkin = client.post("/shop/checkin", json={}, headers=headers)
     check(checkin.status_code == 200, "签到成功", checkin.text[:120])
     body = checkin.json()
@@ -136,9 +148,6 @@ def main():
 
     print("\n[9] 金币不足时拦截")
     # 直接把余额改成 0，验证买不起的提示
-    from app.core.database import SessionLocal
-    from app.models.user import User
-
     db = SessionLocal()
     user = db.query(User).filter(User.id == login["user_id"]).first()
     user.coins = 0

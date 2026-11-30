@@ -16,4 +16,5 @@ class UserProgress(Base):
     attempts = Column(Integer, default=0)           # 尝试次数
     exp_awarded = Column(Boolean, default=False)     # 本关经验是否已发放（只在首次闯关发一次）
     exp_gained = Column(Integer, default=0)          # 本关当时发放的经验值，用于展示与回滚核对
+    coins_awarded = Column(Boolean, default=False)   # 本关金币是否已发放（同样只发一次，重复闯关不给）
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

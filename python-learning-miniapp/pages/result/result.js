@@ -91,8 +91,11 @@ Page({
     framesUnlocked: [],  // 本次升级解锁的头像框
     skinsUnlocked: [],   // 本次升级解锁的皮肤（等级解锁款）
     // ===== 金币 =====
+    hasCoins: false,       // 兜底加载（无缓存）时没有金币数据，整块隐藏
     coinsGained: 0,
+    coinsFirstClear: false, // 本关金币是不是这次领到的（重复闯关为 false）
     coinsTotal: 0,
+    coinNote: '',          // 金币栏底部那句说明
     review: [],
   },
 
@@ -176,6 +179,7 @@ Page({
     // 说明文案：分清「首次拿到」「重复刷」「一分没拿」三种情况，别让人误会经验丢了
     const expClearBonus = Number(summary.exp_clear_bonus || 0)
     const expExploreBonus = Number(summary.exp_explore_bonus || 0)
+    const attempts = Number(summary.attempts || 0)
 
     let expNote = ''
     if (expFirstClear) {
@@ -188,10 +192,27 @@ Page({
         '（答对 ' +
         Number(summary.correct_count || 0) +
         ' 题）· 本关经验只能领一次'
-    } else if (expGained === 0 && Number(summary.attempts || 0) <= 1) {
+    } else if (expGained === 0 && attempts <= 1) {
       expNote = '答完全部题目且至少答对 1 题，才算首次闯关成功'
     } else if (expGained === 0) {
       expNote = '本关经验已领取，重复闯关不再增加'
+    }
+
+    // 金币与经验同口径：每关只发一次，重复闯关为 0，
+    // 所以这里不能像经验那样只在拿到时显示，否则「没有金币条」会被当成 bug
+    const hasCoins = typeof summary.coins_total !== 'undefined'
+    const coinsGained = Number(summary.coins_gained || 0)
+    const coinsTotal = Number(summary.coins_total || 0)
+    const coinsFirstClear = !!summary.coins_first_clear
+    const coinBalance = ' · 余额 ' + coinsTotal + ' 枚'
+
+    let coinNote = ''
+    if (coinsGained > 0) {
+      coinNote = '当前余额 ' + coinsTotal + ' 枚 · 去「我的 → 兑换」花掉'
+    } else if (attempts > 1) {
+      coinNote = '本关金币已领取，重复闯关不再发放' + coinBalance
+    } else {
+      coinNote = '答完全部题目且至少答对 1 题才有金币' + coinBalance
     }
 
     this.setData({
@@ -230,8 +251,12 @@ Page({
       prevTierName: summary.prev_tier_name || '',
       framesUnlocked,
       skinsUnlocked,
-      coinsGained: Number(summary.coins_gained || 0),
-      coinsTotal: Number(summary.coins_total || 0),
+      coinsGained,
+      coinsFirstClear,
+      coinsTotal,
+      hasCoins,
+      // 没有金币字段时不留文案，避免上一份缓存的数据串到兜底页
+      coinNote: hasCoins ? coinNote : '',
       maxCombo: comboMax,
       comboTier: comboBest.tier,
       comboTag: comboBest.tag,

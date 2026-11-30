@@ -90,7 +90,8 @@
   <!-- ===== 玩法说明 ===== -->
   <view class="tips" wx:if="{{!loading && !error}}">
     <view class="tip-title">金币怎么来</view>
-    <view class="tip-row"><text class="tip-dot">🎯</text>闯关：答完一整关就给，首次通关按星级多给</view>
+    <view class="tip-row"><text class="tip-dot">🎯</text>闯关：只发一次，每关首次通关给 5 + 星级×2 枚</view>
+    <view class="tip-row"><text class="tip-dot">🔁</text>重复闯关不再给金币，也不会再涨经验</view>
     <view class="tip-row"><text class="tip-dot">📅</text>每日连签：基础 2 枚，连签越久越多，满 7 天有额外奖励</view>
     <view class="tip-row"><text class="tip-dot">🧪</text>测试期：所有商品统一 1 金币</view>
   </view>

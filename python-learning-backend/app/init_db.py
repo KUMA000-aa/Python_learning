@@ -32,6 +32,7 @@ COLUMN_MIGRATIONS = {
         "best_score": "FLOAT DEFAULT 0 NOT NULL",
         "exp_awarded": "BOOLEAN DEFAULT 0 NOT NULL",
         "exp_gained": "INTEGER DEFAULT 0 NOT NULL",
+        "coins_awarded": "BOOLEAN DEFAULT 0 NOT NULL",
     },
     "users": {
         "group_name": "VARCHAR(32)",
@@ -75,6 +76,8 @@ def ensure_schema():
 
     # 等级曲线换版（线性 → 二次递增）：老玩家的经验要补到「原等级在新曲线下的门槛」
     _migrate_leveling_v2()
+    # 金币改成「每关只发一次」：给已有的进度打上发放标记
+    _migrate_coins_once()
 
 
 def _ensure_meta():
@@ -201,6 +204,53 @@ def _backfill_exp():
 
     if rows:
         print(f"已为 {len(per_user)} 位用户补发 {sum(per_user.values())} 点经验")
+
+
+def _migrate_coins_once():
+    """
+    金币改成「每关只发一次」之后的一次性对齐。
+
+    改造前重复闯关也给保底金币，所以老进度里没有「这关的金币领过没有」的记录。
+    口径统一成和经验一致：凡已领过经验的关卡，视为金币也已领取，
+    这样老玩家不会在新规则下再把老关卡刷一轮。已经拿到手的历史金币不追回。
+
+    用 app_meta 记标记只跑一次；不依赖「列是不是这次新加的」，
+    否则列先被别的启动路径加上时，回填就会被跳过。
+    """
+    _ensure_meta()
+
+    with engine.begin() as conn:
+        done = conn.execute(
+            text("SELECT value FROM app_meta WHERE key = 'coins_once_per_level'")
+        ).fetchone()
+        if done:
+            return
+
+        pending = (
+            conn.execute(
+                text(
+                    "SELECT COUNT(*) FROM user_progress "
+                    "WHERE COALESCE(coins_awarded, 0) <> COALESCE(exp_awarded, 0)"
+                )
+            ).scalar()
+            or 0
+        )
+        if pending:
+            conn.execute(
+                text(
+                    "UPDATE user_progress SET coins_awarded = COALESCE(exp_awarded, 0) "
+                    "WHERE COALESCE(coins_awarded, 0) <> COALESCE(exp_awarded, 0)"
+                )
+            )
+        conn.execute(
+            text(
+                "INSERT INTO app_meta (key, value) "
+                "VALUES ('coins_once_per_level', '1')"
+            )
+        )
+
+    if pending:
+        print(f"金币发放标记已对齐 {pending} 条历史进度")
 
 
 if __name__ == "__main__":

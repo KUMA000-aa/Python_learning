@@ -51,7 +51,7 @@
       <view class="cc-sub">
         <block wx:if="{{checkinToday}}">✅ 今天已签到 · 已连签 {{checkinStreak}} 天</block>
         <block wx:elif="{{checkinStreak > 0}}">🔥 已连签 {{checkinStreak}} 天，今天还没签</block>
-        <block wx:else>连续签到和闯关都能拿金币</block>
+        <block wx:else>签到和每关首通都能拿金币</block>
       </view>
     </view>
 

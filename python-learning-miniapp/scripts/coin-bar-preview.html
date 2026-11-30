@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>结算页金币栏 · 三态对照</title>
+<style>
+  :root {
+    --sk-primary: #58CC02;
+    --sk-primary-soft: #F1FBE7;
+    --sk-sub: #6B6B6B;
+    --sk-muted: #9A9A9A;
+    --sk-track: #F4F5F7;
+    --sk-card: #FFFFFF;
+    --sk-border: #ECECEC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: #EEF1F4;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: flex; gap: 18px; align-items: flex-start;
+  }
+  .card {
+    width: 340px; background: var(--sk-card);
+    border-radius: 22px; padding: 20px 18px;
+    border: 1px solid var(--sk-border);
+    box-shadow: 0 6px 18px rgba(20, 30, 40, .06);
+  }
+  .cap { font-size: 12px; color: #7A8794; margin-bottom: 10px; font-weight: 600; }
+
+  /* ===== 与 result.wxss 一致的换算（1rpx = 0.5px） ===== */
+  .coin-gain {
+    display: flex; align-items: center;
+    margin-top: 11px; padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--sk-primary-soft);
+    text-align: left;
+  }
+  .coin-gain.muted { background: var(--sk-track); }
+  .cg-emoji { font-size: 19px; margin-right: 8px; }
+  .cg-main { flex: 1; min-width: 0; }
+  .cg-line { display: flex; align-items: baseline; }
+  .cg-plus { font-size: 17px; font-weight: 800; color: var(--sk-primary); }
+  .cg-plus.zero { color: var(--sk-muted); }
+  .cg-label { margin-left: 3px; font-size: 11px; font-weight: 600; color: var(--sk-sub); }
+  .cg-total { margin-top: 2px; font-size: 10px; color: var(--sk-muted); line-height: 1.45; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="cap">首次通关</div>
+    <div class="coin-gain">
+      <div class="cg-emoji">🪙</div>
+      <div class="cg-main">
+        <div class="cg-line"><span class="cg-plus">+11</span><span class="cg-label">金币</span></div>
+        <div class="cg-total">当前余额 1037 枚 · 去「我的 → 兑换」花掉</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cap">重复闯关</div>
+    <div class="coin-gain muted">
+      <div class="cg-emoji">🪙</div>
+      <div class="cg-main">
+        <div class="cg-line"><span class="cg-plus zero">+0</span><span class="cg-label">金币</span></div>
+        <div class="cg-total">本关金币已领取，重复闯关不再发放 · 余额 1037 枚</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cap">没答完就结算</div>
+    <div class="coin-gain muted">
+      <div class="cg-emoji">🪙</div>
+      <div class="cg-main">
+        <div class="cg-line"><span class="cg-plus zero">+0</span><span class="cg-label">金币</span></div>
+        <div class="cg-total">答完全部题目且至少答对 1 题才有金币 · 余额 1026 枚</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

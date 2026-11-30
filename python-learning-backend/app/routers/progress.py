@@ -156,12 +156,15 @@ def complete_level(
     tier_up = tier_up_between(prev_level, level)
 
     # ===== 金币 =====
-    # 口径和经验分开：经验只发一次（防刷），金币每次闯关都给，
-    # 但首通比重复刷给得多，重复刷只能拿个保底，防止无脑刷简单关。
+    # 和经验同一口径：同一关只发一次，重复闯关不再给。
+    # 否则反复刷最简单的一关就能无限攒币，商店定价和等级进度都会失真。
     coins_gained = 0
-    if answered_all and correct > 0:
-        coins_gained, _coin_detail = coins_for_level(stars, exp_first_clear)
+    coins_first_clear = False
+    if answered_all and correct > 0 and not bool(progress.coins_awarded):
+        coins_gained, _coin_detail = coins_for_level(stars, True)
+        progress.coins_awarded = True
         current_user.coins = int(current_user.coins or 0) + coins_gained
+        coins_first_clear = True
 
     coins_total = int(current_user.coins or 0)
 
@@ -208,5 +211,6 @@ def complete_level(
         tier_up=bool(tier_up),
         prev_tier_name=tier_of(prev_level)["name"],
         coins_gained=coins_gained,
+        coins_first_clear=coins_first_clear,
         coins_total=coins_total,
     )

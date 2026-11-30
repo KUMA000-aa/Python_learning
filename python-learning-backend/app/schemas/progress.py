@@ -65,5 +65,6 @@ class LevelCompleteResponse(BaseModel):
     prev_tier_name: str = ""  # 跨段前的段位名
 
     # ===== 金币 =====
-    coins_gained: int = 0     # 本次获得的金币（答完且至少对 1 题才发）
+    coins_gained: int = 0     # 本次获得的金币（仅首次完整通关发放，重复闯关为 0）
+    coins_first_clear: bool = False  # 本次是否触发了金币发放
     coins_total: int = 0      # 结算后的金币余额

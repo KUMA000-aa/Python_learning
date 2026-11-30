@@ -2,8 +2,9 @@
 金币经济规则（全站唯一口径）
 
 金币有两个来源：
-1) 闯关：答完全部题目且至少答对 1 题才发。首次通关比重复刷给得多，
-   星级越高越多——鼓励「打满三星」而不是反复刷简单关。
+1) 闯关：只有「首次完整通关」发一次（答完全部题目、至少答对 1 题），
+   星级越高越多。重复挑战同一关不再发金币——与经验口径一致，
+   想赚币就去打没打过的关卡，而不是反复刷同一关三星。
 2) 每日连签：基础 2 金币，连签每多一天 +1（最多 +3）；
    连签满 7 天额外给一份周期奖励。
 
@@ -15,8 +16,6 @@ from datetime import datetime
 # ===== 闯关产出 =====
 COIN_CLEAR_BASE = 5        # 首次通关底薪
 COIN_STAR_UNIT = 2         # 首次通关每颗星额外
-COIN_REPLAY_BASE = 1       # 重复通关底薪（防止无限刷）
-COIN_REPLAY_STAR_UNIT = 1  # 重复通关每颗星额外
 
 # ===== 连签产出 =====
 CHECKIN_BASE = 2            # 签到底薪
@@ -36,18 +35,20 @@ def coins_for_level(stars: int, first_clear: bool) -> tuple[int, dict]:
     """
     一次结算能拿多少金币。
     返回 (总额, 明细)，明细直接给结算页说明用，避免前端再算一遍。
+
+    first_clear=False（重复闯关）返回 0：同一关的金币只能领一次，
+    和经验一样——否则反复刷最简单的一关就能无限攒币，商店定价就失去意义。
     """
     stars = _clamp_stars(stars)
-    if first_clear:
-        base, unit = COIN_CLEAR_BASE, COIN_STAR_UNIT
-    else:
-        base, unit = COIN_REPLAY_BASE, COIN_REPLAY_STAR_UNIT
+    if not first_clear:
+        return 0, {"base": 0, "star_bonus": 0, "first_clear": False, "blocked": True}
 
-    star_bonus = stars * unit
-    return base + star_bonus, {
-        "base": base,
+    star_bonus = stars * COIN_STAR_UNIT
+    return COIN_CLEAR_BASE + star_bonus, {
+        "base": COIN_CLEAR_BASE,
         "star_bonus": star_bonus,
-        "first_clear": bool(first_clear),
+        "first_clear": True,
+        "blocked": False,
     }
 
 
