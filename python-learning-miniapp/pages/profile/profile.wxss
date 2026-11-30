@@ -261,22 +261,24 @@
 }
 
 /* ===== 收集入口：任务 / 徽章 / 称号 ===== */
+/* 注意：类名必须和下面的「入口条目 .entry」区分开，否则 32% 宽度会传染给错题入口 */
+/* 只用基础选择器，不用 flex gap / 相邻兄弟（Skyline 下不保证支持） */
 .entry-row {
   display: flex;
   justify-content: space-between;
   margin-top: 22rpx;
 }
 
-.entry {
+.q-entry {
   width: 32%;
-  padding: 20rpx 12rpx 18rpx;
+  padding: 20rpx 8rpx 18rpx;
   border-radius: 22rpx;
   text-align: center;
   background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
   border: 1rpx solid var(--sk-border, #EFF1F3);
 }
 
-.entry-hover {
+.q-entry-hover {
   transform: scale(0.97);
   opacity: 0.92;
 }
