@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>结算页 · 滚动加分</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #EEF2F7;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 24px 16px 40px;
+  }
+  .row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .card {
+    width: 375px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 26px 20px 22px;
+    text-align: center;
+    box-shadow: 0 5px 14px rgba(0,0,0,.06);
+  }
+  .card.pass { background: linear-gradient(180deg, #F1FBE7 0%, #fff 46%); }
+  .card.fail { background: linear-gradient(180deg, #FFF3E6 0%, #fff 46%); }
+  .emoji { font-size: 52px; line-height: 1; }
+  .title { font-size: 19px; font-weight: 800; margin-top: 10px; }
+  .score-wrap { position: relative; display: inline-block; margin-top: 8px; }
+  .score { font-size: 52px; font-weight: 800; line-height: 1.1; }
+  .card.pass .score { color: #58CC02; }
+  .card.fail .score { color: #FF9600; }
+  .score-unit { font-size: 15px; font-weight: 500; color: #9A9A9A; margin-left: 3px; }
+
+  .score-delta {
+    position: absolute;
+    right: -28px;
+    top: 3px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    color: #FF9600;
+    pointer-events: none;
+    animation-duration: .6s;
+    animation-timing-function: cubic-bezier(.2,.9,.25,1);
+    animation-fill-mode: both;
+  }
+  .card.pass .score-delta { color: #58CC02; }
+
+  @keyframes scoreFloatA {
+    0% { opacity: 0; transform: translate(0, 7px) scale(.8); }
+    22% { opacity: 1; transform: translate(0, 0) scale(1.06); }
+    100% { opacity: 0; transform: translate(0, -27px) scale(1); }
+  }
+
+  .cap { font-size: 12px; color: #6B7280; text-align: center; margin: 8px 0 14px; }
+  .frame { border: 1px dashed #D3DAE4; border-radius: 14px; padding: 8px; }
+  .frame .cap { margin: 4px 0 0; }
+</style>
+</head>
+<body>
+  <div class="cap" style="margin-bottom:16px">5 个时刻：+N 从右下冒出 → 上浮 → 淡出（负延迟定格）</div>
+  <div class="row" id="row"></div>
+
+<script>
+  const frames = [-40, -140, -260, -400, -540];
+  const row = document.getElementById('row');
+  frames.forEach((delay, i) => {
+    const pass = i < 3;
+    const el = document.createElement('div');
+    el.className = 'frame';
+    el.innerHTML = `
+      <div class="card ${pass ? 'pass' : 'fail'}">
+        <div class="emoji">${pass ? '🏆' : '💪'}</div>
+        <div class="title">${pass ? '本关通过！' : '差一点，再练一次'}</div>
+        <div class="score-wrap">
+          <div class="score">${pass ? 100 : 67}<span class="score-unit">分</span></div>
+          <span class="score-delta"
+                style="animation-name: scoreFloatA; animation-delay: ${delay}ms; animation-play-state: paused"
+          >+${pass ? 20 : 17}</span>
+        </div>
+      </div>
+      <div class="cap">t = ${(delay + 600) / 1000}s</div>`;
+    row.appendChild(el);
+  });
+</script>
+</body>
+</html>

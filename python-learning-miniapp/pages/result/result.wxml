@@ -29,8 +29,13 @@
       </view>
       <view class="star-hint" wx:if="{{starHint}}">{{starHint}}</view>
 
-      <view class="score {{scoreRolling ? 'rolling' : ''}} {{scoreDone ? 'done' : ''}}">
-        {{scoreText}}<text class="score-unit">分</text>
+      <view class="score-wrap">
+        <view
+          class="score {{scoreRolling ? 'rolling' : ''}} {{scoreDone ? 'done' : ''}}"
+          style="{{scoreBumpStyle}}"
+        >{{scoreText}}<text class="score-unit">分</text></view>
+        <!-- 每加一格飘出的「+N」，飘完由 JS 清空 -->
+        <view class="score-delta" wx:if="{{deltaText}}" style="{{deltaStyle}}">+{{deltaText}}</view>
       </view>
 
       <view class="stats">

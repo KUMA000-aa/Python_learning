@@ -10,10 +10,12 @@ function fmtScore(value) {
   return n % 1 === 0 ? String(n) : n.toFixed(2)
 }
 
-// 得分滚动：0 → 最终分。900ms、约 30fps，
-// 再快看不清数字变化，再慢会让"看结果"变得着急。
-const ROLL_MS = 900
-const ROLL_TICK = 33
+// 得分滚动：一格一格往上跳，像计分器。
+// 总时长控制在 900ms 以内，和原来「一路平滑滚到底」一样长，
+// 所以星星、文案那几条时间线不用跟着改。
+const ROLL_START_DELAY = 240 // 等成绩卡入场（0.28s）再开始，别两个动画抢戏
+const ROLL_TICK = 120 // 每一格停留
+const ROLL_MAX_STEPS = 5 // 最多跳 5 格：240 + 5×120 = 840ms
 // 星星在分数滚完之后才开始逐颗弹出
 const STAR_DELAY_BASE = 0.95
 
@@ -45,6 +47,10 @@ Page({
     scoreText: '0',
     scoreRolling: false, // 滚动中：数字在跳
     scoreDone: false, // 滚完了：触发一次放大回弹
+    // 每跳一格的附属动画：数字缩放（A/B 交替重启）+ 右上角飘出的「+N」
+    scoreBumpStyle: '',
+    deltaText: '',
+    deltaStyle: '',
     isCompleted: false,
     levelCompleted: false,
     correctCount: 0,
@@ -189,10 +195,13 @@ Page({
       hasData: true,
       hasCounts,
       levelId: summary.level_id || this.data.levelId,
-      // 分数从 0 开始，马上交给 rollScore 往上滚
+      // 分数从 0 开始，马上交给 rollScore 一格一格往上加
       scoreText: '0',
       scoreRolling: false,
       scoreDone: false,
+      scoreBumpStyle: '',
+      deltaText: '',
+      deltaStyle: '',
       isCompleted: !!summary.is_completed,
       levelCompleted: !!(summary.level_completed || summary.is_completed),
       correctCount,
@@ -239,7 +248,7 @@ Page({
       })),
     })
 
-    this.rollScore(score)
+    this.rollScore(score, this.buildRollPlan(score, correctCount, totalCount))
     this.startExpBar(expPercent)
 
     // 升级给一声铃声，和答题页的里程碑音效同一套，静音开关同样生效
@@ -264,37 +273,87 @@ Page({
     }, 1450)
   },
 
-  // 分数滚动：easeOutCubic，先快后慢，最后几位数字"咬住"更耐看
-  rollScore(target) {
+  // 把总分拆成几段：前 N-1 段等分，最后一段补齐，
+  // 保证一格一格加完正好等于后端给的分数（不会差那 0.33）
+  buildRollPlan(score, correctCount, totalCount) {
+    const to = Number(score) || 0
+    if (!to) return []
+
+    // 答对几题就跳几格最自然；题少/无题数时至少 3 格，不然一下就跳完了
+    const hits = totalCount > 0 ? Number(correctCount) || 0 : 0
+    const steps = Math.min(ROLL_MAX_STEPS, Math.max(3, hits))
+
+    const plan = []
+    let acc = 0
+    for (let i = 1; i <= steps; i += 1) {
+      const at = i === steps ? to : Math.round((to * i) / steps)
+      plan.push({ text: fmtScore(at), delta: fmtScore(at - acc) })
+      acc = at
+    }
+    return plan
+  },
+
+  // 分数滚动：一格一格往上加，每加一次数字弹一下、右上角飘一个「+N」
+  rollScore(target, plan) {
     this.clearRoll()
     const to = Number(target) || 0
+    const seq = plan && plan.length ? plan : this.buildRollPlan(to, 0, 0)
 
-    if (!to) {
-      this.setData({ scoreText: '0', scoreRolling: false, scoreDone: false })
+    if (!to || !seq.length) {
+      this.setData({
+        scoreText: '0',
+        scoreRolling: false,
+        scoreDone: false,
+        scoreBumpStyle: '',
+        deltaText: '',
+        deltaStyle: '',
+      })
       return
     }
 
-    const startedAt = Date.now()
     this.rollTarget = to
+    let i = 0
+    let alt = false
     this.setData({ scoreRolling: true, scoreDone: false })
 
-    const step = () => {
-      const p = Math.min(1, (Date.now() - startedAt) / ROLL_MS)
-      if (p >= 1) {
+    const next = () => {
+      const item = seq[i]
+
+      if (!item) {
+        // 落定：清掉内联的 animation-name，让 .score.done 的 scorePop 接管
         this.scoreTimer = null
-        // 结束时写精确值，避免 83 停在 83 而不是 83.33
-        this.setData({ scoreText: fmtScore(to), scoreRolling: false, scoreDone: true })
+        this.setData({
+          scoreText: fmtScore(to),
+          scoreRolling: false,
+          scoreDone: true,
+          scoreBumpStyle: '',
+          deltaText: '',
+          deltaStyle: '',
+        })
         return
       }
-      const eased = 1 - Math.pow(1 - p, 3)
-      this.setData({ scoreText: String(Math.round(to * eased)) })
-      this.scoreTimer = setTimeout(step, ROLL_TICK)
+
+      i += 1
+      alt = !alt
+      this.setData({
+        scoreText: item.text,
+        // A/B 两套关键帧交替：换 animation-name 就等于重启动画，
+        // 否则连续两格都是 +20 时，第二下不会重播
+        scoreBumpStyle: alt ? 'animation-name: scoreBumpA;' : 'animation-name: scoreBumpB;',
+        deltaText: item.delta === '0' ? '' : item.delta,
+        deltaStyle: alt ? 'animation-name: scoreFloatA;' : 'animation-name: scoreFloatB;',
+      })
+      this.scoreTimer = setTimeout(next, ROLL_TICK)
     }
 
-    this.scoreTimer = setTimeout(step, ROLL_TICK)
+    this.rollStartTimer = setTimeout(next, ROLL_START_DELAY)
   },
 
   clearRoll() {
+    if (this.rollStartTimer) {
+      clearTimeout(this.rollStartTimer)
+      this.rollStartTimer = null
+    }
     if (this.scoreTimer) {
       clearTimeout(this.scoreTimer)
       this.scoreTimer = null
@@ -319,6 +378,9 @@ Page({
       scoreText: fmtScore(this.rollTarget || 0),
       scoreRolling: false,
       scoreDone: true,
+      scoreBumpStyle: '',
+      deltaText: '',
+      deltaStyle: '',
     })
   },
 
