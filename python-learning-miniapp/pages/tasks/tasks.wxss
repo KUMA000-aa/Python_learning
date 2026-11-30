@@ -38,6 +38,12 @@
   font-weight: 800;
 }
 
+.htc-ok {
+  font-size: 34rpx;
+  font-weight: 800;
+  margin-right: 6rpx;
+}
+
 .htc-dim {
   font-size: 24rpx;
   font-weight: 700;

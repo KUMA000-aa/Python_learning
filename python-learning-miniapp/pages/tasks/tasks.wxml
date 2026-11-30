@@ -7,8 +7,14 @@
         <view class="ht-sub">{{day}} · 完成 {{need}} 项即可领奖</view>
       </view>
       <view class="ht-count">
-        <text class="htc-num">{{doneCount}}</text>
-        <text class="htc-dim">/{{need}}</text>
+        <block wx:if="{{doneCount >= need}}">
+          <text class="htc-ok">✓</text>
+          <text class="htc-dim">已达标</text>
+        </block>
+        <block wx:else>
+          <text class="htc-num">{{doneCount}}</text>
+          <text class="htc-dim">/{{need}}</text>
+        </block>
       </view>
     </view>
 

@@ -92,6 +92,10 @@ def tasks_body(db, user):
         </div>"""
 
     ready = group_task.all_finished(states)
+    if done >= need:
+        count_html = '<span class="htc-ok">✓</span><span class="htc-dim">已达标</span>'
+    else:
+        count_html = f'<span class="htc-num">{done}</span><span class="htc-dim">/{need}</span>'
     return f"""
     <div class="pad">
       <div class="hero hero-task">
@@ -100,7 +104,7 @@ def tasks_body(db, user):
             <div class="ht-title">每日任务</div>
             <div class="ht-sub">{day} · 完成 {need} 项即可领奖</div>
           </div>
-          <div class="ht-count"><span class="htc-num">{done}</span><span class="htc-dim">/{need}</span></div>
+          <div class="ht-count">{count_html}</div>
         </div>
         <div class="hero-bar"><div class="hb-fill" style="width:{min(100, round(done / need * 100))}%"></div></div>
         <div class="hero-foot">
@@ -352,6 +356,7 @@ body {
 .ht-sub { margin-top: 3px; font-size: 10.5px; color: #8A8A8A; }
 .ht-count { display: flex; align-items: baseline; color: #58CC02; }
 .htc-num { font-size: 24px; font-weight: 800; }
+.htc-ok { font-size: 17px; font-weight: 800; margin-right: 3px; }
 .htc-dim { font-size: 12px; font-weight: 700; color: #B6B6B6; }
 .hero-bar { margin-top: 9px; height: 8px; border-radius: 999px; background: #EFF1F3; overflow: hidden; }
 .hb-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #58CC02, #FFC800); }

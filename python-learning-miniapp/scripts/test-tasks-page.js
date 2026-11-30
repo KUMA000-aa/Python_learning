@@ -5,6 +5,7 @@
  * 用法：node scripts/test-tasks-page.js
  */
 const path = require('path')
+const fs = require('fs')
 const ROOT = path.join(__dirname, '..')
 
 const storage = {}
@@ -249,6 +250,16 @@ async function main() {
   assert(top.main === 'Lv4', '主数值显示等级')
   assert(top.sub.indexOf('黑铁') >= 0 && top.sub.indexOf('785 EXP') >= 0, '副标题带段位与经验')
   assert(rankPage.data.showMine === false, '本人在第一页不显示底部「我的排名」')
+
+  // ========== 任务页头部计数（静态结构） ==========
+  console.log('\n[8] 任务页：头部计数不出现「5/3」这种倒挂')
+  const tasksWxml = fs.readFileSync(path.join(ROOT, 'pages/tasks/tasks.wxml'), 'utf8')
+  assert(tasksWxml.indexOf('doneCount >= need') >= 0, '达标后走「已达标」分支')
+  assert(tasksWxml.indexOf('htc-ok') >= 0, '达标时展示勾选图标')
+  assert(tasksWxml.indexOf('已达标') >= 0, '达标文案就位')
+  // 未达标才显示 done/need
+  assert(/htc-num">\{\{doneCount\}\}<\/text>[\s\S]{0,80}htc-dim">\/\{\{need\}\}/.test(tasksWxml),
+    '未达标时仍显示 done/need')
 
   console.log('\n' + (failed === 0 ? '全部通过' : failed + ' 项失败'))
   process.exit(failed ? 1 : 0)
