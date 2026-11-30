@@ -1,0 +1,122 @@
+<view class="page sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 顶部总进度 ===== -->
+  <view class="hero">
+    <view class="hero-main">
+      <view class="hero-title">成就徽章</view>
+      <view class="hero-sub">每一枚都对应一个真实的学习里程碑</view>
+      <view class="hero-bar">
+        <view class="hb-fill" style="width: {{percent}}%"></view>
+      </view>
+      <view class="hero-foot">已点亮 {{unlocked}} / {{total}} 枚 · 完成度 {{percent}}%</view>
+    </view>
+    <view class="hero-medal">🏅</view>
+  </view>
+
+  <!-- ===== 加载 / 出错 ===== -->
+  <view wx:if="{{loading}}" class="sk-wrap">
+    <view class="sk sk-card"></view>
+    <view class="sk sk-card"></view>
+    <view class="sk-tip">正在点亮徽章…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-emoji">🔌</view>
+    <view class="state-text">{{error}}</view>
+    <view class="state-hint">请确认后端已启动（端口 8001）</view>
+    <view class="retry-btn" hover-class="retry-hover" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- ===== 分组 ===== -->
+  <block wx:else>
+    <view class="group" wx:for="{{groups}}" wx:key="tier" wx:for-item="group">
+      <view class="gr-head">
+        <text class="gr-dot" style="background: {{group.tier_color}}"></text>
+        <text class="gr-name">{{group.tier_name}}徽章</text>
+        <text class="gr-count">{{group.unlockedCount}}/{{group.items.length}}</text>
+      </view>
+
+      <view class="grid">
+        <view
+          class="bd {{item.unlocked ? 'on' : ''}}"
+          wx:for="{{group.items}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onPick"
+          hover-class="bd-hover"
+        >
+          <view
+            class="bd-ring {{item.unlocked ? '' : 'off'}}"
+            style="{{item.unlocked ? 'background: linear-gradient(140deg,' + item.tier_color + ' 0%, ' + item.tier_light + ' 100%); box-shadow: 0 8rpx 20rpx ' + item.tier_glow : ''}}"
+          >
+            <view class="bd-inner">
+              <text class="bd-emoji {{item.unlocked ? '' : 'dim'}}">{{item.emoji}}</text>
+            </view>
+            <view class="bd-lock" wx:if="{{!item.unlocked}}">🔒</view>
+          </view>
+
+          <view class="bd-name">{{item.name}}</view>
+          <view class="bd-desc">{{item.desc}}</view>
+
+          <view class="bd-bar">
+            <view
+              class="bd-fill"
+              style="width: {{item.percent}}%; background: {{item.unlocked ? item.tier_color : 'var(--sk-muted, #C4C9D1)'}}"
+            ></view>
+          </view>
+          <view class="bd-state {{item.unlocked ? 'on' : ''}}" style="{{item.unlocked ? 'color:' + item.tier_color : ''}}">
+            <block wx:if="{{item.unlocked}}">已点亮</block>
+            <block wx:else>{{item.current}}/{{item.target}}</block>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="foot">徽章会在打开本页时自动结算，达成即点亮</view>
+  </block>
+
+  <!-- ===== 徽章详情 ===== -->
+  <view class="mask" wx:if="{{showDetail}}" bindtap="closeDetail"></view>
+  <view class="sheet" wx:if="{{showDetail && detail}}" catchtap="noop">
+    <view class="sh-top">
+      <view
+        class="sh-badge"
+        style="background: linear-gradient(140deg, {{detail.tier_color}} 0%, {{detail.tier_light}} 100%)"
+      >
+        <text class="sh-emoji">{{detail.emoji}}</text>
+      </view>
+      <view class="sh-head">
+        <view class="sh-name">{{detail.name}}</view>
+        <view class="sh-tier" style="color: {{detail.tier_color}}; background: {{detail.tier_light}}">
+          {{detail.tier_name}}徽章
+        </view>
+      </view>
+    </view>
+
+    <view class="sh-desc">{{detail.desc}}</view>
+
+    <view class="sh-progress">
+      <view class="sp-line">
+        <text class="sp-label">进度</text>
+        <text class="sp-num">{{detail.current}} / {{detail.target}}</text>
+      </view>
+      <view class="sp-bar">
+        <view
+          class="sp-fill"
+          style="width: {{detail.percent}}%; background: {{detail.tier_color}}"
+        ></view>
+      </view>
+      <view class="sp-hint" wx:if="{{detail.hint}}">{{detail.hint}}</view>
+    </view>
+
+    <view class="sh-reward" wx:if="{{detail.rewardText}}">
+      <text class="sr-label">解锁奖励</text>
+      <text class="sr-val">{{detail.rewardText}}</text>
+    </view>
+    <view class="sh-reward" wx:else>
+      <text class="sr-label">解锁奖励</text>
+      <text class="sr-val">荣誉一枚，墙上留名</text>
+    </view>
+
+    <view class="sh-btn" bindtap="closeDetail">知道了</view>
+  </view>
+</view>

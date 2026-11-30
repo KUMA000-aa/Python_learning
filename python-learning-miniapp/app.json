@@ -6,6 +6,9 @@
     "pages/profile/profile",
     "pages/skins/skins",
     "pages/shop/shop",
+    "pages/titles/titles",
+    "pages/badges/badges",
+    "pages/tasks/tasks",
     "pages/level/level",
     "pages/result/result"
   ],

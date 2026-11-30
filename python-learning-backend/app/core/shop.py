@@ -16,6 +16,10 @@
 from app.core.economy import CHECKIN_CYCLE
 from app.core.leveling import AVATAR_FRAMES
 from app.core.skins import SKINS
+# 称号目录独立在 titles.py（商店、称号页、成就奖励共用一份），
+# 这里只取出「商店能卖」的那部分，保持商品目录结构不变。
+from app.core.titles import SHOP_TITLES as TITLES
+from app.core.titles import find_title  # 对外仍从 shop 导出，兼容既有调用
 
 PRICE = 1  # 暂定：所有商品 1 金币
 
@@ -30,21 +34,7 @@ KIND_LABELS = {
 KIND_ORDER = ["consumable", "title", "frame", "skin"]
 
 # ===== 称号 =====
-# 佩戴后显示在「我的」页昵称下方。称号不提供任何数值加成，纯装饰。
-TITLES = [
-    {"id": "newbie", "name": "新手村之光", "emoji": "🌱", "color": "#58CC02", "desc": "每个大神都是从 print('hello') 开始的"},
-    {"id": "looper", "name": "循环怪", "emoji": "🔁", "color": "#1CB0F6", "desc": "for 和 while 闭着眼睛写"},
-    {"id": "bugslayer", "name": "Bug 猎手", "emoji": "🐞", "color": "#FF5C8A", "desc": "看到红色报错会兴奋"},
-    {"id": "nightowl", "name": "凌晨三点战神", "emoji": "🦉", "color": "#7C6CFF", "desc": "白天写不出，深夜一遍过"},
-    {"id": "slicer", "name": "切片狂魔", "emoji": "🔪", "color": "#00C2D1", "desc": "[start:stop:step] 从不写错"},
-    {"id": "decorator", "name": "装饰器信徒", "emoji": "🎀", "color": "#A855F7", "desc": "@ 开头的东西都想包一层"},
-    {"id": "pandastamer", "name": "Pandas 驯兽师", "emoji": "🐼", "color": "#F5B400", "desc": "DataFrame 再大也能掰开揉碎"},
-    {"id": "regexwizard", "name": "正则巫师", "emoji": "🧙", "color": "#D93A3A", "desc": "写出来的东西自己也要看半天"},
-    {"id": "indent", "name": "缩进强迫症", "emoji": "📏", "color": "#6E7B8B", "desc": "差一个空格会失眠"},
-    {"id": "zen", "name": "禅意程序员", "emoji": "🧘", "color": "#22B573", "desc": "代码能跑就别动它"},
-    {"id": "snakeknight", "name": "蟒蛇骑士", "emoji": "🐍", "color": "#2E7D32", "desc": "Python 是你的第二母语"},
-    {"id": "stackpopper", "name": "栈帧收集者", "emoji": "🧱", "color": "#E07B39", "desc": "递归到深处也不慌"},
-]
+# 目录见 app/core/titles.py，这里直接用顶部导入的 TITLES（= 商店可售那批）。
 
 # ===== 消耗品 =====
 CONSUMABLES = [
@@ -68,6 +58,7 @@ CONSUMABLES = [
 
 
 def _frame_items() -> list[dict]:
+    # 奖励型框（unlock_type=reward）不挂到商店，只能靠任务/成就拿
     return [
         {
             "id": "frame:" + frame["id"],
@@ -82,6 +73,7 @@ def _frame_items() -> list[dict]:
             "price": PRICE,
         }
         for frame in AVATAR_FRAMES
+        if frame.get("unlock_type", "level") == "level"
     ]
 
 
@@ -100,6 +92,7 @@ def _skin_items() -> list[dict]:
             "price": PRICE,
         }
         for skin in SKINS
+        if skin.get("unlock_type") != "reward"
     ]
 
 
@@ -162,15 +155,6 @@ def find_item(item_id: str | None) -> dict | None:
     for item in build_catalog():
         if item["id"] == item_id:
             return item
-    return None
-
-
-def find_title(title_id: str | None) -> dict | None:
-    if not title_id:
-        return None
-    for title in TITLES:
-        if title["id"] == title_id:
-            return title
     return None
 
 

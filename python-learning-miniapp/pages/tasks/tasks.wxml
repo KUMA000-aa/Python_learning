@@ -1,0 +1,188 @@
+<view class="page sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 今日任务 ===== -->
+  <view class="hero">
+    <view class="hero-top">
+      <view class="ht-main">
+        <view class="ht-title">每日任务</view>
+        <view class="ht-sub">{{day}} · 完成 {{need}} 项即可领奖</view>
+      </view>
+      <view class="ht-count">
+        <text class="htc-num">{{doneCount}}</text>
+        <text class="htc-dim">/{{need}}</text>
+      </view>
+    </view>
+
+    <view class="hero-bar">
+      <view class="hb-fill" style="width: {{percent}}%"></view>
+    </view>
+
+    <view class="hero-foot">
+      <view class="hf-reward">
+        <text class="hr-coin">🪙 +{{coins}}</text>
+        <text class="hr-exp">+{{exp}} EXP</text>
+      </view>
+      <view
+        class="hf-btn {{claimedToday ? 'done' : ''}} {{canClaim ? 'ready' : ''}}"
+        bindtap="onClaim"
+        hover-class="hf-btn-hover"
+      >
+        <block wx:if="{{claimedToday}}">✓ 今天已领</block>
+        <block wx:elif="{{claiming}}">领取中…</block>
+        <block wx:elif="{{canClaim}}">领取奖励</block>
+        <block wx:else>还差 {{need - doneCount}} 项</block>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 加载 / 出错 ===== -->
+  <view wx:if="{{loading}}" class="sk-wrap">
+    <view class="sk sk-card"></view>
+    <view class="sk sk-card"></view>
+    <view class="sk-tip">正在统计今天的进度…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-emoji">🔌</view>
+    <view class="state-text">{{error}}</view>
+    <view class="state-hint">请确认后端已启动（端口 8001）</view>
+    <view class="retry-btn" hover-class="retry-hover" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <!-- ===== 任务列表 ===== -->
+    <view class="sec-title">今天要做的事</view>
+    <view class="tasks">
+      <view class="tk {{item.done ? 'on' : ''}}" wx:for="{{tasks}}" wx:key="id">
+        <view class="tk-icon">{{item.emoji}}</view>
+        <view class="tk-main">
+          <view class="tk-top">
+            <text class="tk-name">{{item.name}}</text>
+            <text class="tk-num">{{item.current}}/{{item.target}}</text>
+          </view>
+          <view class="tk-desc">{{item.desc}}</view>
+          <view class="tk-bar">
+            <view class="tk-fill" style="width: {{item.percent}}%"></view>
+          </view>
+        </view>
+        <view class="tk-check {{item.done ? 'on' : ''}}">{{item.done ? '✓' : ''}}</view>
+      </view>
+    </view>
+
+    <!-- ===== 里程碑 ===== -->
+    <view class="sec-title">
+      累计奖励
+      <text class="sec-note">已领 {{daysTotal}} 天</text>
+    </view>
+    <view class="miles">
+      <view class="mi {{item.earned ? 'on' : ''}}" wx:for="{{milestones}}" wx:key="ref">
+        <view class="mi-emoji">{{item.emoji}}</view>
+        <view class="mi-name">{{item.name}}</view>
+        <view class="mi-label">{{item.label}}</view>
+        <view class="mi-bar">
+          <view class="mi-fill" style="width: {{item.percent}}%"></view>
+        </view>
+        <view class="mi-state">
+          <block wx:if="{{item.earned}}">已到手</block>
+          <block wx:else>{{item.current}}/{{item.days}} 天</block>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 小组共同任务 ===== -->
+    <view class="sec-title">
+      小组共同任务
+      <text class="sec-note" wx:if="{{group && group.in_group}}">{{group.group_name}} · {{group.member_count}} 人</text>
+    </view>
+
+    <view wx:if="{{group && !group.in_group}}" class="solo">
+      <view class="solo-emoji">👥</view>
+      <view class="solo-title">还没有学习小组</view>
+      <view class="solo-text">{{group.hint}}</view>
+    </view>
+
+    <view wx:elif="{{group && group.in_group}}" class="group">
+      <!-- 今日共同任务 -->
+      <view class="g-sec">
+        <view class="g-head">
+          <text class="g-title">今天的共同任务</text>
+          <text class="g-tag {{group.daily_ready ? 'ok' : ''}}">
+            {{group.daily_ready ? '全员达成' : '等待队友'}}
+          </text>
+        </view>
+        <view class="g-members">
+          <view class="gm {{item.finished ? 'ok' : ''}}" wx:for="{{group.daily_members}}" wx:key="user_id">
+            <view class="gm-avatar">{{item.initial}}</view>
+            <view class="gm-name">{{item.nickname}}</view>
+            <view class="gm-state">{{item.finished ? '✓' : item.done + '/' + item.need}}</view>
+          </view>
+        </view>
+        <view class="g-foot">
+          <text class="g-reward">🪙 {{group.daily_coins}} 金币 / 人</text>
+          <view
+            class="g-btn {{group.daily_claimed ? 'done' : ''}} {{group.daily_ready && !group.daily_claimed ? 'ready' : ''}}"
+            data-kind="daily"
+            bindtap="onGroupClaim"
+            hover-class="g-btn-hover"
+          >
+            <block wx:if="{{group.daily_claimed}}">已领取</block>
+            <block wx:elif="{{groupClaiming === 'daily'}}">领取中…</block>
+            <block wx:else>领取</block>
+          </view>
+        </view>
+      </view>
+
+      <!-- 每周共同任务 -->
+      <view class="g-sec last">
+        <view class="g-head">
+          <text class="g-title">本周的共同任务</text>
+          <text class="g-tag {{group.weekly_ready ? 'ok' : ''}}">
+            每人 {{group.weekly_need_days}} 天
+          </text>
+        </view>
+        <view class="g-members">
+          <view class="gm {{item.finished ? 'ok' : ''}}" wx:for="{{group.weekly_members}}" wx:key="user_id">
+            <view class="gm-avatar">{{item.initial}}</view>
+            <view class="gm-name">{{item.nickname}}</view>
+            <view class="gm-state">{{item.finished ? '✓' : item.done + '/' + item.need}}</view>
+          </view>
+        </view>
+        <view class="g-foot">
+          <text class="g-reward">🪙 {{group.weekly_coins}} 金币 + {{group.weekly_exp}} EXP</text>
+          <view
+            class="g-btn {{group.weekly_claimed ? 'done' : ''}} {{group.weekly_ready && !group.weekly_claimed ? 'ready' : ''}}"
+            data-kind="weekly"
+            bindtap="onGroupClaim"
+            hover-class="g-btn-hover"
+          >
+            <block wx:if="{{group.weekly_claimed}}">已领取</block>
+            <block wx:elif="{{groupClaiming === 'weekly'}}">领取中…</block>
+            <block wx:else>领取</block>
+          </view>
+        </view>
+        <view class="g-hint">{{group.hint}}</view>
+      </view>
+    </view>
+
+    <view class="foot" bindtap="onGoBadges">
+      去成就徽章墙看看 ›
+    </view>
+  </block>
+
+  <!-- ===== 里程碑到手弹层 ===== -->
+  <view class="mask" wx:if="{{showGranted}}" bindtap="closeGranted"></view>
+  <view class="sheet" wx:if="{{showGranted}}" catchtap="noop">
+    <view class="sc-emoji">🎉</view>
+    <view class="sc-title">解锁专属奖励</view>
+    <view class="sc-list">
+      <view class="sc-item" wx:for="{{granted}}" wx:key="ref">
+        <text class="sc-i-emoji">{{item.emoji}}</text>
+        <view class="sc-i-main">
+          <view class="sc-i-name">{{item.name}}</view>
+          <view class="sc-i-label">{{item.label}} · 累计 {{item.days}} 天</view>
+        </view>
+      </view>
+    </view>
+    <view class="sc-hint">去「我的」页可以换上新外观</view>
+    <view class="sc-btn" bindtap="closeGranted">收下</view>
+  </view>
+</view>

@@ -29,6 +29,25 @@ class CheckinRankItem(BaseModel):
     is_me: bool = False
 
 
+class LevelRankItem(BaseModel):
+    """等级榜的一项：按累计经验（等价于等级）排序"""
+
+    rank: int
+    user_id: int
+    nickname: str
+    avatar_url: str | None = None
+
+    level: int                # 等级
+    level_title: str          # 等级称号，如「进阶者」
+    exp: int                  # 累计经验（排序依据）
+    tier_name: str            # 段位名（黑铁/青铜…）
+    tier_color: str
+    tier_light: str
+    tier_roman: str           # 段内小级罗马数字
+    title_name: str = ""      # 佩戴的称号（有就显示）
+    is_me: bool = False
+
+
 class GroupRankItem(BaseModel):
     """学习小组榜的一项：按组内成员得分总和排序"""
 
@@ -55,6 +74,9 @@ class LeaderboardOut(BaseModel):
 
     checkin: list[CheckinRankItem] = []
     checkin_me: CheckinRankItem | None = None
+
+    levels: list[LevelRankItem] = []
+    levels_me: LevelRankItem | None = None
 
     groups: list[GroupRankItem] = []
     groups_me: GroupRankItem | None = None

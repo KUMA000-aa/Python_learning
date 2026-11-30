@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
+from app.core.leveling import level_progress
+from app.core.shop import find_title
 from app.models.answer import AnswerRecord
 from app.models.course import Level
 from app.models.progress import UserProgress
@@ -12,6 +14,7 @@ from app.schemas.leaderboard import (
     CheckinRankItem,
     GroupRankItem,
     LeaderboardOut,
+    LevelRankItem,
     ProgressRankItem,
 )
 
@@ -128,7 +131,30 @@ def get_leaderboard(
         )
     checkin_rows.sort(key=lambda r: (-r["study_days"], -r["answer_times"], r["user_id"]))
 
-    # ---------- 3. 学习小组榜 ----------
+    # ---------- 3. 等级榜 ----------
+    # 等级由经验推导，所以直接按经验排；段位/称号一起带上，前端不用再算。
+    level_rows = []
+    for user in users:
+        snapshot = level_progress(user.exp or 0)
+        wearing = find_title(user.title)
+        level_rows.append(
+            {
+                "user_id": user.id,
+                "nickname": _display_name(user),
+                "avatar_url": user.avatar_url,
+                "level": snapshot["level"],
+                "level_title": snapshot["level_title"],
+                "exp": int(user.exp or 0),
+                "tier_name": snapshot["tier_name"],
+                "tier_color": snapshot["tier_color"],
+                "tier_light": snapshot["tier_light"],
+                "tier_roman": snapshot["tier_roman"],
+                "title_name": wearing["name"] if wearing else "",
+            }
+        )
+    level_rows.sort(key=lambda r: (-r["exp"], -r["level"], r["user_id"]))
+
+    # ---------- 4. 学习小组榜 ----------
     group_map: dict[str, dict] = {}
     for user in users:
         name = _group_of(user)
@@ -170,6 +196,14 @@ def get_leaderboard(
             is_me=row["user_id"] == current_user.id,
         ),
     )
+    level_items = rank_items(
+        level_rows,
+        lambda row, rank: LevelRankItem(
+            rank=rank,
+            **row,
+            is_me=row["user_id"] == current_user.id,
+        ),
+    )
     group_items = rank_items(
         group_rows,
         lambda row, rank: GroupRankItem(
@@ -193,6 +227,8 @@ def get_leaderboard(
         progress_me=pick_me(progress_items),
         checkin=checkin_items[:limit],
         checkin_me=pick_me(checkin_items),
+        levels=level_items[:limit],
+        levels_me=pick_me(level_items),
         groups=group_items[:limit],
         groups_me=pick_me(group_items),
     )

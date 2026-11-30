@@ -124,9 +124,15 @@ Page({
     this.setData({ showDetail: false })
   },
 
-  // 弹层里点「去解锁」：等级款回首页闯关，成就款去看错题复习
+  // 弹层里点「去解锁」：等级款回首页闯关，任务款去任务页
   onGoUnlock() {
+    const detail = this.data.detail
+    const isReward = !!detail && detail.unlock_type === 'reward'
     this.setData({ showDetail: false })
+    if (isReward) {
+      wx.navigateTo({ url: '/pages/tasks/tasks' })
+      return
+    }
     wx.reLaunch({ url: '/pages/index/index' })
   },
 

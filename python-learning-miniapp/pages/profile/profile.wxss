@@ -260,6 +260,44 @@
   color: var(--sk-primary, #58CC02);
 }
 
+/* ===== 收集入口：任务 / 徽章 / 称号 ===== */
+.entry-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22rpx;
+}
+
+.entry {
+  width: 32%;
+  padding: 20rpx 12rpx 18rpx;
+  border-radius: 22rpx;
+  text-align: center;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1rpx solid var(--sk-border, #EFF1F3);
+}
+
+.entry-hover {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+.en-emoji {
+  font-size: 34rpx;
+}
+
+.en-name {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.en-sub {
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: var(--sk-muted, #A6A6A6);
+}
+
 .frames-card {
   margin-bottom: 22rpx;
   padding: 26rpx 24rpx 18rpx;

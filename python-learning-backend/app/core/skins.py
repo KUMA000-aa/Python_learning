@@ -504,6 +504,44 @@ SKINS = [
             "nav_text": "#ffffff",
         },
     },
+    # unlock_type="reward"：既不是等级解锁，也不在商店出售，
+    # 只能靠「每日任务累计完成 14 天」这类渠道拿到（本文件之外的发放入口）。
+    {
+        "id": "quest",
+        "name": "落日远征",
+        "subtitle": "任务限定 · 每日坚持 14 天",
+        "desc": "橘红与暖白，像收工时的晚霞。只有坚持做每日任务的人才拿得到。",
+        "emoji": "🌇",
+        "rarity": "limited",
+        "unlock_type": "reward",
+        "min_level": 0,
+        "reward_hint": "每日任务累计完成 14 天",
+        "dark": False,
+        "tags": ["限定", "任务"],
+        "tokens": {
+            "bg": "#FDF6F0",
+            "glow": "rgba(242, 118, 46, 0.12)",
+            "card": "#FFFFFF",
+            "card_grad": "linear-gradient(168deg, #FFFFFF 0%, #FFF6EF 100%)",
+            "border": "#F6E6D9",
+            "text": "#3B2B22",
+            "sub": "#7A6255",
+            "muted": "#B39C8D",
+            "line": "#F5E9DF",
+            "track": "#F3E7DC",
+            "primary": "#F2762E",
+            "primary_dark": "#C85A1C",
+            "primary_soft": "#FDEDE2",
+            "accent": "#FFB020",
+            "on_primary": "#FFFFFF",
+            "hero_from": "#FF9A4D",
+            "hero_to": "#E0561B",
+            "hero_text": "#FFFFFF",
+            "hero_border": "rgba(255, 255, 255, 0.25)",
+            "nav": "#D9631F",
+            "nav_text": "#ffffff",
+        },
+    },
 ]
 
 
@@ -532,15 +570,19 @@ def is_unlocked(
     owned: set[str] | None = None,
 ) -> bool:
     """
-    解锁条件有三条，命中任意一条即可：
-    · 商店买过（owned）——花钱提前拿到，和等级解锁互不冲突
+    解锁条件，命中任意一条即可：
+    · 已拥有（owned）——商店买到或任务奖励，和等级解锁互不冲突
+    · reward 限定款：只能靠拥有，等级再高也不解锁
     · full_stars 限定款：全部关卡满星
     · level 等级款：达到 min_level
     full_stars 需要 max_stars > 0（一关都没有时不算解锁，不然新用户白拿限定皮肤）。
     """
     if owned and skin["id"] in owned:
         return True
-    if skin.get("unlock_type") == "full_stars":
+    kind = skin.get("unlock_type")
+    if kind == "reward":
+        return False
+    if kind == "full_stars":
         return max_stars > 0 and total_stars >= max_stars
     return int(level) >= int(skin.get("min_level", 1))
 
@@ -555,7 +597,10 @@ def unlock_hint(
     """一句话说明怎么解锁，直接给前端显示，前端不再拼字符串"""
     if owned and skin["id"] in owned:
         return "已拥有"
-    if skin.get("unlock_type") == "full_stars":
+    kind = skin.get("unlock_type")
+    if kind == "reward":
+        return skin.get("reward_hint") or "完成任务或成就后解锁"
+    if kind == "full_stars":
         if max_stars <= 0:
             return "通关任意关卡后开始计算"
         return f"已获 {total_stars}/{max_stars} 星"
@@ -575,6 +620,17 @@ def _public(
 ) -> dict:
     rarity = rarity_of(skin)
     unlocked = is_unlocked(skin, level, total_stars, max_stars, owned)
+    kind = skin.get("unlock_type")
+    owned_this = bool(owned and skin["id"] in owned)
+    # 解锁来源：level（等级）/ stars（满星）/ shop（金币买）/ reward（任务成就）/ ""（未解锁）
+    if owned_this:
+        via = "reward" if kind == "reward" else "shop"
+    elif kind == "level" and int(level) >= int(skin["min_level"]):
+        via = "level"
+    elif unlocked:
+        via = "stars"
+    else:
+        via = ""
     return {
         "id": skin["id"],
         "name": skin["name"],
@@ -594,16 +650,9 @@ def _public(
         "equipped": skin["id"] == equipped,
         "unlock_hint": unlock_hint(skin, level, total_stars, max_stars, owned),
         "levels_left": max(int(skin["min_level"]) - int(level), 0)
-        if skin["unlock_type"] == "level"
+        if kind == "level"
         else 0,
-        # 解锁来源：level（等级）/ stars（满星）/ shop（金币买）/ ""（还没解锁）
-        "via": "shop"
-        if (owned and skin["id"] in owned)
-        else (
-            "level"
-            if skin["unlock_type"] == "level" and int(level) >= int(skin["min_level"])
-            else ("stars" if unlocked else "")
-        ),
+        "via": via,
     }
 
 

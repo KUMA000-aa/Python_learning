@@ -23,7 +23,7 @@
 | 8 | [GET /progress/levels/{level_id}](#8-get-progresslevelslevel_id) | 查询本关进度 | ✅ |
 | 9 | [GET /profile/stats](#9-get-profilestats) | 个人统计（通关数/正确率/学习天数） | ✅ |
 | 10 | [GET /profile/wrong-questions](#10-get-profilewrong-questions) | 错题列表 | ✅ |
-| 11 | [GET /leaderboard](#11-get-leaderboard) | 排行榜（闯关/打卡/小组三张榜） | ✅ |
+| 11 | [GET /leaderboard](#11-get-leaderboard) | 排行榜（闯关/等级/打卡/小组四张榜） | ✅ |
 | 12 | [GET /profile/frames](#12-get-profileframes) | 头像框列表（解锁状态） | ✅ |
 | 13 | [POST /profile/frame](#13-post-profileframe) | 切换佩戴头像框 | ✅ |
 | 14 | [GET /profile/skins](#14-get-profileskins) | 皮肤列表（解锁状态） | ✅ |
@@ -33,6 +33,12 @@
 | 18 | [POST /shop/title](#18-post-shoptitle) | 佩戴/摘下称号 | ✅ |
 | 19 | [POST /shop/use](#19-post-shopuse) | 消耗一张道具 | ✅ |
 | 20 | [GET/POST /shop/checkin](#20-getpost-shopcheckin) | 每日连签 | ✅ |
+| 21 | [GET /titles](#21-get-titles) | 称号图鉴（拥有/佩戴/来源） | ✅ |
+| 22 | [POST /titles/equip](#22-post-titlesequip) | 佩戴/摘下称号 | ✅ |
+| 23 | [GET /achievements](#23-get-achievements) | 成就徽章墙（自动结算） | ✅ |
+| 24 | [GET /tasks](#24-get-tasks) | 每日任务 + 里程碑 + 小组任务 | ✅ |
+| 25 | [POST /tasks/claim](#25-post-tasksclaim) | 领取每日奖励 | ✅ |
+| 26 | [POST /tasks/group/claim](#26-post-tasksgroupclaim) | 领取小组共同任务奖励 | ✅ |
 
 通用错误码：`401` 未带 token 或 token 失效 · `404` 资源不存在 · `422` 参数校验失败
 
@@ -899,6 +905,50 @@ Authorization: Bearer <token>
 后端用 `user_progress.coins_awarded` 记录发放状态（老数据在老库升级时按 `exp_awarded` 对齐一次）。
 想赚金币只能去打没打过的关卡或签到——避免反复刷最简单的一关无限攒币。
 结算接口的 `coins_gained / coins_first_clear / coins_total` 会带回给结算页，`coins_first_clear=false` 时前端显示「本关金币已领取」。
+
+---
+
+## 任务、徽章与小组（`app/core/daily.py` / `achievements.py` / `group_task.py`）
+
+**每日任务**：5 项里完成 3 项即可领奖，当天只能领一次。
+
+| 任务 | 指标 | 目标 |
+|---|---|---|
+| 热身五题 | 今天作答的不同题目数 | 5 |
+| 答对五题 | 今天答对的不同题目数 | 5 |
+| 订正错题 | 今天答对了「今天之前答错过的题」的数量 | 1 |
+| 三星之光 | 今天有一关每题都答对 | 1 |
+| 推进一步 | 今天有一关每题都作答过 | 1 |
+
+- 奖励：`+8 金币`、`+40 EXP`（`DAILY_COINS` / `DAILY_EXP`）
+- 进度**不落库**，每次进入按 `answer_records` 实时算；只有「领没领」写 `daily_claims`
+- 累计领奖天数达到 `7 / 14 / 30` 天，分别发 **任务之星头像框（f15）**、**落日远征皮肤（quest）**、**恒心者称号（steadfast）**
+
+**成就徽章**：14 枚（铜/银/金），打开 `/achievements` 时对账，首次达成发金币，三枚金徽章各附赠一个称号。
+
+| 指标 | 说明 |
+|---|---|
+| `answered_total` / `correct_total` | 作答过的 / 答对过的不同题目数 |
+| `fixed_total` | 先错后对（订正成功）的题目数 |
+| `completed_levels` / `three_star_levels` | 通关关卡数 / 三星关卡数 |
+| `study_days` | 有作答记录的本地日期数 |
+| `decor_owned` | 拥有的头像框 + 皮肤 + 称号总数 |
+
+- 满星大师、全通关的目标取自题库规模（`max_stars` / `total_levels`），题库扩容后自动生效
+- 解锁记录在 `user_achievements`，唯一约束保证不重复发奖
+
+**小组共同任务**：组内**每个成员**都达成才能领，一个人摆烂全组当天都领不到。
+
+| 任务 | 达成条件 | 奖励 |
+|---|---|---|
+| 每日 | 每位成员当天完成 3 项每日任务 | 5 金币 / 人 |
+| 每周 | 每位成员本周累计领到 5 天每日奖励 | 15 金币 + 60 EXP / 人 |
+
+- 小组取 `users.group_name`，为空表示未分组，接口返回 `in_group=false` 与说明
+- 周任务按自然周（周一至周日），统计上界取「今天」，周三看到的进度是真实的 3/5
+- 领奖记录同样写 `daily_claims`（`kind=group_daily / group_weekly`），唯一约束防重复
+
+**奖励型外观**：头像框与皮肤支持 `unlock_type="reward"`——既不看等级，也不在商店出售，只能靠上面这些奖励拿到（发放即写 `user_items`，`via` 标记为 `reward`）。商店的 `_frame_items` / `_skin_items` 会自动过滤掉这一类。
 
 ---
 

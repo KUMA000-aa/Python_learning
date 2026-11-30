@@ -198,7 +198,10 @@ Page({
     if (!frame.unlocked) {
       const left = Number(frame.levels_left || 0)
       wx.showToast({
-        title: 'Lv' + frame.min_level + ' 解锁，还差 ' + left + ' 级',
+        title:
+          frame.unlock_type === 'reward'
+            ? '每日任务累计 7 天解锁'
+            : 'Lv' + frame.min_level + ' 解锁，还差 ' + left + ' 级',
         icon: 'none',
       })
       return
@@ -241,6 +244,18 @@ Page({
 
   onGoSkins() {
     wx.navigateTo({ url: '/pages/skins/skins' })
+  },
+
+  onGoTasks() {
+    wx.navigateTo({ url: '/pages/tasks/tasks' })
+  },
+
+  onGoBadges() {
+    wx.navigateTo({ url: '/pages/badges/badges' })
+  },
+
+  onGoTitles() {
+    wx.navigateTo({ url: '/pages/titles/titles' })
   },
 
   onGoShop() {

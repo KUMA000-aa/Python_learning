@@ -49,10 +49,13 @@ COLUMN_MIGRATIONS = {
 
 def ensure_schema():
     """
-    轻量迁移：给已存在的表补齐新增字段。
-    create_all 只建「缺失的表」，不会改「已存在的表」，所以改用 ALTER TABLE 补列。
+    轻量迁移：建缺失的表 + 给已存在的表补齐新增字段。
+    create_all 只建「缺失的表」，不会改「已存在的表」，所以补列用 ALTER TABLE。
     可重复执行，字段已存在时自动跳过。
     """
+    # 新表（成就、每日领奖）随启动创建；create_all 是幂等的，已有表不会动
+    Base.metadata.create_all(bind=engine)
+
     inspector = inspect(engine)
     added = []
 

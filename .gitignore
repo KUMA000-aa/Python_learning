@@ -5,6 +5,12 @@ python-learning-backend/**/__pycache__/
 python-learning-backend/*.pyc
 python-learning-backend/.env
 python-learning-backend/app.db
+# 测试脚本生成的临时库（每次跑 check_*.py 都会重建）
+python-learning-backend/app_*_test.db
+python-learning-backend/app_test.db
+# 预览截图等临时产物
+python-learning-miniapp/scripts/*-shot.png
+.vscode/
 
 # 微信开发者工具私有配置（每个人的设备信息不一样，不入库）
 project.private.config.json

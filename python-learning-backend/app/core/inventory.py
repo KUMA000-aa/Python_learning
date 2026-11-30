@@ -67,6 +67,14 @@ def add(db: Session, user_id: int, item: dict, qty: int = 1) -> UserItem:
     return row
 
 
+def add_decor(db: Session, user_id: int, kind: str, ref: str) -> UserItem:
+    """
+    直接授予一件装饰（成就/任务奖励用，不扣金币）。
+    已拥有时原样返回，天然幂等——奖励重复触发不会叠加。
+    """
+    return add(db, user_id, {"id": f"{kind}:{ref}", "kind": kind, "ref": ref})
+
+
 def consume(db: Session, user_id: int, item_id: str, qty: int = 1) -> bool:
     """扣一张消耗品；不够则返回 False，调用方负责报错并回滚"""
     row = get_row(db, user_id, item_id)

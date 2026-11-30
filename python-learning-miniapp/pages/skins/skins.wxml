@@ -107,7 +107,7 @@
 
     <view class="sheet-actions">
       <view class="sheet-btn ghost" bindtap="closeDetail">再看看</view>
-      <view class="sheet-btn main" bindtap="onGoUnlock">去解锁</view>
+      <view class="sheet-btn main" bindtap="onGoUnlock">{{detail.unlock_type === 'reward' ? '去做任务' : '去解锁'}}</view>
     </view>
   </view>
 </view>

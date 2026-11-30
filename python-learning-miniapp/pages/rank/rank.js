@@ -2,9 +2,10 @@ const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const skin = require('../../utils/skin')
 
-// 三张榜单的元信息，切 tab 只换数据，不重新请求
+// 四张榜单的元信息，切 tab 只换数据，不重新请求
 const BOARDS = [
   { key: 'progress', name: '闯关进度', icon: '🏁', tip: '按通关关卡数排名，同分看星星' },
+  { key: 'levels', name: '等级', icon: '🎖', tip: '按累计经验排名，等级由经验直接推导' },
   { key: 'checkin', name: '每日打卡', icon: '📅', tip: '按有学习记录的天数排名' },
   { key: 'groups', name: '学习小组', icon: '👥', tip: '按小组成员的总积分排名' },
 ]
@@ -26,6 +27,12 @@ function normalize(key, item) {
   if (key === 'progress') {
     main = item.completed_levels + '/' + item.total_levels + ' 关'
     sub = item.stars + ' 颗星 · ' + fmtScore(item.score_sum) + ' 分'
+  } else if (key === 'levels') {
+    main = 'Lv' + item.level
+    sub = (item.tier_name || '') + (item.tier_roman || '') + ' · ' + item.exp + ' EXP'
+    if (item.title_name) {
+      sub += ' · ' + item.title_name
+    }
   } else if (key === 'checkin') {
     main = item.study_days + ' 天'
     sub = '累计作答 ' + item.answer_times + ' 次'
@@ -114,6 +121,9 @@ Page({
     if (board.key === 'progress') {
       list = raw.progress || []
       me = raw.progress_me
+    } else if (board.key === 'levels') {
+      list = raw.levels || []
+      me = raw.levels_me
     } else if (board.key === 'checkin') {
       list = raw.checkin || []
       me = raw.checkin_me

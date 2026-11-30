@@ -1,0 +1,816 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>任务 / 徽章 / 称号 / 等级榜</title><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #EBEEF2;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  padding: 22px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.phone {
+  width: 375px;
+  background: #F7F7F9;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px rgba(20, 30, 45, .13);
+  flex-shrink: 0;
+}
+.status {
+  height: 26px; display: flex; justify-content: space-between; align-items: center;
+  padding: 0 18px; font-size: 10px; color: #333; background: #fff;
+}
+.nav {
+  height: 42px; line-height: 42px; text-align: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #58CC02, #37A000);
+}
+.screen { height: 812px; overflow: hidden; }
+.pad { padding: 12px; }
+
+/* ===== 通用 ===== */
+.sec-title {
+  display: flex; align-items: baseline; margin: 16px 3px 7px;
+  font-size: 12.5px; font-weight: 800; color: #3A3A3A;
+}
+.sec-note { margin-left: auto; font-size: 10px; font-weight: 600; color: #A6A6A6; }
+.foot { margin: 15px 4px 20px; text-align: center; font-size: 10.5px; color: #ABABAB; }
+
+/* ===== 任务页 ===== */
+.hero {
+  padding: 14px 13px 12px; border-radius: 15px; background: #fff;
+  border: 1px solid #EFF1F3; box-shadow: 0 5px 13px rgba(30, 40, 50, .05);
+}
+.hero-badge { display: flex; align-items: center; padding: 14px; }
+.hero-top { display: flex; align-items: flex-end; justify-content: space-between; }
+.ht-title { font-size: 20px; font-weight: 800; color: #2E2E2E; }
+.ht-sub { margin-top: 3px; font-size: 10.5px; color: #8A8A8A; }
+.ht-count { display: flex; align-items: baseline; color: #58CC02; }
+.htc-num { font-size: 24px; font-weight: 800; }
+.htc-dim { font-size: 12px; font-weight: 700; color: #B6B6B6; }
+.hero-bar { margin-top: 9px; height: 8px; border-radius: 999px; background: #EFF1F3; overflow: hidden; }
+.hb-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #58CC02, #FFC800); }
+.hero-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.hf-reward { display: flex; align-items: baseline; }
+.hr-coin { font-size: 12px; font-weight: 800; color: #E0A100; }
+.hr-exp { margin-left: 7px; font-size: 10.5px; font-weight: 700; color: #7A7A7A; }
+.hf-btn {
+  min-width: 95px; height: 34px; line-height: 34px; padding: 0 13px; text-align: center;
+  border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #58CC02, #37A000);
+  box-shadow: 0 5px 11px rgba(88, 204, 2, .28);
+}
+.hf-btn.done { color: #58CC02; background: #F1FBE7; box-shadow: none; }
+
+.tasks { border-radius: 13px; background: #fff; border: 1px solid #EFF1F3; overflow: hidden; }
+.tk { display: flex; align-items: center; padding: 11px; border-bottom: 1px solid #F2F3F5; }
+.tk:last-child { border-bottom: none; }
+.tk-icon {
+  width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 10px;
+  font-size: 16px; margin-right: 9px; background: #F5F6F8; flex-shrink: 0;
+}
+.tk.on .tk-icon { background: #F1FBE7; }
+.tk-main { flex: 1; min-width: 0; }
+.tk-top { display: flex; align-items: baseline; }
+.tk-name { font-size: 13px; font-weight: 800; color: #2E2E2E; }
+.tk-num { margin-left: 6px; font-size: 10px; font-weight: 700; color: #A6A6A6; }
+.tk-desc { margin-top: 2px; font-size: 10px; color: #8A8A8A; }
+.tk-bar { margin-top: 5px; height: 5px; border-radius: 999px; background: #EFF1F3; overflow: hidden; }
+.tk-fill { height: 100%; border-radius: 999px; background: #58CC02; }
+.tk-check {
+  width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%;
+  margin-left: 8px; font-size: 12px; font-weight: 800; color: #fff; background: #EDEFF2;
+}
+.tk-check.on { background: #58CC02; }
+
+.miles { display: flex; justify-content: space-between; }
+.mi {
+  width: 32%; padding: 11px 7px 9px; border-radius: 12px; text-align: center;
+  background: #fff; border: 1px solid #EFF1F3;
+}
+.mi.on { border-color: #58CC02; background: #F1FBE7; }
+.mi-emoji { font-size: 21px; }
+.mi-name { margin-top: 5px; font-size: 11px; font-weight: 800; color: #2E2E2E; }
+.mi-label { margin-top: 1px; font-size: 9px; color: #A6A6A6; }
+.mi-bar { margin-top: 6px; height: 4px; border-radius: 999px; background: #EFF1F3; overflow: hidden; }
+.mi-fill { height: 100%; border-radius: 999px; background: #58CC02; }
+.mi-state { margin-top: 4px; font-size: 9px; font-weight: 700; color: #8A8A8A; }
+.mi.on .mi-state { color: #58CC02; }
+
+.group { border-radius: 13px; background: #fff; border: 1px solid #EFF1F3; overflow: hidden; }
+.g-sec { padding: 12px 11px; }
+.g-head { display: flex; align-items: center; justify-content: space-between; }
+.g-title { font-size: 12.5px; font-weight: 800; color: #2E2E2E; }
+.g-tag { padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; color: #9A9A9A; background: #F2F3F5; }
+.g-tag.ok { color: #58CC02; background: #F1FBE7; }
+.g-members { display: flex; flex-wrap: wrap; margin-top: 9px; }
+.gm { width: 25%; text-align: center; margin-bottom: 6px; }
+.gm-avatar {
+  width: 32px; height: 32px; line-height: 32px; margin: 0 auto; border-radius: 50%;
+  font-size: 13px; font-weight: 800; color: #8A8A8A; background: #EFF1F3;
+}
+.gm.ok .gm-avatar { color: #fff; background: linear-gradient(135deg, #58CC02, #37A000); }
+.gm-name { margin-top: 3px; font-size: 9.5px; color: #3A3A3A; }
+.gm-state { margin-top: 1px; font-size: 9px; font-weight: 700; color: #A6A6A6; }
+.gm.ok .gm-state { color: #58CC02; }
+.g-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 3px; }
+.g-reward { font-size: 10px; font-weight: 700; color: #7A7A7A; }
+.g-btn {
+  min-width: 75px; height: 31px; line-height: 31px; text-align: center; border-radius: 999px;
+  font-size: 11px; font-weight: 800; color: #A0A0A0; background: #F1F2F4;
+}
+.g-btn.ready {
+  color: #fff; background: linear-gradient(135deg, #58CC02, #37A000);
+  box-shadow: 0 4px 9px rgba(88, 204, 2, .24);
+}
+
+/* ===== 徽章页 ===== */
+.hero-main { flex: 1; min-width: 0; }
+.hero-title { font-size: 20px; font-weight: 800; color: #2E2E2E; }
+.hero-sub { margin-top: 3px; font-size: 10.5px; color: #8A8A8A; }
+.hero-foot2 { }
+.hero-medal { font-size: 38px; margin-left: 9px; }
+.group .gr-head { display: flex; align-items: center; margin: 0 3px 7px; }
+.gr-dot { width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; }
+.gr-name { flex: 1; font-size: 12.5px; font-weight: 800; color: #3A3A3A; }
+.gr-count { font-size: 10.5px; font-weight: 700; color: #A0A0A0; }
+.group { margin-top: 15px; border: none; background: transparent; }
+.grid { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.bd {
+  width: 48.5%; margin-bottom: 9px; padding: 12px 10px 10px; border-radius: 13px;
+  background: #fff; border: 1px solid #EFF1F3; text-align: center;
+}
+.bd.on { border-color: transparent; }
+.bd-ring {
+  position: relative; width: 58px; height: 58px; margin: 0 auto; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.bd-inner { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.bd-emoji { font-size: 23px; }
+.bd-emoji.dim { opacity: .42; filter: grayscale(1); }
+.bd-lock {
+  position: absolute; right: -1px; bottom: -1px; width: 19px; height: 19px; line-height: 19px;
+  border-radius: 50%; font-size: 10px; text-align: center; background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .1);
+}
+.bd-name { margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #2E2E2E; }
+.bd-desc { margin-top: 2px; font-size: 9.5px; line-height: 1.4; color: #8A8A8A; height: 26px; overflow: hidden; }
+.bd-bar { margin-top: 5px; height: 5px; border-radius: 999px; background: #EFF1F3; overflow: hidden; }
+.bd-fill { height: 100%; border-radius: 999px; }
+.bd-state { margin-top: 4px; font-size: 9.5px; font-weight: 700; color: #A6A6A6; }
+
+/* ===== 称号页 ===== */
+.intro { display: flex; align-items: flex-end; justify-content: space-between; }
+.intro-title { font-size: 21px; font-weight: 800; color: #2E2E2E; }
+.intro-sub { margin-top: 4px; font-size: 11.5px; color: #8A8A8A; }
+.intro-count { display: flex; align-items: baseline; color: #58CC02; }
+.ic-num { font-size: 22px; font-weight: 800; }
+.ic-dim { font-size: 12px; font-weight: 700; color: #B6B6B6; }
+.wearing { display: flex; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 11px; background: #F1FBE7; }
+.wr-label { font-size: 10.5px; font-weight: 700; color: #7A7A7A; }
+.wr-main { flex: 1; display: flex; align-items: center; margin-left: 8px; }
+.wr-emoji { font-size: 15px; margin-right: 4px; }
+.wr-name { font-size: 13.5px; font-weight: 800; color: #2E2E2E; }
+.wr-off { font-size: 11px; font-weight: 700; color: #58CC02; padding: 4px 8px; border-radius: 999px; background: #fff; }
+.filters { display: flex; margin-top: 12px; }
+.ft {
+  height: 28px; line-height: 28px; padding: 0 13px; margin-right: 7px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; color: #7A7A7A; background: #fff; border: 1px solid #EFF1F3;
+}
+.ft.on { color: #fff; background: linear-gradient(135deg, #58CC02, #37A000); border-color: transparent; }
+.list { margin-top: 11px; }
+.row {
+  display: flex; align-items: center; padding: 11px; margin-bottom: 8px; border-radius: 12px;
+  background: #fff; border: 1px solid #EFF1F3;
+}
+.row.on { border-color: #58CC02; box-shadow: 0 4px 11px rgba(88, 204, 2, .2); }
+.row.locked { background: #F6F7F8; border-color: transparent; }
+.rw-badge { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; }
+.rw-emoji { font-size: 18px; }
+.rw-emoji.dim { opacity: .45; filter: grayscale(1); }
+.rw-main { flex: 1; min-width: 0; }
+.rw-top { display: flex; align-items: center; }
+.rw-name { font-size: 14px; font-weight: 800; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rw-src { margin-left: 6px; padding: 1px 5px; border-radius: 4px; font-size: 9.5px; font-weight: 700; color: #9A9A9A; background: #F2F3F5; }
+.rw-desc { margin-top: 3px; font-size: 11px; line-height: 1.35; color: #7A7A7A; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rw-hint { margin-top: 3px; font-size: 10px; line-height: 1.3; color: #A6A6A6; }
+.rw-action {
+  margin-left: 6px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  color: #58CC02; background: #F1FBE7; flex-shrink: 0;
+}
+.rw-action.using { color: #fff; background: linear-gradient(135deg, #58CC02, #37A000); }
+.rw-action.off { color: #B0B0B0; background: transparent; padding-right: 3px; }
+
+/* ===== 排行榜 ===== */
+.head { display: flex; align-items: center; justify-content: space-between; }
+.title { font-size: 22px; font-weight: 800; color: #2E2E2E; }
+.sub { margin-top: 3px; font-size: 11px; color: #8A8A8A; }
+.head-icon { font-size: 26px; }
+.seg { display: flex; margin-top: 13px; padding: 4px; background: #fff; border-radius: 999px; }
+.seg-item {
+  flex: 1; text-align: center; padding: 8px 0; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; color: #8A8A8A;
+}
+.seg-item.on {
+  color: #fff; background: linear-gradient(135deg, #58CC02, #37A000);
+  box-shadow: 0 3px 7px rgba(88, 204, 2, .28);
+}
+.tip { font-size: 10.5px; color: #ABABAB; margin: 8px 6px 0; }
+.podium { display: flex; align-items: flex-end; justify-content: center; margin-top: 16px; }
+.p-item { flex: 1; text-align: center; }
+.p-medal { font-size: 18px; }
+.p-avatar {
+  width: 48px; height: 48px; line-height: 48px; margin: 5px auto 0; border-radius: 50%;
+  font-size: 19px; font-weight: 800; color: #fff; background: linear-gradient(140deg, #9AA7B8, #6E7B8B);
+}
+.p-avatar.big { width: 58px; height: 58px; line-height: 58px; font-size: 22px; background: linear-gradient(140deg, #F5B400, #D18F00); }
+.p-name { margin-top: 6px; font-size: 12px; font-weight: 800; color: #2E2E2E; }
+.p-main { margin-top: 2px; font-size: 13px; font-weight: 800; color: #58CC02; }
+.p-sub {
+  margin-top: 2px; font-size: 9px; color: #9A9A9A; padding: 0 4px;
+  line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.listrank { margin-top: 16px; }
+.row-rankitem { display: flex; align-items: center; padding: 10px; margin-bottom: 7px; background: #fff; border-radius: 12px; }
+.rr-rank { width: 22px; font-size: 12px; font-weight: 800; color: #9A9A9A; }
+.rr-avatar { width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 50%; font-size: 12px; font-weight: 800; color: #fff; background: #B7C2CE; margin-right: 10px; }
+.rr-main { flex: 1; min-width: 0; }
+.rr-name { font-size: 12.5px; font-weight: 700; color: #2E2E2E; }
+.rr-sub { margin-top: 2px; font-size: 9.5px; color: #9A9A9A; }
+.rr-value { font-size: 13px; font-weight: 800; color: #58CC02; }
+</style></head><body>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">任务</div>
+    <div class="screen" style="background:#F7F7F9">
+      
+    <div class="pad">
+      <div class="hero hero-task">
+        <div class="hero-top">
+          <div>
+            <div class="ht-title">每日任务</div>
+            <div class="ht-sub">2026-11-30 · 完成 3 项即可领奖</div>
+          </div>
+          <div class="ht-count"><span class="htc-num">5</span><span class="htc-dim">/3</span></div>
+        </div>
+        <div class="hero-bar"><div class="hb-fill" style="width:100%"></div></div>
+        <div class="hero-foot">
+          <div class="hf-reward"><span class="hr-coin">🪙 +8</span><span class="hr-exp">+40 EXP</span></div>
+          <div class="hf-btn ready">领取奖励</div>
+        </div>
+      </div>
+
+      <div class="sec-title">今天要做的事</div>
+      <div class="tasks">
+      <div class="tk on">
+        <div class="tk-icon">✏️</div>
+        <div class="tk-main">
+          <div class="tk-top"><span class="tk-name">热身五题</span><span class="tk-num">5/5</span></div>
+          <div class="tk-desc">今天作答 5 道题</div>
+          <div class="tk-bar"><div class="tk-fill" style="width:100%"></div></div>
+        </div>
+        <div class="tk-check on">✓</div>
+      </div>
+      <div class="tk on">
+        <div class="tk-icon">✅</div>
+        <div class="tk-main">
+          <div class="tk-top"><span class="tk-name">答对五题</span><span class="tk-num">5/5</span></div>
+          <div class="tk-desc">今天至少答对 5 道题</div>
+          <div class="tk-bar"><div class="tk-fill" style="width:100%"></div></div>
+        </div>
+        <div class="tk-check on">✓</div>
+      </div>
+      <div class="tk on">
+        <div class="tk-icon">🔧</div>
+        <div class="tk-main">
+          <div class="tk-top"><span class="tk-name">订正错题</span><span class="tk-num">1/1</span></div>
+          <div class="tk-desc">把以前答错的题重新答对 1 道</div>
+          <div class="tk-bar"><div class="tk-fill" style="width:100%"></div></div>
+        </div>
+        <div class="tk-check on">✓</div>
+      </div>
+      <div class="tk on">
+        <div class="tk-icon">⭐</div>
+        <div class="tk-main">
+          <div class="tk-top"><span class="tk-name">三星之光</span><span class="tk-num">1/1</span></div>
+          <div class="tk-desc">今天有一关全对（三星）</div>
+          <div class="tk-bar"><div class="tk-fill" style="width:100%"></div></div>
+        </div>
+        <div class="tk-check on">✓</div>
+      </div>
+      <div class="tk on">
+        <div class="tk-icon">🏁</div>
+        <div class="tk-main">
+          <div class="tk-top"><span class="tk-name">推进一步</span><span class="tk-num">1/1</span></div>
+          <div class="tk-desc">今天完整答完一关（每题都作答）</div>
+          <div class="tk-bar"><div class="tk-fill" style="width:100%"></div></div>
+        </div>
+        <div class="tk-check on">✓</div>
+      </div></div>
+
+      <div class="sec-title">累计奖励<span class="sec-note">已领 0 天</span></div>
+      <div class="miles">
+      <div class="mi ">
+        <div class="mi-emoji">🌠</div>
+        <div class="mi-name">任务之星</div>
+        <div class="mi-label">头像框</div>
+        <div class="mi-bar"><div class="mi-fill" style="width:0%"></div></div>
+        <div class="mi-state">0/7 天</div>
+      </div>
+      <div class="mi ">
+        <div class="mi-emoji">🌇</div>
+        <div class="mi-name">落日远征</div>
+        <div class="mi-label">皮肤</div>
+        <div class="mi-bar"><div class="mi-fill" style="width:0%"></div></div>
+        <div class="mi-state">0/14 天</div>
+      </div>
+      <div class="mi ">
+        <div class="mi-emoji">⛰️</div>
+        <div class="mi-name">恒心者</div>
+        <div class="mi-label">称号</div>
+        <div class="mi-bar"><div class="mi-fill" style="width:0%"></div></div>
+        <div class="mi-state">0/30 天</div>
+      </div></div>
+
+      <div class="sec-title">小组共同任务<span class="sec-note">变量小分队 · 4 人</span></div>
+      <div class="group">
+        <div class="g-sec">
+          <div class="g-head"><span class="g-title">今天的共同任务</span><span class="g-tag ok">全员达成</span></div>
+          <div class="g-members">
+        <div class="gm ok">
+          <div class="gm-avatar">学</div>
+          <div class="gm-name">学习者 1</div>
+          <div class="gm-state">✓</div>
+        </div>
+        <div class="gm ok">
+          <div class="gm-avatar">阿</div>
+          <div class="gm-name">阿伟</div>
+          <div class="gm-state">✓</div>
+        </div>
+        <div class="gm ok">
+          <div class="gm-avatar">小</div>
+          <div class="gm-name">小雨</div>
+          <div class="gm-state">✓</div>
+        </div>
+        <div class="gm ok">
+          <div class="gm-avatar">老</div>
+          <div class="gm-name">老陈</div>
+          <div class="gm-state">✓</div>
+        </div></div>
+          <div class="g-foot"><span class="g-reward">🪙 5 金币 / 人</span><div class="g-btn ready">领取</div></div>
+        </div>
+      </div>
+      <div class="foot">去成就徽章墙看看 ›</div>
+    </div>
+    </div>
+  </div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">成就徽章</div>
+    <div class="screen" style="background:#F7F7F9">
+      
+    <div class="pad">
+      <div class="hero hero-badge">
+        <div class="hero-main">
+          <div class="hero-title">成就徽章</div>
+          <div class="hero-sub">每一枚都对应一个真实的学习里程碑</div>
+          <div class="hero-bar"><div class="hb-fill" style="width:28%"></div></div>
+          <div class="hero-foot">已点亮 4 / 14 枚 · 完成度 28%</div>
+        </div>
+        <div class="hero-medal">🏅</div>
+      </div>
+      
+      <div class="group">
+        <div class="gr-head"><span class="gr-dot" style="background:#B87333"></span>
+          <span class="gr-name">铜徽章</span>
+          <span class="gr-count">3/5</span></div>
+        <div class="grid">
+        <div class="bd on">
+          <div class="bd-ring" style="background:linear-gradient(140deg,#B87333 0%,#FBF1E8 100%);box-shadow:0 4px 10px rgba(184,115,51,.28)">
+            <div class="bd-inner"><span class="bd-emoji ">🌱</span></div>
+            
+          </div>
+          <div class="bd-name">启程</div>
+          <div class="bd-desc">答对第一道题</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:100%;background:#B87333"></div></div>
+          <div class="bd-state" style="color:#B87333">
+            已点亮
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">📖</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">五十题</div>
+          <div class="bd-desc">累计作答 50 道题</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:42%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            21/50
+          </div>
+        </div>
+        <div class="bd on">
+          <div class="bd-ring" style="background:linear-gradient(140deg,#B87333 0%,#FBF1E8 100%);box-shadow:0 4px 10px rgba(184,115,51,.28)">
+            <div class="bd-inner"><span class="bd-emoji ">🚩</span></div>
+            
+          </div>
+          <div class="bd-name">首战告捷</div>
+          <div class="bd-desc">完整通关第一关</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:100%;background:#B87333"></div></div>
+          <div class="bd-state" style="color:#B87333">
+            已点亮
+          </div>
+        </div>
+        <div class="bd on">
+          <div class="bd-ring" style="background:linear-gradient(140deg,#B87333 0%,#FBF1E8 100%);box-shadow:0 4px 10px rgba(184,115,51,.28)">
+            <div class="bd-inner"><span class="bd-emoji ">🔧</span></div>
+            
+          </div>
+          <div class="bd-name">修错匠</div>
+          <div class="bd-desc">订正 10 道以前答错的题</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:100%;background:#B87333"></div></div>
+          <div class="bd-state" style="color:#B87333">
+            已点亮
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">📅</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">七日同窗</div>
+          <div class="bd-desc">累计学习 7 天</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:57%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            4/7
+          </div>
+        </div></div>
+      </div>
+      <div class="group">
+        <div class="gr-head"><span class="gr-dot" style="background:#7D8FA6"></span>
+          <span class="gr-name">银徽章</span>
+          <span class="gr-count">1/5</span></div>
+        <div class="grid">
+        <div class="bd on">
+          <div class="bd-ring" style="background:linear-gradient(140deg,#7D8FA6 0%,#EEF2F7 100%);box-shadow:0 4px 10px rgba(125,143,166,.28)">
+            <div class="bd-inner"><span class="bd-emoji ">⭐</span></div>
+            
+          </div>
+          <div class="bd-name">三星达人</div>
+          <div class="bd-desc">3 个关卡拿到三星</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:100%;background:#7D8FA6"></div></div>
+          <div class="bd-state" style="color:#7D8FA6">
+            已点亮
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🔥</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">连签一周</div>
+          <div class="bd-desc">连续签到 7 天</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:14%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            1/7
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🎖</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">五级台阶</div>
+          <div class="bd-desc">等级达到 Lv5</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:80%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            4/5
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🎨</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">收藏家</div>
+          <div class="bd-desc">拥有 10 件头像框 / 皮肤 / 称号</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:20%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            2/10
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🧭</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">题海漫步</div>
+          <div class="bd-desc">累计作答 150 道题</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:14%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            21/150
+          </div>
+        </div></div>
+      </div>
+      <div class="group">
+        <div class="gr-head"><span class="gr-dot" style="background:#E0A100"></span>
+          <span class="gr-name">金徽章</span>
+          <span class="gr-count">0/4</span></div>
+        <div class="grid">
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">⚔️</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">百题斩</div>
+          <div class="bd-desc">累计答对 100 道题</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:20%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            20/100
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🌟</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">满星大师</div>
+          <div class="bd-desc">全部关卡拿到三星</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:33%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            11/33
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🏠</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">常驻居民</div>
+          <div class="bd-desc">累计学习 30 天</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:13%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            4/30
+          </div>
+        </div>
+        <div class="bd ">
+          <div class="bd-ring" style="background:#F0F2F4">
+            <div class="bd-inner"><span class="bd-emoji dim">🏁</span></div>
+            <div class="bd-lock">🔒</div>
+          </div>
+          <div class="bd-name">全通关</div>
+          <div class="bd-desc">通关全部关卡</div>
+          <div class="bd-bar"><div class="bd-fill" style="width:27%;background:#C4C9D1"></div></div>
+          <div class="bd-state" style="color:#A6A6A6">
+            3/11
+          </div>
+        </div></div>
+      </div>
+      <div class="foot">徽章会在打开本页时自动结算，达成即点亮</div>
+    </div>
+    </div>
+  </div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">称号</div>
+    <div class="screen" style="background:#F7F7F9">
+      
+    <div class="pad">
+      <div class="intro">
+        <div>
+          <div class="intro-title">称号图鉴</div>
+          <div class="intro-sub">戴在名字下面，不只是一个标签</div>
+        </div>
+        <div class="intro-count"><span class="ic-num">1</span><span class="ic-dim">/16</span></div>
+      </div>
+      
+      <div class="wearing">
+        <span class="wr-label">当前佩戴</span>
+        <div class="wr-main"><span class="wr-emoji">🦉</span><span class="wr-name">凌晨三点战神</span></div>
+        <div class="wr-off">摘下</div>
+      </div>
+      <div class="filters">
+        <div class="ft on">全部</div><div class="ft">已拥有</div><div class="ft">商店</div><div class="ft">成就</div><div class="ft">任务</div>
+      </div>
+      <div class="list">
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🌱</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">新手村之光</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">每个大神都是从 print('hello') 开始的</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🔁</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">循环怪</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">for 和 while 闭着眼睛写</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🐞</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">Bug 猎手</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">看到红色报错会兴奋</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row on ">
+        <div class="rw-badge" style="background:#7C6CFF"><span class="rw-emoji ">🦉</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#7C6CFF">凌晨三点战神</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">白天写不出，深夜一遍过</div>
+          <div class="rw-hint">✓ 正在佩戴</div>
+        </div>
+        <div class="rw-action using">佩戴中</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🔪</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">切片狂魔</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">[start:stop:step] 从不写错</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🎀</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">装饰器信徒</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">@ 开头的东西都想包一层</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🐼</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">Pandas 驯兽师</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">DataFrame 再大也能掰开揉碎</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🧙</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">正则巫师</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">写出来的东西自己也要看半天</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">📏</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">缩进强迫症</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">差一个空格会失眠</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🧘</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">禅意程序员</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">代码能跑就别动它</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🐍</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">蟒蛇骑士</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">Python 是你的第二母语</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🧱</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">栈帧收集者</span><span class="rw-src">兑换商店</span></div>
+          <div class="rw-desc">递归到深处也不慌</div>
+          <div class="rw-hint">去兑换商店购买</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">✍️</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">星辰执笔</span><span class="rw-src">成就徽章</span></div>
+          <div class="rw-desc">把每一关都写到三星</div>
+          <div class="rw-hint">点亮徽章「满星大师」自动获得</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">⚔️</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">百题斩</span><span class="rw-src">成就徽章</span></div>
+          <div class="rw-desc">一百道题，一道不落</div>
+          <div class="rw-hint">点亮徽章「百题斩」自动获得</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">🏠</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">常驻居民</span><span class="rw-src">成就徽章</span></div>
+          <div class="rw-desc">在这里住下了</div>
+          <div class="rw-hint">点亮徽章「常驻居民」自动获得</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div>
+      <div class="row  locked">
+        <div class="rw-badge" style="background:#EDEFF2"><span class="rw-emoji dim">⛰️</span></div>
+        <div class="rw-main">
+          <div class="rw-top"><span class="rw-name" style="color:#2E2E2E">恒心者</span><span class="rw-src">每日任务</span></div>
+          <div class="rw-desc">把小事做了三十天</div>
+          <div class="rw-hint">每日任务累计完成 30 天</div>
+        </div>
+        <div class="rw-action off">🔒</div>
+      </div></div>
+      <div class="foot">佩戴称号只是好看，不加属性，随时可以换</div>
+    </div>
+    </div>
+  </div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">排行榜</div>
+    <div class="screen" style="background:#F7F7F9">
+      
+    <div class="pad">
+      <div class="head">
+        <div><div class="title">排行榜</div><div class="sub">共 8 位学习者</div></div>
+        <div class="head-icon">🏆</div>
+      </div>
+      <div class="seg">
+        <div class="seg-item">🏁 闯关进度</div>
+        <div class="seg-item on">🎖 等级</div>
+        <div class="seg-item">📅 每日打卡</div>
+        <div class="seg-item">👥 小组</div>
+      </div>
+      <div class="tip">按累计经验排名，等级由经验直接推导</div>
+      <div class="podium">
+        <div class="p-item">
+          <div class="p-medal">🥈</div>
+          <div class="p-avatar ">学</div>
+          <div class="p-name">学习者 2</div>
+          <div class="p-main">Lv1</div>
+          <div class="p-sub">黑铁Ⅴ · 0 EXP</div>
+        </div>
+        <div class="p-item">
+          <div class="p-medal">🥇</div>
+          <div class="p-avatar big">学</div>
+          <div class="p-name">学习者 1</div>
+          <div class="p-main">Lv4</div>
+          <div class="p-sub">黑铁Ⅱ · 785 EXP · 凌晨三点战神</div>
+        </div>
+        <div class="p-item">
+          <div class="p-medal">🥉</div>
+          <div class="p-avatar ">P</div>
+          <div class="p-name">Python 学习者</div>
+          <div class="p-main">Lv1</div>
+          <div class="p-sub">黑铁Ⅴ · 0 EXP</div>
+        </div></div>
+      <div class="listrank">
+      <div class="row-rankitem">
+        <div class="rr-rank">4</div>
+        <div class="rr-avatar">P</div>
+        <div class="rr-main"><div class="rr-name">Python</div><div class="rr-sub">黑铁Ⅴ · 0 EXP</div></div>
+        <div class="rr-value">Lv1</div>
+      </div>
+      <div class="row-rankitem">
+        <div class="rr-rank">5</div>
+        <div class="rr-avatar">阿</div>
+        <div class="rr-main"><div class="rr-name">阿伟</div><div class="rr-sub">黑铁Ⅴ · 0 EXP</div></div>
+        <div class="rr-value">Lv1</div>
+      </div>
+      <div class="row-rankitem">
+        <div class="rr-rank">6</div>
+        <div class="rr-avatar">木</div>
+        <div class="rr-main"><div class="rr-name">木木</div><div class="rr-sub">黑铁Ⅴ · 0 EXP</div></div>
+        <div class="rr-value">Lv1</div>
+      </div>
+      <div class="row-rankitem">
+        <div class="rr-rank">7</div>
+        <div class="rr-avatar">小</div>
+        <div class="rr-main"><div class="rr-name">小雨</div><div class="rr-sub">黑铁Ⅴ · 0 EXP</div></div>
+        <div class="rr-value">Lv1</div>
+      </div>
+      <div class="row-rankitem">
+        <div class="rr-rank">8</div>
+        <div class="rr-avatar">小</div>
+        <div class="rr-main"><div class="rr-name">小北</div><div class="rr-sub">黑铁Ⅴ · 0 EXP</div></div>
+        <div class="rr-value">Lv1</div>
+      </div></div>
+    </div>
+    </div>
+  </div></body></html>

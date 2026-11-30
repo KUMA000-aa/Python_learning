@@ -1,0 +1,114 @@
+<view class="page sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 顶部 ===== -->
+  <view class="intro">
+    <view class="intro-main">
+      <view class="intro-title">称号图鉴</view>
+      <view class="intro-sub">戴在名字下面，不只是一个标签</view>
+    </view>
+    <view class="intro-count">
+      <text class="ic-num">{{ownedCount}}</text>
+      <text class="ic-dim">/{{total}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 当前佩戴 ===== -->
+  <view class="wearing" wx:if="{{equipped}}">
+    <view class="wr-label">当前佩戴</view>
+    <view class="wr-main">
+      <text class="wr-emoji">{{equippedEmoji}}</text>
+      <text class="wr-name">{{equippedName}}</text>
+    </view>
+    <view class="wr-off" hover-class="wr-off-hover" bindtap="onUnequip">摘下</view>
+  </view>
+
+  <!-- ===== 筛选 ===== -->
+  <scroll-view class="filters" scroll-x enable-flex>
+    <view
+      class="ft {{item.key === filter ? 'on' : ''}}"
+      wx:for="{{filters}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onFilter"
+      hover-class="ft-hover"
+    >
+      {{item.name}}
+    </view>
+  </scroll-view>
+
+  <!-- ===== 加载 / 出错 ===== -->
+  <view wx:if="{{loading}}" class="sk-wrap">
+    <view class="sk sk-card"></view>
+    <view class="sk sk-card"></view>
+    <view class="sk-tip">正在加载称号…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-emoji">🔌</view>
+    <view class="state-text">{{error}}</view>
+    <view class="state-hint">请确认后端已启动（端口 8001）</view>
+    <view class="retry-btn" hover-class="retry-hover" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <view wx:elif="{{!visible.length}}" class="state">
+    <view class="state-emoji">🏷</view>
+    <view class="state-text">这一类还没有称号</view>
+    <view class="state-hint">换个筛选看看，或者去点亮徽章</view>
+  </view>
+
+  <!-- ===== 称号列表 ===== -->
+  <view wx:else class="list">
+    <view
+      class="row {{item.equipped ? 'on' : ''}} {{item.owned ? '' : 'locked'}}"
+      wx:for="{{visible}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onPick"
+      hover-class="row-hover"
+    >
+      <view class="rw-badge" style="background: {{item.owned ? item.color : '#EDEFF2'}}">
+        <text class="rw-emoji {{item.owned ? '' : 'dim'}}">{{item.emoji}}</text>
+      </view>
+
+      <view class="rw-main">
+        <view class="rw-top">
+          <text class="rw-name" style="{{item.owned ? 'color:' + item.color : ''}}">{{item.name}}</text>
+          <text class="rw-src">{{item.source_name}}</text>
+        </view>
+        <view class="rw-desc">{{item.desc}}</view>
+        <view class="rw-hint" wx:if="{{!item.owned || item.equipped}}">
+          {{item.equipped ? '✓ 正在佩戴' : item.hint}}
+        </view>
+      </view>
+
+      <view class="rw-action {{item.equipped ? 'using' : ''}} {{item.owned ? '' : 'off'}}">
+        <block wx:if="{{item.equipped}}">佩戴中</block>
+        <block wx:elif="{{item.owned}}">戴上</block>
+        <block wx:else>🔒</block>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !error}}" class="foot">
+    佩戴称号只是好看，不加属性，随时可以换
+  </view>
+
+  <!-- ===== 未获得说明 ===== -->
+  <view class="mask" wx:if="{{showDetail}}" bindtap="closeDetail"></view>
+  <view class="sheet" wx:if="{{showDetail && detail}}" catchtap="noop">
+    <view class="sh-top">
+      <view class="sh-emoji" style="background: {{detail.color}}">{{detail.emoji}}</view>
+      <view class="sh-head">
+        <view class="sh-name">{{detail.name}}</view>
+        <view class="sh-src">{{detail.source_name}}</view>
+      </view>
+    </view>
+
+    <view class="sh-desc">{{detail.desc}}</view>
+    <view class="sh-lock">🔒 {{detail.hint}}</view>
+
+    <view class="sh-actions">
+      <view class="sh-btn ghost" bindtap="closeDetail">再看看</view>
+      <view class="sh-btn main" bindtap="onGoGet">去看看</view>
+    </view>
+  </view>
+</view>

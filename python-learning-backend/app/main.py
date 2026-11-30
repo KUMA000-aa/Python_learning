@@ -4,6 +4,7 @@ from app.core.config import settings
 from app.core.database import engine
 from app.init_db import ensure_schema
 from app.routers import (
+    achievements,
     answers,
     auth,
     courses,
@@ -12,6 +13,8 @@ from app.routers import (
     profile,
     progress,
     shop,
+    tasks,
+    titles,
 )
 
 # 启动时自动补齐新增字段（幂等，可安全重复执行；老库升级不用手动跑迁移）
@@ -27,6 +30,9 @@ app.include_router(progress.router)
 app.include_router(profile.router)
 app.include_router(leaderboard.router)
 app.include_router(shop.router)
+app.include_router(titles.router)
+app.include_router(achievements.router)
+app.include_router(tasks.router)
 
 
 @app.get("/health")

@@ -55,6 +55,17 @@ AVATAR_FRAMES = [
     {"id": "f12", "name": "蝶影环", "min_level": 3, "accent": "#B78BFF", "accent2": "#7B4FE0", "emoji": "🦋"},
     {"id": "f13", "name": "流星环", "min_level": 3, "accent": "#FFC46B", "accent2": "#E07B39", "emoji": "☄️"},
     {"id": "f14", "name": "羽落环", "min_level": 3, "accent": "#CFE3D4", "accent2": "#8FAF9B", "emoji": "🪶"},
+    # unlock_type="reward"：不靠等级、也不在商店出售，只能通过每日任务里程碑拿到。
+    # min_level 留 0，避免被 frames_unlocked_between 的等级区间误判成「升级解锁」。
+    {
+        "id": "f15",
+        "name": "任务之星",
+        "min_level": 0,
+        "unlock_type": "reward",
+        "accent": "#F5B400",
+        "accent2": "#FFE066",
+        "emoji": "🌠",
+    },
 ]
 
 DEFAULT_FRAME = AVATAR_FRAMES[0]["id"]
@@ -271,10 +282,18 @@ def find_frame(frame_id: str | None) -> dict | None:
     return None
 
 
+def frame_kind(frame: dict) -> str:
+    """解锁方式：level（等级）/ reward（任务或成就奖励，只能靠拥有）"""
+    return frame.get("unlock_type", "level")
+
+
 def frame_unlocked(frame: dict, level: int, owned: set[str] | None = None) -> bool:
-    """等级达标 or 商店买过，都算可用"""
+    """等级达标 or 已拥有（商店买到 / 任务奖励），都算可用"""
     if owned and frame["id"] in owned:
         return True
+    if frame_kind(frame) != "level":
+        # 奖励型框不认等级，没拿到就是锁着
+        return False
     return _clamp_level(level) >= int(frame["min_level"])
 
 
@@ -286,36 +305,42 @@ def frames_state(
     """
     全部头像框 + 是否已解锁。
     前端用它渲染「已解锁/还差几级」两种状态，不用再写判断逻辑。
-    owned 是商店买到的框 id 集合：买了就提前解锁，不再看等级。
+    owned 是已拥有的框 id 集合：商店买到或任务奖励，都不再看等级。
     """
     level = _clamp_level(level)
     current = equipped or DEFAULT_FRAME
     bought = set(owned or ())
     result = []
     for frame in AVATAR_FRAMES:
-        by_level = level >= frame["min_level"]
-        by_shop = frame["id"] in bought
+        kind = frame_kind(frame)
+        by_level = kind == "level" and level >= frame["min_level"]
+        by_owned = frame["id"] in bought
         result.append(
             {
                 **frame,
-                "unlocked": by_level or by_shop,
+                "unlock_type": kind,
+                "unlocked": by_level or by_owned,
                 "equipped": frame["id"] == current,
-                "levels_left": 0 if (by_level or by_shop) else frame["min_level"] - level,
-                # 解锁来源：shop 会显示「已购买」，前端据此换个标签
-                "via": "shop" if by_shop else ("level" if by_level else ""),
+                "levels_left": 0
+                if (by_level or by_owned or kind != "level")
+                else frame["min_level"] - level,
+                # 解锁来源：shop 已购买 / reward 任务奖励 / level 等级达标 / "" 未解锁
+                "via": ("reward" if kind == "reward" else "shop")
+                if by_owned
+                else ("level" if by_level else ("reward" if kind == "reward" else "")),
             }
         )
     return result
 
 
 def frames_unlocked_between(old_level: int, new_level: int) -> list[dict]:
-    """本次升级新解锁的头像框（老等级 < min_level <= 新等级）"""
+    """本次升级新解锁的头像框（老等级 < min_level <= 新等级）。奖励型框不参与。"""
     old_level = _clamp_level(old_level)
     new_level = _clamp_level(new_level)
     return [
         frame
         for frame in AVATAR_FRAMES
-        if old_level < frame["min_level"] <= new_level
+        if frame_kind(frame) == "level" and old_level < frame["min_level"] <= new_level
     ]
 
 

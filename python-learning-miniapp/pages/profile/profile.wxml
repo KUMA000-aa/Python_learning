@@ -61,6 +61,25 @@
     </view>
   </view>
 
+  <!-- ===== 收集入口：任务 / 徽章 / 称号 ===== -->
+  <view class="entry-row">
+    <view class="entry" bindtap="onGoTasks" hover-class="entry-hover">
+      <text class="en-emoji">📝</text>
+      <view class="en-name">每日任务</view>
+      <view class="en-sub">3 项领金币</view>
+    </view>
+    <view class="entry" bindtap="onGoBadges" hover-class="entry-hover">
+      <text class="en-emoji">🏅</text>
+      <view class="en-name">成就徽章</view>
+      <view class="en-sub">14 枚可点亮</view>
+    </view>
+    <view class="entry" bindtap="onGoTitles" hover-class="entry-hover">
+      <text class="en-emoji">🏷</text>
+      <view class="en-name">称号</view>
+      <view class="en-sub">16 个可收集</view>
+    </view>
+  </view>
+
   <!-- ===== 头像框收藏 ===== -->
   <view class="frames-card" wx:if="{{frames.length}}">
     <view class="fc-head">
@@ -84,6 +103,7 @@
         <view class="fi-state {{item.equipped ? 'using' : ''}}">
           <block wx:if="{{item.equipped}}">使用中</block>
           <block wx:elif="{{item.unlocked}}">点击佩戴</block>
+          <block wx:elif="{{item.unlock_type === 'reward'}}">任务奖励</block>
           <block wx:else>Lv{{item.min_level}} 解锁</block>
         </view>
       </view>

@@ -99,6 +99,17 @@ def main():
     print("\n[5] 商店购买可绕过成就限制")
     # 测试号已经是 Lv3，头像框和普通皮肤全都靠等级解锁了，
     # 只有「满星限定」的极光还锁着——用它验证「花钱提前拿到」。
+    # 真实库里可能早前测试就买过，这里先在副本上清掉，保证「未拥有」的初始状态。
+    from app.core.database import SessionLocal
+    from app.models.user_item import UserItem
+
+    db = SessionLocal()
+    db.query(UserItem).filter(
+        UserItem.user_id == login["user_id"], UserItem.item_id == "skin:aurora"
+    ).delete()
+    db.commit()
+    db.close()
+
     buy_skin = client.post("/shop/buy", json={"item_id": "skin:aurora"}, headers=headers)
     check(buy_skin.status_code == 200, "兑换满星限定的「极光」皮肤", buy_skin.text[:100])
     wear_skin = client.post("/profile/skin", json={"skin_id": "aurora"}, headers=headers)
