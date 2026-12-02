@@ -15,3 +15,6 @@ python-learning-miniapp/scripts/*-shot.png
 # 微信开发者工具私有配置（每个人的设备信息不一样，不入库）
 project.private.config.json
 python-learning-miniapp/project.private.config.json
+
+# 终端截图
+mintty.*.png
