@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/chapter/chapter",
     "pages/rank/rank",
     "pages/review/review",
     "pages/profile/profile",

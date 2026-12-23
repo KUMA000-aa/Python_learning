@@ -2,6 +2,7 @@ const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const skin = require('../../utils/skin')
 const islandMap = require('../../utils/island-map')
+const levelChain = require('../../utils/level-chain')
 
 // 单元配色（主色 / 深色，深色用于立体投影与文字）
 const UNIT_COLORS = [
@@ -151,6 +152,8 @@ Page({
     flat.forEach((item, i) => {
       nextMap[item.id] = flat[i + 1] ? flat[i + 1].id : ''
     })
+    // 结算页点「下一关」时要再带一次下下关，整条顺序交出去
+    levelChain.set(flat)
 
     let total = 0
     let completed = 0
@@ -214,6 +217,15 @@ Page({
         })
 
         const doneCount = levels.filter((l) => l.state === 'done').length
+        const unitStars = levels.reduce((sum, l) => sum + l.stars, 0)
+        const startedCount = levels.filter((l) => l.state !== 'todo').length
+        // 章节状态：全通关 / 已经动过 / 还没开始
+        const state =
+          levels.length > 0 && doneCount >= levels.length
+            ? 'done'
+            : startedCount > 0
+              ? 'doing'
+              : 'todo'
         return {
           id: unit.id,
           title: unit.title,
@@ -222,26 +234,33 @@ Page({
           ci,
           levelCount: levels.length,
           doneCount,
+          startedCount,
+          state,
+          stars: unitStars,
+          maxStars: levels.length * 3,
           percent: levels.length ? Math.round((doneCount / levels.length) * 100) : 0,
           levels,
         }
       }),
     }))
 
-    // 标记推荐关卡（用于在地图上高亮 + 显示「出发」气泡）
+    // 标记推荐关卡（用于在地图上高亮 + 显示「出发」气泡）；章节跟着标记
     if (nextLevel) {
       viewCourses.forEach((course) => {
         course.units.forEach((unit) => {
           unit.levels.forEach((level) => {
-            if (level.id === nextLevel.id) level.isNext = true
+            if (level.id === nextLevel.id) {
+              level.isNext = true
+              unit.isNext = true
+            }
           })
         })
       })
     }
 
-    // 把每一章画成一片海：岛屿位置 / 岛屿插画 / 海面背景都在这里有定论
+    // 首页把每一章画成一座岛：章节顺序 / 坐标 / 插画 / 海面背景都在这里定下来
     viewCourses.forEach((course) => {
-      course.map = islandMap.buildMap(course.units)
+      course.map = islandMap.buildChapterMap(course.units)
     })
 
     const percent = total ? Math.round((completed / total) * 100) : 0
@@ -311,9 +330,22 @@ Page({
     })
   },
 
-  onLevelTap(e) {
-    const { id, title, next } = e.currentTarget.dataset
-    this.goLevel(id, title, next)
+  // 点章节岛 → 进入这一章，在章节页里完成本章关卡
+  onChapterTap(e) {
+    const { id, title, color } = e.currentTarget.dataset
+    const url =
+      '/pages/chapter/chapter?id=' +
+      id +
+      '&title=' +
+      encodeURIComponent(title || '') +
+      (color ? '&color=' + encodeURIComponent(color) : '')
+    wx.navigateTo({
+      url,
+      fail() {
+        // 页面栈超过 10 层时 navigateTo 会失败，降级为重定向
+        wx.redirectTo({ url })
+      },
+    })
   },
 
   onContinue() {

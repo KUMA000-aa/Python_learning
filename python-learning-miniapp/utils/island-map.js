@@ -1,7 +1,7 @@
 'use strict'
 
 /**
- * 闯关海图：一关 = 一座小岛，一章 = 一片海域。
+ * 闯关海图：首页「一章 = 一座岛」，点进章节后「一关 = 一座小岛」。
  *
  * 岛是现画的 SVG（纯 ASCII，base64 成 data URI 塞进 background-image），
  * 所以不加任何图片资源、矢量不糊、深色皮肤下也清楚。
@@ -9,11 +9,17 @@
  * 纯 JS，不依赖 wx，Node 里也能跑（scripts/build-island-preview.js 用它出预览）。
  *
  * 返回结构：
- *   buildMap(units) -> {
- *     W, H,                       // 海图尺寸（rpx，和页面内容区等宽）
+ *   buildChapterMap(units) -> {
+ *     W, H,                       // 首页海图尺寸（rpx，和页面内容区等宽）
  *     sea,                        // 海面（含云、浪、浅滩光晕、虚线航线）data URI
- *     ribbons: [{ title, done, total, color, top }],   // 章节木牌
- *     nodes:   [{ ...level, order, left, top, art, tint }]  // 岛屿
+ *     nodes: [{ ...unit, order, left, top, art, tint, metaText }]  // 章节岛
+ *   }
+ *
+ *   buildMap(units, opts) -> {    // 章节内页：把一关画成一座小岛
+ *     W, H,
+ *     sea,
+ *     ribbons: [{ title, done, total, color, top }],   // 章节木牌（opts.ribbon=false 时为空）
+ *     nodes:   [{ ...level, order, left, top, art, tint }]  // 关卡岛
  *   }
  */
 
@@ -699,10 +705,98 @@ function buildSea(H, centers) {
 }
 
 /* ============================================================
-   整张海图
+   整张海图：首页的章节岛 / 章节内的关卡岛
    ============================================================ */
-function buildMap(units) {
+function gridSpot(i, count) {
+  const row = Math.floor(i / 2)
+  const col = i % 2
+  const alone = col === 0 && i === count - 1 && count % 2 === 1
+  let cx
+  if (alone) cx = W / 2
+  else if (row % 2 === 0) cx = col === 0 ? X_LEFT : X_RIGHT
+  else cx = col === 0 ? X_RIGHT : X_LEFT
+  return { row: row, cx: cx }
+}
+
+function chapterState(u, doneCount, levelCount, stars) {
+  if (u.state) return u.state
+  if (levelCount > 0 && doneCount >= levelCount) return 'done'
+  if (doneCount > 0 || stars > 0) return 'doing'
+  return 'todo'
+}
+
+/**
+ * 首页：一章一座岛。章节岛永远保留主题色（不然整片海会灰掉），
+ * 用名牌上的「已通关 / 已完成 x/y / 待挑战」区分状态。
+ */
+function buildChapterMap(units) {
   const list = units || []
+  const count = list.length
+  const rows = Math.max(1, Math.ceil(count / 2))
+  const H = BASE_Y + (rows - 1) * PITCH + 188
+  const centers = []
+  const nodes = []
+
+  list.forEach((u, i) => {
+    const spot = gridSpot(i, count)
+    const cy = BASE_Y + spot.row * PITCH
+    const theme = THEMES[i % THEMES.length]
+    const P = paletteOf(theme, false)
+    const levels = u.levels || []
+    const levelCount = Number(u.levelCount || levels.length)
+    const doneCount = Number(u.doneCount || 0)
+    const stars = Number(u.stars || 0)
+    const maxStars = levelCount * 3
+    const state = chapterState(u, doneCount, levelCount, stars)
+    const started =
+      typeof u.startedCount === 'number'
+        ? u.startedCount
+        : (levels || []).filter((lv) => lv.state && lv.state !== 'todo').length
+
+    let metaText = levelCount + ' 关待挑战'
+    if (state === 'done') metaText = '已通关 · ★' + stars + '/' + maxStars
+    else if (state === 'doing') {
+      metaText = doneCount > 0 ? '已完成 ' + doneCount + '/' + levelCount + ' 关' : Math.max(1, started) + ' 关进行中'
+    }
+
+    const node = Object.assign({}, u)
+    delete node.levels
+    Object.assign(node, {
+      order: i + 1,
+      left: spot.cx - ISL_W / 2,
+      top: cy - ISL_H / 2,
+      art: dataUri(islandSvg(theme, i * 29 + 5, false)),
+      tint: P.base,
+      theme: theme.id,
+      state: state,
+      doneCount: doneCount,
+      levelCount: levelCount,
+      stars: stars,
+      maxStars: maxStars,
+      percent: levelCount ? Math.round((doneCount / levelCount) * 100) : 0,
+      metaText: metaText,
+      isNext: !!u.isNext
+    })
+    nodes.push(node)
+    centers.push([spot.cx, cy])
+  })
+
+  return {
+    W: W,
+    H: H,
+    sea: dataUri(buildSea(H, centers)),
+    nodes: nodes
+  }
+}
+
+/**
+ * 章节内页：把这一章的每一关画成一座小岛。
+ * opts.ribbon === false 时不画章节木牌、顶部留白收紧（页面自己已有章节头）。
+ */
+function buildMap(units, opts) {
+  const list = units || []
+  const showRibbon = !opts || opts.ribbon !== false
+  const baseY = showRibbon ? BASE_Y : 168
   const seq = []
   const rawRibbons = []
 
@@ -721,19 +815,14 @@ function buildMap(units) {
 
   const count = seq.length
   const rows = Math.max(1, Math.ceil(count / 2))
-  const H = BASE_Y + (rows - 1) * PITCH + 188
+  const H = baseY + (rows - 1) * PITCH + 188
   const centers = []
   const nodes = []
 
   seq.forEach((lv, i) => {
-    const row = Math.floor(i / 2)
-    const col = i % 2
-    const alone = col === 0 && i === count - 1 && count % 2 === 1
-    let cx
-    if (alone) cx = W / 2
-    else if (row % 2 === 0) cx = col === 0 ? X_LEFT : X_RIGHT
-    else cx = col === 0 ? X_RIGHT : X_LEFT
-    const cy = BASE_Y + row * PITCH
+    const spot = gridSpot(i, count)
+    const cx = spot.cx
+    const cy = baseY + spot.row * PITCH
 
     const theme = THEMES[i % THEMES.length]
     const mist = lv.state === 'todo'
@@ -752,12 +841,14 @@ function buildMap(units) {
     centers.push([cx, cy])
   })
 
-  const ribbons = rawRibbons.map((rb) => {
-    const row = Math.floor(rb.start / 2)
-    return Object.assign({}, rb, {
-      top: row === 0 ? TOP_RIBBON : BASE_Y + row * PITCH - 144
-    })
-  })
+  const ribbons = showRibbon
+    ? rawRibbons.map((rb) => {
+        const row = Math.floor(rb.start / 2)
+        return Object.assign({}, rb, {
+          top: row === 0 ? TOP_RIBBON : baseY + row * PITCH - 144
+        })
+      })
+    : []
 
   return {
     W: W,
@@ -769,6 +860,7 @@ function buildMap(units) {
 }
 
 module.exports = {
+  buildChapterMap: buildChapterMap,
   buildMap: buildMap,
   islandSvg: islandSvg,
   paletteOf: paletteOf,

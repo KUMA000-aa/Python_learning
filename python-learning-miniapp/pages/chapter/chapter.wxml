@@ -1,0 +1,108 @@
+<view class="page sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 加载 ===== -->
+  <view wx:if="{{loading}}" class="sk-wrap">
+    <view class="sk sk-hero"></view>
+    <view class="sk sk-card"></view>
+    <view class="sk-tip">正在打开章节…</view>
+  </view>
+
+  <!-- ===== 出错 ===== -->
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-emoji">🔌</view>
+    <view class="state-text">{{error}}</view>
+    <view class="state-hint">{{errorHint}}</view>
+    <view class="retry-btn" hover-class="retry-hover" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- ===== 章节内容 ===== -->
+  <block wx:else>
+    <view class="ch-head">
+      <view class="ch-top">
+        <view class="ch-dot" style="background: {{unit.color}}"></view>
+        <view class="ch-title">{{unit.title}}</view>
+      </view>
+      <view class="ch-meta" wx:if="{{unit.levelCount}}">本章共 {{unit.levelCount}} 关 · 每关最多 3 颗星</view>
+
+      <view class="ch-stats">
+        <view class="ch-stat">
+          <view class="ch-stat-num">{{unit.doneCount}}<text class="ch-stat-dim">/{{unit.levelCount}}</text></view>
+          <view class="ch-stat-label">已通关</view>
+        </view>
+        <view class="ch-stat">
+          <view class="ch-stat-num">{{unit.stars}}<text class="ch-stat-dim">/{{unit.maxStars}}</text></view>
+          <view class="ch-stat-label">星星</view>
+        </view>
+        <view class="ch-stat">
+          <view class="ch-stat-num">{{unit.percent}}<text class="ch-stat-dim">%</text></view>
+          <view class="ch-stat-label">完成度</view>
+        </view>
+      </view>
+
+      <view class="ch-bar">
+        <view class="ch-bar-fill" style="width: {{unit.percent}}%; background: {{unit.color}}"></view>
+      </view>
+    </view>
+
+    <!-- 继续本章：直接进下一关 -->
+    <view wx:if="{{nextLevel}}" class="continue" bindtap="onContinue" hover-class="continue-hover">
+      <view class="continue-icon">▶</view>
+      <view class="continue-main">
+        <view class="continue-title">继续本章</view>
+        <view class="continue-sub">{{nextLevel.title}}</view>
+      </view>
+      <view class="continue-cta">开始</view>
+    </view>
+    <view wx:elif="{{!isEmpty}}" class="ch-done">🏅 本章全部通关，可以点任意一座岛复习</view>
+
+    <!-- 空章节 -->
+    <view wx:if="{{isEmpty}}" class="state">
+      <view class="state-emoji">🏝</view>
+      <view class="state-text">这一章还没有关卡</view>
+      <view class="state-hint">请确认后端题库已导入</view>
+    </view>
+
+    <!-- 本章关卡：一关一座小岛 -->
+    <block wx:else>
+      <view class="chart-head">
+        <view class="chart-title">🏝 本章关卡</view>
+        <view class="chart-desc">点小岛开始答题，通关后记录星星与最佳分</view>
+      </view>
+
+      <view
+        class="sea"
+        style="height: {{map.H}}rpx; background-image: url('{{map.sea}}')"
+      >
+        <view
+          class="isl {{node.state}} {{node.isNext ? 'next' : ''}}"
+          wx:for="{{map.nodes}}"
+          wx:for-item="node"
+          wx:key="id"
+          style="left: {{node.left}}rpx; top: {{node.top}}rpx"
+          data-id="{{node.id}}"
+          data-title="{{node.title}}"
+          data-next="{{node.nextId}}"
+          bindtap="onLevelTap"
+          hover-class="isl-hover"
+          hover-stay-time="80"
+        >
+          <view wx:if="{{node.isNext}}" class="isl-bubble">出发</view>
+          <view
+            class="isl-art"
+            style="background-image: url('{{node.art}}')"
+          >
+            <view class="isl-no">第 {{node.order}} 关</view>
+            <view wx:if="{{node.state !== 'todo'}}" class="isl-stars">
+              <text class="isl-star {{node.stars >= 1 ? 'on' : ''}}">★</text>
+              <text class="isl-star {{node.stars >= 2 ? 'on' : ''}}">★</text>
+              <text class="isl-star {{node.stars >= 3 ? 'on' : ''}}">★</text>
+            </view>
+          </view>
+          <view class="isl-plate">
+            <view class="isl-name">{{node.title}}</view>
+            <view wx:if="{{node.state !== 'todo'}}" class="isl-meta">最佳 {{node.bestScoreText}} 分</view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

@@ -4,6 +4,7 @@ const summaryStore = require('../../utils/summary')
 const comboText = require('../../utils/combo-copy')
 const audio = require('../../utils/audio')
 const skin = require('../../utils/skin')
+const levelChain = require('../../utils/level-chain')
 
 function fmtScore(value) {
   const n = Number(value || 0)
@@ -417,7 +418,17 @@ Page({
   onNextLevel() {
     const nextId = this.data.nextId
     if (!nextId) return
-    wx.redirectTo({ url: '/pages/level/level?id=' + nextId })
+    // 下一关的「再下一关」和标题都存在顺序缓存里，接着带上，不然答完第二关就没按钮了
+    const next = levelChain.nextOf(nextId) || {}
+    wx.redirectTo({
+      url:
+        '/pages/level/level?id=' +
+        nextId +
+        '&next=' +
+        (next.nextId || '') +
+        '&title=' +
+        encodeURIComponent(next.title || ''),
+    })
   },
 
   onRetryLevel() {

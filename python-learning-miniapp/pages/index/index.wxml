@@ -79,31 +79,18 @@
         <view class="continue-cta">开始</view>
       </view>
 
-      <!-- ===== 闯关海图：一关一座岛，一章一片海域 ===== -->
+      <!-- ===== 闯关海图：一章一座岛，点岛进入章节 ===== -->
       <view class="course" wx:for="{{courses}}" wx:key="id">
         <view class="chart-head">
           <view class="chart-title">🗺 {{item.title}}</view>
           <view class="chart-desc" wx:if="{{item.description}}">{{item.description}}</view>
+          <view class="chart-desc" wx:else>每座岛是一章，点进去完成本章关卡</view>
         </view>
 
         <view
           class="sea"
           style="height: {{item.map.H}}rpx; background-image: url('{{item.map.sea}}')"
         >
-          <!-- 章节木牌 -->
-          <view
-            class="ribbon"
-            wx:for="{{item.map.ribbons}}"
-            wx:for-item="rb"
-            wx:key="title"
-            style="top: {{rb.top}}rpx"
-          >
-            <view class="ribbon-dot" style="background: {{rb.color}}"></view>
-            <text class="ribbon-title">{{rb.title}}</text>
-            <text class="ribbon-prog">{{rb.done}}/{{rb.total}}</text>
-          </view>
-
-          <!-- 岛屿节点 -->
           <view
             class="isl {{node.state}} {{node.isNext ? 'next' : ''}}"
             wx:for="{{item.map.nodes}}"
@@ -112,8 +99,8 @@
             style="left: {{node.left}}rpx; top: {{node.top}}rpx"
             data-id="{{node.id}}"
             data-title="{{node.title}}"
-            data-next="{{node.nextId}}"
-            bindtap="onLevelTap"
+            data-color="{{node.color}}"
+            bindtap="onChapterTap"
             hover-class="isl-hover"
             hover-stay-time="80"
           >
@@ -122,16 +109,12 @@
               class="isl-art"
               style="background-image: url('{{node.art}}')"
             >
-              <view class="isl-no">第 {{node.order}} 关</view>
-              <view wx:if="{{node.state !== 'todo'}}" class="isl-stars">
-                <text class="isl-star {{node.stars >= 1 ? 'on' : ''}}">★</text>
-                <text class="isl-star {{node.stars >= 2 ? 'on' : ''}}">★</text>
-                <text class="isl-star {{node.stars >= 3 ? 'on' : ''}}">★</text>
-              </view>
+              <view class="isl-no">第 {{node.order}} 章</view>
+              <view class="isl-count">{{node.doneCount}}/{{node.levelCount}} 关</view>
             </view>
             <view class="isl-plate">
               <view class="isl-name">{{node.title}}</view>
-              <view wx:if="{{node.state !== 'todo'}}" class="isl-meta">最佳 {{node.bestScoreText}} 分</view>
+              <view class="isl-meta">{{node.metaText}}</view>
             </view>
           </view>
         </view>
