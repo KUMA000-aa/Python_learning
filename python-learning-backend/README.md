@@ -18,7 +18,10 @@ python-learning-backend/
 ├── app/
 │   ├── main.py              # FastAPI 入口（include 所有路由；启动时跑 ensure_schema）
 │   ├── init_db.py           # 建表 + 轻量迁移（幂等，老库自动补表补列）
-│   ├── seed.py              # 题库数据（CH1/CH2/CH4，3 章 11 关 69 题）
+│   ├── seed.py              # 题库数据（CH1/CH2/CH4，3 章 11 关 69 题；写入后自动补代码）
+│   ├── seed_beginner.py     # 零基础代码实验室（新手村 1 单元 14 关 28 题）
+│   ├── visual_codes.py      # 原 69 题的可视化演示代码映射
+│   ├── seed_visual_codes.py # 幂等给已有库补主课程 code，不清空进度
 │   ├── seed_leaderboard.py  # 排行榜演示同学（12 人）
 │   ├── core/
 │   │   ├── config.py        # 配置（读 .env）
@@ -105,7 +108,7 @@ WX_APPID=
 WX_SECRET=
 "@ | Out-File -Encoding utf8 .env
 
-# 5. 建表 + 导入题库数据（可选：排行榜演示同学 / 小组任务演示）
+# 5. 建表 + 导入题库数据（含代码演示；可选：排行榜演示同学 / 小组任务演示）
 python -m app.init_db
 python -m app.seed
 python -m app.seed_leaderboard
@@ -114,6 +117,8 @@ python -m app.seed_leaderboard
 # 6. 启动服务（端口 8001，让手机也能访问用 0.0.0.0）
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
+
+> `python -m app.seed` 会重建原有 3 章 11 关 69 题，追加零基础代码实验室新手村 1 单元 14 关 28 题（合计 25 关 97 题），并给全部 97 题补齐代码演示。如果只想给已有旧库补实验室，**不要重跑 seed**，运行 `python -m app.seed_beginner`（按标题幂等补齐并合并旧代码实验室单元，不改 id 和进度）；如果旧库已有主课程但缺少代码演示，运行 `python -m app.seed_visual_codes`，它只按关卡标题补 `code`，不会清空任何学习进度。
 
 ### macOS / Linux（bash / zsh）
 
@@ -207,7 +212,7 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 1. POST /auth/wx-login        body: {"code": "anything"}
    → 复制返回的 token → 点 Authorize 粘贴
 
-2. GET  /courses              → 记下某个 level 的 id（题库共 3 章 11 关）
+2. GET  /courses              → 记下某个 level 的 id（题库共 25 关：原课程 3 章 11 关 + 代码实验室新手村 14 关）
 
 3. GET  /levels/{id}/questions → 看题目（单选/判断/填空/代码补全）
 
@@ -344,7 +349,7 @@ A: 直接删 `app.db`，再跑 `python -m app.init_db` + `python -m app.seed`。
 或者 seed 脚本本身就会先清空旧数据。
 
 **Q: 想加新的课程/关卡/题目？**
-A: 改 `seed.py` 里的题库数据结构（课程 → 单元 → 关卡 → 题目），然后 `python -m app.seed`。
+A: 旧课程题干改 `seed.py`，原题代码演示改 `visual_codes.py`，零基础代码实验室改 `seed_beginner.py`；跑 `python -m app.seed` 会重建旧题库、追加实验室并补齐全部代码，跑 `python -m app.seed_beginner` 只追加/合并实验室，跑 `python -m app.seed_visual_codes` 只给已有主课程补代码。
 生产环境建议建个管理后台直接操作数据库。
 
 **Q: 从 1.1.x 升级会不会丢进度？**

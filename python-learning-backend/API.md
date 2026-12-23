@@ -162,6 +162,7 @@
     "question_type": "choice",
     "stem": "下列哪个是合法的 Python 变量名？",
     "options": ["2name", "my_var", "class", "my-var"],
+    "code": "name = \"小P\"\nprint(name)",
     "order_index": 1
   }
 ]
@@ -169,9 +170,10 @@
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| question_type | string | 题型，目前为 `choice` |
+| question_type | string | 题型：`single_choice` / `multi_choice` / `true_false` / `fill_blank` / `code_fill` |
 | stem | string | 题干 |
 | options | string[] | 选项数组（顺序即 A/B/C/D） |
+| code | string \| null | 代码实验室逐行演示用的只读源码，**不含正确答案**；全部 97 题均附带 |
 
 **错误**：`404` 关卡不存在
 

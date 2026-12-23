@@ -4,8 +4,14 @@ const summaryStore = require('../../utils/summary')
 const audio = require('../../utils/audio')
 const comboText = require('../../utils/combo-copy')
 const skin = require('../../utils/skin')
+const codeView = require('../../utils/code-view')
+const storyView = require('../../utils/story-view')
+const labTutorials = require('../../utils/lab-tutorials')
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+
+// 小P动画课堂：每步留 2.6 秒，自动播放也按这个节奏，方便看清代码和气泡
+const STORY_STEP_MS = 2600
 
 // 后端 question_type 与展示名的映射，历史值 choice 也兼容掉
 const TYPE_TEXT = {
@@ -19,6 +25,26 @@ const TYPE_TEXT = {
 
 // 这些题型走选项点击，其余走输入框
 const CHOICE_TYPES = ['single_choice', 'choice', 'multi_choice', 'true_false']
+
+function emptyDrag() {
+  return {
+    active: false,
+    letter: '',
+    text: '',
+    x: 0,
+    y: 0,
+    offX: 0,
+    offY: 0,
+    over: false,
+  }
+}
+
+// 动画课堂里只需要当前这一行的纯文本，不重新分词
+function lineTextAt(codeLines, lineNumber) {
+  const hit = (codeLines || []).find((item) => item.no === lineNumber)
+  if (!hit) return ''
+  return (hit.tokens || []).map((tok) => tok.text).join('')
+}
 
 Page({
   data: {
@@ -49,6 +75,31 @@ Page({
     // 填空/代码补全是否已填满，可提交
     canSubmit: false,
     selectedLetter: '',
+    selectedText: '', // 选择题拖入答案槽后展示的选项文本
+    isMulti: false,
+    // ===== 代码实验室 =====
+    isLab: false,
+    // 实验室题目把选项/填空输入悬浮到底部，避免滚动后看不到动画
+    labDock: false,
+    codeLines: [],
+    labError: '',
+    labTotal: 0,
+    labIndex: 0,
+    labLine: 0,
+    labFrame: null,
+    labPlaying: false,
+    // 小P动画课堂：游戏化的全屏演出层
+    labStory: false,
+    labStoryEnd: false,
+    labStoryPercent: 0,
+    labMood: 'step',
+    labSceneTitle: '',
+    labFocus: null,
+    labAnim: 0,
+    labLineText: '',
+    labTips: [],
+    // 拖拽幽灵：只在触摸期间有值，避免每帧 setData 整个列表
+    drag: emptyDrag(),
     answered: false,
     isCorrect: false,
     correctAnswer: '', // 展示用正确答案文本
@@ -83,6 +134,14 @@ Page({
   onLoad(options) {
     // 皮肤：先把缓存的色板套上，页面底色/主色立刻到位
     this.setData(skin.apply(skin.getSkin()))
+    try {
+      const info = wx.getSystemInfoSync()
+      this._winW = info.windowWidth || 375
+      this._winH = info.windowHeight || 667
+    } catch (err) {
+      this._winW = 375
+      this._winH = 667
+    }
 
     const levelId = Number(options.id)
     const levelTitle = options.title ? decodeURIComponent(options.title) : ''
@@ -155,11 +214,41 @@ Page({
     const isChoice = CHOICE_TYPES.indexOf(type) >= 0
     const isFill = type === 'fill_blank'
     const isCode = type === 'code_fill'
+    const isMulti = type === 'multi_choice'
 
     const options = (question.options || []).map((text, i) => ({
       letter: LETTERS[i],
       text,
     }))
+
+    // 代码可视化：只有带 code 的题才进入实验室模式。
+    // 解释器在本地跑，只生成展示帧；正确答案仍由后端判定。
+    this.stopLabPlay()
+    this._labFrames = []
+    this._labCodeLines = []
+    this._slotRect = null
+    this._dragMoved = false
+    this._suppressTapUntil = 0
+    const isLab = !!(question.code && String(question.code).trim())
+    const labDock = isLab && (isFill || (isChoice && !isMulti))
+    let codeLines = []
+    let labError = ''
+    let labTotal = 0
+    let labFrame = null
+    if (isLab) {
+      const view = codeView.buildTraceView(question.code)
+      codeLines = view.codeLines
+      this._labCodeLines = codeLines
+      this._labFrames = view.frames || []
+      labTotal = this._labFrames.length
+      if (!view.ok) {
+        labError = view.error || '这段代码暂时无法运行'
+      } else if (!labTotal) {
+        labError = '这段代码没有可展示的执行步骤'
+      } else {
+        labFrame = this._labFrames[0]
+      }
+    }
 
     // 代码补全：题干用 ___ 表示空位，切成「文本 / 空位」交替的片段
     let codeParts = []
@@ -175,6 +264,7 @@ Page({
       })
     }
 
+    const story = labFrame ? storyView.storyMeta(labFrame) : null
     this.startedAt = Date.now()
     // 换题时收起上一题的连击爆发，避免停在新题画面上
     this.clearComboHide()
@@ -185,6 +275,7 @@ Page({
       isChoice,
       isFill,
       isCode,
+      isMulti,
       currentOptions: options,
       codeParts,
       blankValues,
@@ -192,6 +283,7 @@ Page({
       canSubmit: false,
       isLast: index === questions.length - 1,
       selectedLetter: '',
+      selectedText: '',
       answered: false,
       isCorrect: false,
       correctAnswer: '',
@@ -201,8 +293,140 @@ Page({
       brokenCombo: 0,
       breakText: '',
       showRevive: false,
+      // 实验室视图
+      isLab,
+      labDock,
+      codeLines,
+      labError,
+      labTotal,
+      labIndex: 0,
+      labLine: labFrame ? labFrame.line : 0,
+      labFrame,
+      labPlaying: false,
+      labStory: false,
+      labStoryEnd: false,
+      labStoryPercent: labTotal ? Math.round(100 / labTotal) : 0,
+      labMood: story ? story.mood : 'step',
+      labSceneTitle: story ? story.sceneTitle : '',
+      labFocus: story ? story.focus : null,
+      labAnim: 0,
+      labLineText: labFrame ? lineTextAt(codeLines, labFrame.line) : '',
+      labTips: labTutorials.tipsFor(this.data.levelTitle),
+      drag: emptyDrag(),
     })
     this.refreshPercent()
+  },
+
+  // ===== 代码实验室：逐帧播放 =====
+  stopLabPlay() {
+    if (this.labTimer) {
+      clearInterval(this.labTimer)
+      this.labTimer = null
+    }
+  },
+
+  // 每一帧都换一次 labAnim 的奇偶，强制重播 CSS 入场动画
+  storyPatchFor(frame, index) {
+    const meta = storyView.storyMeta(frame)
+    const total = (this._labFrames || []).length
+    return {
+      labMood: meta.mood,
+      labSceneTitle: meta.sceneTitle,
+      labFocus: meta.focus,
+      labStoryPercent: total ? Math.round(((index + 1) / total) * 100) : 0,
+      labStoryEnd: total ? index >= total - 1 : false,
+      labAnim: (this.data.labAnim || 0) ? 0 : 1,
+      labLineText: lineTextAt(this._labCodeLines || [], frame.line),
+    }
+  },
+
+  setLabFrame(index) {
+    const frames = this._labFrames || []
+    if (!frames.length) return
+    const next = Math.max(0, Math.min(frames.length - 1, Number(index) || 0))
+    const frame = frames[next]
+    this.setData(
+      Object.assign(
+        {
+          labIndex: next,
+          labLine: frame.line,
+          labFrame: frame,
+        },
+        this.storyPatchFor(frame, next)
+      )
+    )
+    if (next >= frames.length - 1 && this.data.labPlaying) {
+      this.stopLabPlay()
+      this.setData({ labPlaying: false })
+    }
+  },
+
+  onLabPrev() {
+    this.stopLabPlay()
+    this.setData({ labPlaying: false })
+    this.setLabFrame(this.data.labIndex - 1)
+  },
+
+  onLabNext() {
+    this.stopLabPlay()
+    this.setData({ labPlaying: false })
+    this.setLabFrame(this.data.labIndex + 1)
+  },
+
+  onLabReset() {
+    this.stopLabPlay()
+    this.setData({ labPlaying: false })
+    this.setLabFrame(0)
+  },
+
+  // 动画课堂的播放节奏更慢，给舞台和讲解留时间
+  startLabPlay(delay) {
+    const frames = this._labFrames || []
+    if (!frames.length) return
+    this.stopLabPlay()
+    if (this.data.labIndex >= frames.length - 1) {
+      this.setLabFrame(0)
+    }
+    this.setData({ labPlaying: true })
+    this.labTimer = setInterval(() => {
+      const next = this.data.labIndex + 1
+      if (next >= frames.length) {
+        this.stopLabPlay()
+        this.setData({ labPlaying: false })
+        return
+      }
+      this.setLabFrame(next)
+    }, delay || 900)
+  },
+
+  onLabPlay() {
+    if (this.data.labPlaying) {
+      this.stopLabPlay()
+      this.setData({ labPlaying: false })
+      return
+    }
+    this.startLabPlay(this.data.labStory ? STORY_STEP_MS : 900)
+  },
+
+  // 打开全屏小P动画课堂，从第一步开始自动演出
+  onLabStoryOpen() {
+    const frames = this._labFrames || []
+    if (!frames.length) return
+    this.stopLabPlay()
+    this.setData({ labStory: true, labStoryEnd: false, drag: emptyDrag() })
+    this.setLabFrame(0)
+    this.startLabPlay(STORY_STEP_MS)
+  },
+
+  onLabStoryClose() {
+    this.stopLabPlay()
+    this.setData({ labStory: false, labPlaying: false })
+  },
+
+  onLabStoryReplay() {
+    this.stopLabPlay()
+    this.setLabFrame(0)
+    this.startLabPlay(STORY_STEP_MS)
   },
 
   // 进度条按「已作答题目数」增长：答完当前题后前进一格
@@ -291,23 +515,161 @@ Page({
     this.buzz('light')
   },
 
-  // ===== 选择题 / 判断题 =====
+  // ===== 选择题 / 判断题：点击与拖拽共用同一个提交入口 =====
   onSelect(e) {
-    if (this.data.answered || this.data.submitting) {
-      return
-    }
-
+    if (this.data.answered || this.data.submitting) return
+    // 拖拽结束后的合成 tap 不应再提交一次
+    if (Date.now() < (this._suppressTapUntil || 0)) return
     const letter = e.currentTarget.dataset.letter
+    this.chooseOption(letter)
+  },
+
+  chooseOption(letter, text) {
+    if (this.data.answered || this.data.submitting) return
     const question = this.data.questions[this.data.index]
+    if (!question) return
+
+    const option = (this.data.currentOptions || []).find((item) => item.letter === letter)
+    const selectedText = text == null ? (option ? option.text : '') : text
     const duration = Date.now() - (this.startedAt || Date.now())
 
-    this.setData({ selectedLetter: letter, submitting: true })
+    this.setData({
+      selectedLetter: letter,
+      selectedText,
+      submitting: true,
+      drag: emptyDrag(),
+    })
 
     this.postAnswer({
       question_id: question.id,
       user_answer: letter,
       duration_ms: duration,
     })
+  },
+
+  // ===== 拖拽答题 =====
+  // 用 fixed 幽灵 + 触摸坐标命中答案槽；小程序原生 input 会盖住 view，
+  // 所以实验室题不渲染 input，拖拽区只有 text / view。
+  clampGhost(x, y) {
+    const width = this._winW || 375
+    const height = this._winH || 667
+    const ghostW = Math.min(270, width * 0.8)
+    const ghostH = 72
+    return {
+      x: Math.max(8, Math.min(x, width - ghostW - 8)),
+      y: Math.max(8, Math.min(y, height - ghostH - 8)),
+    }
+  },
+
+  onDragStart(e) {
+    if (!this.data.isChoice || this.data.isMulti) return
+    if (this.data.answered || this.data.submitting) return
+    if (!e.touches || !e.touches.length) return
+
+    const letter = e.currentTarget.dataset.letter
+    const option = (this.data.currentOptions || []).find((item) => item.letter === letter)
+    if (!option) return
+
+    const touch = e.touches[0]
+    this._dragStartX = touch.clientX
+    this._dragStartY = touch.clientY
+    this._dragMoved = false
+    this._slotRect = null
+    const point = this.clampGhost(touch.clientX, touch.clientY)
+
+    // 先让幽灵出现，再异步量尺寸；这样按住即拖也不会丢手势
+    this.setData({
+      drag: {
+        active: true,
+        letter,
+        text: option.text,
+        x: point.x,
+        y: point.y,
+        offX: 0,
+        offY: 0,
+        over: false,
+      },
+    })
+
+    const query = wx.createSelectorQuery()
+    query.select('#lab-slot').boundingClientRect()
+    query.select('#lab-opt-' + letter).boundingClientRect()
+    query.exec((res) => {
+      if (!this.data.drag.active) return
+      const slot = res && res[0]
+      const card = res && res[1]
+      if (slot) this._slotRect = slot
+      const offX = card ? this._dragStartX - card.left : 0
+      const offY = card ? this._dragStartY - card.top : 0
+      const next = this.clampGhost(this._dragStartX - offX, this._dragStartY - offY)
+      const drag = Object.assign({}, this.data.drag, {
+        x: next.x,
+        y: next.y,
+        offX,
+        offY,
+      })
+      this.setData({ drag })
+    })
+  },
+
+  onDragMove(e) {
+    const drag = this.data.drag
+    if (!drag.active || !e.touches || !e.touches.length) return
+    if (e.touches.length > 1) return
+
+    const touch = e.touches[0]
+    const dx = touch.clientX - (this._dragStartX || touch.clientX)
+    const dy = touch.clientY - (this._dragStartY || touch.clientY)
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) this._dragMoved = true
+
+    const now = Date.now()
+    if (now - (this._lastDragAt || 0) < 30) return
+    this._lastDragAt = now
+
+    const over = this.hitSlot(touch.clientX, touch.clientY)
+    const point = this.clampGhost(touch.clientX - (drag.offX || 0), touch.clientY - (drag.offY || 0))
+    const patch = Object.assign({}, drag, {
+      x: point.x,
+      y: point.y,
+      over,
+    })
+    this.setData({ drag: patch })
+  },
+
+  onDragEnd(e) {
+    const drag = this.data.drag
+    if (!drag.active) return
+
+    const touch =
+      (e.changedTouches && e.changedTouches[0]) ||
+      (e.touches && e.touches[0]) ||
+      null
+    const moved = this._dragMoved
+    const over = touch ? this.hitSlot(touch.clientX, touch.clientY) : drag.over
+
+    this.setData({ drag: emptyDrag() })
+
+    if (!moved) {
+      // 纯点击：不拦截，让后面的 bindtap 走原来的点击答题
+      return
+    }
+
+    this._suppressTapUntil = Date.now() + 400
+    if (over) {
+      this.chooseOption(drag.letter, drag.text)
+    }
+  },
+
+  hitSlot(x, y) {
+    const rect = this._slotRect
+    if (!rect) return false
+    const pad = 16
+    return (
+      x >= rect.left - pad &&
+      x <= rect.left + rect.width + pad &&
+      y >= rect.top - pad &&
+      y <= rect.top + rect.height + pad
+    )
   },
 
   // ===== 填空题输入 =====
@@ -350,7 +712,7 @@ Page({
     request({ url: '/answers', method: 'POST', data })
       .then((res) => this.handleAnswerResult(res))
       .catch((err) => {
-        this.setData({ submitting: false, selectedLetter: '' })
+        this.setData({ submitting: false, selectedLetter: '', selectedText: '' })
         wx.showToast({ title: (err && err.message) || '提交失败', icon: 'none' })
       })
   },
@@ -397,6 +759,14 @@ Page({
     this.setData(patch)
     this.refreshPercent()
 
+    // 答完后自动停在最后一帧：让输出、循环结束状态和变量终值同时出现，
+    // 解析里说的“最后为什么是这个结果”就有画面可对。
+    if (this.data.isLab && this._labFrames && this._labFrames.length) {
+      this.stopLabPlay()
+      this.setData({ labPlaying: false })
+      this.setLabFrame(this._labFrames.length - 1)
+    }
+
     if (correct) {
       // 音高随连击上行，听感上"越答越往上走"
       audio.playCorrect(patch.combo)
@@ -436,6 +806,7 @@ Page({
           answered: false,
           isCorrect: false,
           selectedLetter: '',
+          selectedText: '',
           correctLetter: '',
           correctAnswer: '',
           explanation: '',
@@ -449,7 +820,14 @@ Page({
           comboShow: false,
           brokenCombo: 0,
           breakText: '',
+          drag: emptyDrag(),
+          labPlaying: false,
+          labStory: false,
+          labStoryEnd: false,
         })
+        if (this.data.isLab && this._labFrames && this._labFrames.length) {
+          this.setLabFrame(0)
+        }
         this.refreshPercent()
         wx.showToast({ title: '复活成功，再答一次', icon: 'none' })
       })
@@ -491,6 +869,7 @@ Page({
     if (!this.data.answered || this.data.submitting) {
       return
     }
+    this.stopLabPlay()
     if (this.data.index + 1 < this.data.total) {
       this.buildView(this.data.index + 1)
       return
@@ -503,6 +882,7 @@ Page({
     if (this.data.submitting) {
       return
     }
+    this.stopLabPlay()
     this.setData({ submitting: true })
     wx.showLoading({ title: '结算中', mask: true })
 
@@ -561,6 +941,7 @@ Page({
   },
 
   onRetry() {
+    this.stopLabPlay()
     this.loadQuestions(this.data.levelId)
   },
 
@@ -568,10 +949,15 @@ Page({
   onHide() {
     audio.stopAll()
     this.clearComboHide()
+    this.stopLabPlay()
+    if (this.data.labPlaying) {
+      this.setData({ labPlaying: false })
+    }
   },
 
   onUnload() {
     audio.stopAll()
     this.clearComboHide()
+    this.stopLabPlay()
   },
 })
