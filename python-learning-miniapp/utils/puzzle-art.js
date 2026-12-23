@@ -4,8 +4,9 @@
  * 章节拼图插画（纯代码生成 SVG，不引入图片资源）
  *
  * · 三套专属插画：snake（青蛇草地）/ ocean（鲸鱼列表）/ strings（星夜字符串）
- * · boardSvg(style, cols, unlockedCols, complete) 把插画切成 cols × 2 的拼图：
- *   每关对应一列、2 块碎片；未解锁的列盖一层薄雾 + 小锁，已解锁的按拼图轮廓露出插画。
+ * · boardSvg(style, cols, rows, ownedPieces, complete) 把插画切成 cols × rows 的拼图：
+ *   ownedPieces 是已收集的碎片编号（0 起、行优先）；未收集的块盖一层薄雾 + 小锁，
+ *   已收集的块按拼图轮廓露出插画；complete=true 时加金边与四角星。
  * · 所有 SVG 只含 ASCII，base64 后塞进 background-image 不会乱码。
  */
 
@@ -348,7 +349,7 @@ function artUri(style) {
 }
 
 /* ============================================================
-   拼图切分：cols × 2 块，拼块边缘带圆头凸起/凹槽
+   拼图切分：cols × rows 块，拼块边缘带圆头凸起/凹槽
    ============================================================ */
 
 /**
@@ -390,12 +391,33 @@ function edgeTo(p0, p1, bump, knobLen) {
   return d
 }
 
-function piecePath(col, row, cols, cw, ch, hBump, vBump, knobLen) {
+/** 拼图切分几何：cols 列 × rows 行，固定 640×400 的插画区域 */
+function geometry(cols, rows) {
+  const c = Math.max(1, Math.round(Number(cols) || 1))
+  const r = Math.max(1, Math.round(Number(rows) || 1))
+  const cw = W / c
+  const ch = H / r
+  const ampX = Math.min(34, cw * 0.19)
+  const ampY = Math.min(34, ch * 0.2)
+  const knobLen = Math.min(cw, ch) * 0.46
+  // 横向边界（每列上下边）与纵向边界（每列右侧）的凸起方向：交替正反，相邻两块共用同一条曲线
+  const hBump = []
+  for (let i = 0; i < c; i++) hBump.push([0, (i % 2 === 0 ? -1 : 1) * ampY])
+  const vBump = []
+  for (let i = 0; i < c - 1; i++) {
+    vBump.push([])
+    for (let j = 0; j < r; j++) {
+      vBump[i].push([((i + j) % 2 === 0 ? 1 : -1) * ampX, 0])
+    }
+  }
+  return { cols: c, rows: r, cw: cw, ch: ch, ampX: ampX, ampY: ampY, knobLen: knobLen, hBump: hBump, vBump: vBump }
+}
+
+function piecePath(col, row, cols, rows, cw, ch, hBump, vBump, knobLen) {
   const x0 = col * cw
   const y0 = row * ch
   const x1 = x0 + cw
   const y1 = y0 + ch
-  const rows = ROWS
 
   let d = 'M' + q(x0) + ' ' + q(y0)
   // 上边：左 → 右
@@ -420,42 +442,37 @@ function lockIcon(cx, cy, scale) {
   )
 }
 
+/** ownedPieces 兼容：编号数组 / 布尔数组 / 数字（前 n 块） */
+function ownedTester(ownedPieces) {
+  if (typeof ownedPieces === 'number') {
+    const n = ownedPieces
+    return (i) => i < n
+  }
+  const set = {}
+  if (Array.isArray(ownedPieces)) {
+    ownedPieces.forEach((v, idx) => {
+      if (typeof v === 'number') set[v] = true
+      else if (v) set[idx] = true
+    })
+  }
+  return (i) => !!set[i]
+}
+
 /**
- * 拼图板：cols 列 × 2 行。
- * unlockedCols: 长度为 cols 的布尔数组（或数字：已解锁前 n 列）
- * complete: 是否已集齐（加一圈金色描边）
+ * 拼图板：cols × rows 块。
+ * ownedPieces: 已收集的碎片编号（0 起，行优先）
+ * complete: 拼图是否已完成（加一圈金色描边 + 四角星）
  */
-function boardSvg(style, cols, unlockedCols, complete) {
-  const colsN = Math.max(1, Number(cols) || 1)
-  const rows = ROWS
-  const cw = W / colsN
-  const ch = H / rows
+function boardSvg(style, cols, rows, ownedPieces, complete) {
+  const geo = geometry(cols, rows)
+  const colsN = geo.cols
+  const rowsN = geo.rows
+  const cw = geo.cw
+  const ch = geo.ch
+  const ampX = geo.ampX
+  const ampY = geo.ampY
   const art = partsOf(style)
-
-  const unlocked = []
-  for (let c = 0; c < colsN; c++) {
-    if (typeof unlockedCols === 'number') unlocked.push(c < unlockedCols)
-    else unlocked.push(!!(unlockedCols && unlockedCols[c]))
-  }
-
-  const ampX = Math.min(34, cw * 0.19)
-  const ampY = Math.min(34, ch * 0.2)
-  const knobLen = Math.min(cw, ch) * 0.46
-
-  // 内部边界凸起：同一条边界相邻两块共用同一个 bump 向量
-  const hBump = []
-  for (let c = 0; c < colsN; c++) {
-    const dir = c % 2 === 0 ? -1 : 1
-    hBump.push([0, dir * ampY])
-  }
-  const vBump = []
-  for (let c = 0; c < colsN - 1; c++) {
-    vBump.push([])
-    for (let r = 0; r < rows; r++) {
-      const dir = (c + r) % 2 === 0 ? 1 : -1
-      vBump[c].push([dir * ampX, 0])
-    }
-  }
+  const isOwned = ownedTester(ownedPieces)
 
   // 插画本体放进 defs，下面每块拼图用 <use> 引用，只存一份
   const defs = [art.defs, art.body]
@@ -465,11 +482,12 @@ function boardSvg(style, cols, unlockedCols, complete) {
     '</linearGradient>'
   )
   // 每块剪裁路径
-  const paths = []
-  for (let r = 0; r < rows; r++) {
+  const pieces = []
+  for (let r = 0; r < rowsN; r++) {
     for (let c = 0; c < colsN; c++) {
-      const d = piecePath(c, r, colsN, cw, ch, hBump, vBump, knobLen)
-      paths.push({ c: c, r: r, d: d, locked: !unlocked[c] })
+      const no = r * colsN + c
+      const d = piecePath(c, r, colsN, rowsN, cw, ch, geo.hBump, geo.vBump, geo.knobLen)
+      pieces.push({ no: no, c: c, r: r, d: d, owned: isOwned(no) })
       defs.push('<clipPath id="pa-cp' + c + '-' + r + '"><path d="' + d + '"/></clipPath>')
     }
   }
@@ -478,7 +496,7 @@ function boardSvg(style, cols, unlockedCols, complete) {
   // 底板落影
   body.push('<rect x="6" y="12" width="' + W + '" height="' + H + '" rx="28" fill="#0D2B48" opacity=".2"/>')
 
-  // 先画未解锁（薄雾 + 淡影 + 小锁），再画已解锁，避免凸起边缘被盖住
+  // 先画未收集（薄雾 + 淡影 + 小锁），再画已收集，避免凸起边缘被盖住
   const drawLocked = (p) => {
     const x = p.c * cw
     const y = p.r * ch
@@ -491,15 +509,15 @@ function boardSvg(style, cols, unlockedCols, complete) {
         '<rect x="' + q(x - ampX) + '" y="' + q(y - ampY) + '" width="' + q(cw + ampX * 2) + '" height="' + q(ch + ampY * 2) + '" fill="#FFFFFF" opacity=".18"/>' +
       '</g>' +
       '<path d="' + p.d + '" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" opacity=".96"/>' +
-      lockIcon(cx, cy, 1)
+      lockIcon(cx, cy, Math.min(1.15, Math.max(0.55, cw / 150)) * 0.85)
     )
   }
   const drawOpen = (p) =>
     '<g clip-path="url(#pa-cp' + p.c + '-' + p.r + ')"><use xlink:href="#art"/></g>' +
     '<path d="' + p.d + '" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" opacity=".92"/>'
 
-  paths.filter((p) => p.locked).forEach((p) => body.push(drawLocked(p)))
-  paths.filter((p) => !p.locked).forEach((p) => body.push(drawOpen(p)))
+  pieces.filter((p) => !p.owned).forEach((p) => body.push(drawLocked(p)))
+  pieces.filter((p) => p.owned).forEach((p) => body.push(drawOpen(p)))
 
   if (complete) {
     body.push('<rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="28" fill="none" stroke="#FFD84D" stroke-width="6" opacity=".95"/>')
@@ -519,8 +537,8 @@ function boardSvg(style, cols, unlockedCols, complete) {
   )
 }
 
-function boardUri(style, cols, unlockedCols, complete) {
-  return dataUri(boardSvg(style, cols, unlockedCols, complete))
+function boardUri(style, cols, rows, ownedPieces, complete) {
+  return dataUri(boardSvg(style, cols, rows, ownedPieces, complete))
 }
 
 module.exports = {
@@ -529,8 +547,8 @@ module.exports = {
   artUri: artUri,
   boardSvg: boardSvg,
   boardUri: boardUri,
+  geometry: geometry,
   dataUri: dataUri,
   W: W,
   H: H,
-  ROWS: ROWS,
 }

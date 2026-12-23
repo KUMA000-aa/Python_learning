@@ -2,7 +2,7 @@
 
 Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 
-已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图、四张排行榜**（当前版本 1.3.0）。
+已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜**（当前版本 1.4.0）。
 
 ## 技术栈
 
@@ -34,7 +34,7 @@ python-learning-backend/
 │   │   ├── achievements.py  # 14 枚成就徽章定义与结算
 │   │   ├── daily.py         # 每日任务、领奖与累计里程碑
 │   │   ├── group_task.py    # 小组共同任务（全员达成才能领）
-│   │   ├── puzzle.py        # 章节拼图：每章一幅专属拼图，碎片按已通关关卡推导
+│   │   ├── puzzle.py        # 章节拼图：按关卡数排版、每关随机发不重复碎片、拼好领金币 + 专属外观
 │   │   ├── activity.py      # 统一口径：某天/某段日期内的学习行为统计
 │   │   └── deps.py          # 依赖注入 get_current_user（从 token 取用户）
 │   ├── models/              # ORM 模型
@@ -44,7 +44,8 @@ python-learning-backend/
 │   │   ├── answer.py        # AnswerRecord（每次作答记录）
 │   │   ├── progress.py      # UserProgress（每关通关状态、星级、经验/金币发放标记）
 │   │   ├── user_item.py     # UserItem（已购/已获得的道具、称号、头像框、皮肤）
-│   │   └── achievement.py   # UserAchievement / DailyClaim（徽章解锁、每日/小组领奖记录）
+│   │   ├── achievement.py   # UserAchievement / DailyClaim（徽章解锁、每日/小组领奖记录）
+│   │   └── puzzle.py        # UserPuzzlePiece（已收集的随机碎片）/ UserPuzzle（拼图完成与领奖记录）
 │   ├── schemas/             # Pydantic 出入参
 │   │   ├── auth.py          # WxLoginRequest / LoginResponse
 │   │   ├── course.py        # CourseOut / UnitOut / LevelBrief
@@ -70,7 +71,7 @@ python-learning-backend/
 │   │   ├── titles.py        # GET /titles、POST /titles/equip
 │   │   ├── achievements.py  # GET /achievements
 │   │   ├── tasks.py         # GET /tasks、POST /tasks/claim、/tasks/group/claim
-│   │   └── puzzles.py       # GET /puzzles（章节拼图总览）
+│   │   └── puzzles.py       # GET /puzzles、POST /puzzles/{unit_id}/complete（拼图总览 / 拼好领奖）
 ├── scripts/                 # seed_group_demo.py（小组任务演示）、check_*.py 校验、build_*.py 预览
 ├── requirements.txt
 ├── .env                     # 本地配置，gitignore 不入库
@@ -189,7 +190,8 @@ INFO:     Application startup complete.
 | GET  | `/tasks` | 每日任务进度 + 累计里程碑 + 小组共同任务 | ✅ |
 | POST | `/tasks/claim` | 领取每日任务奖励（每天一次） | ✅ |
 | POST | `/tasks/group/claim` | 领取小组共同任务奖励（全员达成才可领） | ✅ |
-| GET  | `/puzzles` | 章节拼图总览与每章拼图进度（碎片按已通关关卡推导） | ✅ |
+| GET  | `/puzzles` | 章节拼图总览：每章排版、已收集碎片编号、待拼 / 已完成、奖励与关卡进度 | ✅ |
+| POST | `/puzzles/{unit_id}/complete` | 拼图拼好后领奖（校验碎片集齐，发金币 + 专属外观，幂等） | ✅ |
 
 带鉴权的接口需在请求头携带：
 ```
@@ -239,7 +241,7 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 | 段位 | 每段 5 级：黑铁 1-5 / 青铜 6-10 / 白银 11-15 / 黄金 16-20 / 钻石 21-25 / 王者 26-30 |
 | 段内小级 | 罗马数字 Ⅴ→Ⅰ 递减，称号形如「青铜 Ⅲ」；满级 Lv30 为「最强王者」 |
 | 跨段 | `tier_up_between()` 判断是否换段，前端据此把「升级」换成「晋级」 |
-| 头像框 | 14 个双色渐变环：Lv1 素铁 / 银纹 / 樱粉，Lv2 金纹 / 翡翠 / 星轨 / 寒霜 / 贝壳，Lv3 传说之冠 / 星耀 / 赤霄 / 蝶影 / 流星 / 羽落（名字刻意不撞段位名） |
+| 头像框 | 14 个等级解锁双色渐变环：Lv1 素铁 / 银纹 / 樱粉，Lv2 金纹 / 翡翠 / 星轨 / 寒霜 / 贝壳，Lv3 传说之冠 / 星耀 / 赤霄 / 蝶影 / 流星 / 羽落（名字刻意不撞段位名）；另有 2 个奖励型框（`f15` 任务之星、`f16` 拼图新星），不看等级、不在商店出售，分别靠每日任务累计 7 天与第 1 章拼图发放 |
 
 ## 皮肤系统
 
@@ -286,13 +288,17 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 
 ## 称号、徽章与任务
 
-- **称号**（`titles.py`）：16 个，`source` 分 `shop` 12 / `achievement` 3 / `task` 1；当前佩戴存 `users.title`，佩戴前校验是否拥有
+- **称号**（`titles.py`）：17 个，`source` 分 `shop` 12 / `achievement` 3 / `task` 1 / `puzzle` 1（拼图大师 `puzzleking`）；当前佩戴存 `users.title`，佩戴前校验是否拥有
 - **每日任务**（`daily.py`）：5 项里完成 3 项可领 `+8 金币 + 40 EXP`，每天限领一次；进度不落库，按 `activity.py` 的口径实时统计当天答题记录，只把领奖写进 `daily_claims`（唯一约束防重领）
 - **累计里程碑**：累计领满 7 / 14 / 30 天分别发「任务之星」头像框（`f15`）、「落日远征」皮肤（`quest`）、「恒心者」称号（`steadfast`），三者均为 `unlock_type="reward"`
 - **成就徽章**（`achievements.py`）：14 枚分铜 / 银 / 金，打开 `/achievements` 时对账，首次达成写 `user_achievements` 并发金币；三枚金徽章各附赠一个称号
 - **小组共同任务**（`group_task.py`）：按 `users.group_name` 分组，组内**每个成员**都达成才可领——每日（每人当天 3 项每日任务）5 金币/人，每周（每人本周领满 5 天）15 金币 + 60 EXP/人；未分组返回 `in_group=false`
-- **奖励型外观**：头像框 / 皮肤支持 `unlock_type="reward"`，既不看等级也不上架商店，只能靠任务/成就发放（写 `user_items`，`via="reward"`）
-- **章节拼图**（`puzzle.py`）：每章一幅专属拼图（列数 = 本章关卡数、每列 2 块），`style` 按章节顺序取 `snake / ocean / strings`、主色与章节色一致；碎片**不落库**，每关首次通关解锁 1 列（+2 块），进度直接由 `UserProgress.is_completed` 推导，老用户自动折算；结算接口仅在首次通关时回传 `puzzle_*` 字段（`puzzle_earned / puzzle_pieces / puzzle_title / puzzle_unit_id / puzzle_collected / puzzle_total / puzzle_complete`）
+- **奖励型外观**：头像框 / 皮肤支持 `unlock_type="reward"`，既不看等级也不上架商店，只能靠任务 / 成就 / 拼图奖励发放（写 `user_items`，`via="reward"`）；框的 `reward_hint` 说明获取途径（如「完成第 1 章拼图」），前端据此引导
+- **章节拼图**（`puzzle.py`）：
+  - **排版**：按章节关卡数决定 `cols × rows` 与每关碎片数——1 关 `2×2` 每关 4 块；2 关 `4×2` 每关 4 块；3 关 `3×3` 每关 3 块；4 关 `4×3` 每关 3 块；5 关及以上 `n×2` 每关 2 块（保证块数 = 关卡数 × 每关碎片数）
+  - **随机碎片**：每关首次通关从**该章尚未拥有的编号**里 `random.sample` 抽 N 块，落库 `user_puzzle_pieces`（user_id + unit_id + piece_no 唯一），重复通关不再发；老用户按「已通关关卡数 × 每关碎片数」在 GET/结算时自动补齐随机碎片
+  - **完成领奖**：`POST /puzzles/{unit_id}/complete` 校验碎片已全部集齐（否则 400），发一次金币 + 专属外观并写 `user_puzzles`，重复调用幂等不重复发；奖励配置 `PUZZLE_REWARDS` 按章节顺序循环：`+60 金币 + 头像框 f16`、`+100 金币 + 皮肤 puzzle_ocean`、`+150 金币 + 称号 puzzleking`
+  - **结算回传**：仅首次通关回传 `puzzle_earned / puzzle_pieces / puzzle_piece_nos / puzzle_title / puzzle_unit_id / puzzle_collected / puzzle_total / puzzle_complete`（`puzzle_complete` = 本章碎片已集齐，可去拼图页亲手拼好领奖）
 
 完整字段与示例见 [API.md](./API.md) 的「任务、徽章与小组」一节。
 
@@ -320,7 +326,7 @@ User (1) ──── (N) AnswerRecord ──── (1) Question ──── (1
 - 结算时按 question_id 去重，取**最新一次**作答判定对错
 - UserProgress 记录每关的通关状态、得分、尝试次数、星级，以及经验 / 金币是否已发放
 - User.exp 累计经验，等级由经验推导；User.coins / title / avatar_frame / skin / checkin_streak 记录当前装扮与连签
-- user_achievements、daily_claims、user_items 三张新表由启动时的 `ensure_schema()` 自动创建，老库不用手动迁移
+- user_achievements、daily_claims、user_items、user_puzzles、user_puzzle_pieces 由启动时的 `ensure_schema()` 自动创建，老库不用手动迁移
 
 ## 常见问题
 
@@ -342,7 +348,7 @@ A: 改 `seed.py` 里的题库数据结构（课程 → 单元 → 关卡 → 题
 生产环境建议建个管理后台直接操作数据库。
 
 **Q: 从 1.1.x 升级会不会丢进度？**
-A: 不会。启动时 `ensure_schema()` 自动建 `user_items / user_achievements / daily_claims` 并补列；老进度按 `exp_awarded` 对齐金币发放标记，不会重复刷币，经验与等级保留。
+A: 不会。启动时 `ensure_schema()` 自动建 `user_items / user_achievements / daily_claims / user_puzzles / user_puzzle_pieces` 并补列；老进度按 `exp_awarded` 对齐金币发放标记，不会重复刷币，经验与等级保留；老用户已通关的关卡也会自动补成随机拼图碎片。
 
 **Q: 小组任务一直领不了？**
 A: 小组任务要求组内每个成员都达成——每日任务要每人当天完成 3 项，每周任务要每人本周领满 5 天。演示时执行 `python scripts/seed_group_demo.py` 生成队友数据（第二天需重跑）。

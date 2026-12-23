@@ -5,6 +5,7 @@ from app.models.question import Question
 from app.models.answer import AnswerRecord
 from app.models.progress import UserProgress
 from app.models.achievement import UserAchievement, DailyClaim
+from app.models.puzzle import UserPuzzle, UserPuzzlePiece
 
 __all__ = [
     "User",
@@ -17,4 +18,6 @@ __all__ = [
     "UserProgress",
     "UserAchievement",
     "DailyClaim",
+    "UserPuzzle",
+    "UserPuzzlePiece",
 ]

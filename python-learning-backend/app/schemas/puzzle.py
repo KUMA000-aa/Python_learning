@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 
 class PuzzleLevelOut(BaseModel):
-    """拼图的一列（对应本章一关）；通关后该列 2 块碎片一起解锁"""
+    """拼图对应的本章关卡：通关后随机发 pieces 块不重复碎片"""
 
     id: int
     title: str
@@ -19,8 +19,22 @@ class PuzzleNextLevelOut(BaseModel):
     no: int
 
 
+class PuzzleRewardOut(BaseModel):
+    """完成拼图的奖励：金币 + 专属外观（头像框 / 皮肤 / 称号）"""
+
+    coins: int
+    kind: str               # frame / skin / title
+    ref: str                # 外观 id
+    name: str
+    emoji: str
+    label: str              # 专属头像框 / 专属皮肤 / 专属称号
+    hint: str = ""          # 获取方式一句话
+    claimed: bool = False   # 是否已领过
+    owned: bool = False     # 是否已拥有该外观
+
+
 class PuzzleOut(BaseModel):
-    """某一章的专属拼图与碎片进度"""
+    """某一章的专属拼图与碎片 / 拼图 / 领奖状态"""
 
     unit_id: int
     title: str
@@ -28,11 +42,17 @@ class PuzzleOut(BaseModel):
     order: int
     style: str                 # 插画主题：snake / ocean / strings
     color: str                 # 章节主色
-    piece_count: int           # 总碎片数 = 关卡数 × 2
-    collected_count: int       # 已收集碎片数
-    percent: int
-    complete: bool
+    cols: int                  # 拼图列数
+    rows: int                  # 拼图行数
+    piece_count: int           # 总碎片数 = cols × rows = 关卡数 × pieces_per_level
+    pieces_per_level: int      # 每关首次通关随机发几块碎片
     level_count: int
+    collected_count: int       # 已收集碎片数
+    pieces: list[int]          # 已收集的碎片编号（0 起，按行优先）
+    percent: int
+    ready: bool                # 碎片已集齐，等用户去拼图页拼好领奖
+    complete: bool             # 拼图已拼好并领过奖励
+    reward: PuzzleRewardOut
     levels: list[PuzzleLevelOut]
     next_level: PuzzleNextLevelOut | None = None
 
@@ -41,8 +61,22 @@ class PuzzlesOut(BaseModel):
     """拼图总览：顶部统计 + 各章节拼图"""
 
     total: int
-    completed: int
+    completed: int             # 已拼好的拼图数
+    ready: int = 0             # 碎片集齐待拼的拼图数
     total_pieces: int
     collected_pieces: int
     percent: int
     puzzles: list[PuzzleOut]
+
+
+class PuzzleCompleteOut(BaseModel):
+    """完成拼图领奖结果（重复调用幂等，already=true 且不再发奖）"""
+
+    unit_id: int
+    title: str
+    completed: bool = True
+    already: bool = False
+    coins_gained: int = 0
+    coins_total: int = 0
+    reward: PuzzleRewardOut
+    message: str = ""

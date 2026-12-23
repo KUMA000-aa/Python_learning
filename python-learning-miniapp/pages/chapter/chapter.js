@@ -197,18 +197,18 @@ Page({
       puzzleList.find((p) => Number(p.unit_id) === Number(unitRaw.id)) || null
     let puzzle = null
     if (ownPuzzle) {
-      const remain = Math.max(
-        Number(ownPuzzle.piece_count || 0) - Number(ownPuzzle.collected_count || 0),
-        0
-      )
-      puzzle = Object.assign({}, ownPuzzle, {
-        remain,
-        footText: ownPuzzle.complete
-          ? '已集齐全部碎片，完整插画已解锁'
-          : remain > 0
-            ? '已完成 ' + ownPuzzle.collected_count + '/' + ownPuzzle.piece_count + ' 块 · 还差 ' + remain + ' 块'
-            : '完成本章关卡即可解锁碎片',
-      })
+      const pieceTotal = Number(ownPuzzle.piece_count || 0)
+      const collected = Number(ownPuzzle.collected_count || 0)
+      const remain = Math.max(pieceTotal - collected, 0)
+      let footText = '完成本章关卡即可收集碎片'
+      if (ownPuzzle.complete) {
+        footText = '拼图已完成，奖励已领取'
+      } else if (ownPuzzle.ready) {
+        footText = '碎片已集齐（' + collected + '/' + pieceTotal + '），去拼图页亲手拼好领奖'
+      } else if (collected > 0) {
+        footText = '已收集 ' + collected + '/' + pieceTotal + ' 块 · 还差 ' + remain + ' 块'
+      }
+      puzzle = Object.assign({}, ownPuzzle, { remain: remain, footText: footText })
     }
 
     this.setData({

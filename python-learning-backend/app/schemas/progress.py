@@ -71,9 +71,10 @@ class LevelCompleteResponse(BaseModel):
 
     # ===== 章节拼图 =====
     puzzle_earned: bool = False       # 本次是否拿到新碎片（仅首次通关为 True）
-    puzzle_pieces: int = 0            # 本次获得几块碎片（每关 2 块）
+    puzzle_pieces: int = 0            # 本次获得几块碎片（按章节排布每关 2~4 块，随机不重复）
+    puzzle_piece_nos: list = []       # 本次获得的碎片编号（0 起）
     puzzle_title: str = ""            # 所属章节名
     puzzle_unit_id: int = 0           # 所属章节 id（去拼图页定位用）
     puzzle_collected: int = 0         # 该章已收集碎片数
     puzzle_total: int = 0             # 该章拼图总碎片数
-    puzzle_complete: bool = False     # 本次是否刚好拼完这一章拼图
+    puzzle_complete: bool = False     # 该章碎片是否已集齐（集齐后可去拼图页亲手拼完领奖）

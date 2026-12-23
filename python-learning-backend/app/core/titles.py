@@ -66,6 +66,16 @@ TITLES = [
         "source": "task",
         "hint": "每日任务累计完成 30 天",
     },
+    # ===== 章节拼图奖励（1 个）=====
+    {
+        "id": "puzzleking",
+        "name": "拼图大师",
+        "emoji": "🧩",
+        "color": "#58CC02",
+        "desc": "把每一块随机碎片都拼回原位",
+        "source": "puzzle",
+        "hint": "完成第 3 章拼图获得",
+    },
 ]
 
 # 兼容旧引用：商店只需要「可购买」的那部分
@@ -77,6 +87,7 @@ SOURCE_LABELS = {
     "shop": "兑换商店",
     "achievement": "成就徽章",
     "task": "每日任务",
+    "puzzle": "章节拼图",
 }
 
 

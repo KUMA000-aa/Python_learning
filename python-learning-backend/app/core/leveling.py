@@ -62,9 +62,21 @@ AVATAR_FRAMES = [
         "name": "任务之星",
         "min_level": 0,
         "unlock_type": "reward",
+        "reward_hint": "每日任务累计完成 7 天",
         "accent": "#F5B400",
         "accent2": "#FFE066",
         "emoji": "🌠",
+    },
+    # 章节拼图奖励（第 1 章拼图）：同样不靠等级、不在商店出售，只能拼好拼图拿到。
+    {
+        "id": "f16",
+        "name": "拼图新星",
+        "min_level": 0,
+        "unlock_type": "reward",
+        "reward_hint": "完成第 1 章拼图",
+        "accent": "#58CC02",
+        "accent2": "#9BE86A",
+        "emoji": "🧩",
     },
 ]
 

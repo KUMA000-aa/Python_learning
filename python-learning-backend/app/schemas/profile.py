@@ -29,7 +29,9 @@ class AvatarFrameOut(BaseModel):
     unlocked: bool
     equipped: bool
     levels_left: int         # 还差几级解锁，已解锁为 0
-    via: str = ""            # level（等级解锁）/ shop（金币买）
+    via: str = ""            # level（等级解锁）/ shop（金币买）/ reward（奖励获得）
+    unlock_type: str = "level"  # level（等级解锁）/ reward（任务或拼图奖励）
+    reward_hint: str = ""    # 奖励型框的获取提示，如「完成第 1 章拼图」「每日任务累计完成 7 天」
 
 
 class FrameEquipIn(BaseModel):

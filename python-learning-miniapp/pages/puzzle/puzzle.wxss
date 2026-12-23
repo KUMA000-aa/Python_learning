@@ -393,3 +393,72 @@
   background: rgba(30, 36, 44, 0.94);
   color: #9BE37A;
 }
+
+/* 可拼图徽章 */
+.pz-badge.ready {
+  background: var(--sk-primary, #58CC02);
+  color: #FFFFFF;
+}
+
+/* 完成奖励条 */
+.pz-reward {
+  display: flex;
+  align-items: center;
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 22rpx;
+  background: var(--sk-primary-soft, #F1F9E8);
+  border: 2rpx solid var(--sk-border, #E3F2D2);
+}
+
+.pz-reward-icon {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 54rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  background: var(--sk-card, #FFFFFF);
+  font-size: 30rpx;
+}
+
+.pz-reward-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 14rpx;
+}
+
+.pz-reward-title {
+  font-size: 21rpx;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pz-reward-sub {
+  margin-top: 3rpx;
+  font-size: 18rpx;
+  line-height: 1.4;
+  color: var(--sk-muted, #8A9AAA);
+}
+
+.pz-reward-state {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: var(--sk-card, #FFFFFF);
+  color: var(--sk-muted, #93A0AE);
+  font-size: 18rpx;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pz-reward-state.got {
+  color: var(--sk-primary-dark, #3E8E1E);
+}
+
+.sk-dark .pz-reward {
+  background: rgba(88, 204, 2, 0.12);
+  border-color: rgba(88, 204, 2, 0.22);
+}

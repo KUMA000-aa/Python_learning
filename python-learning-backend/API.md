@@ -39,7 +39,8 @@
 | 24 | [GET /tasks](#24-get-tasks) | 每日任务 + 里程碑 + 小组任务 | ✅ |
 | 25 | [POST /tasks/claim](#25-post-tasksclaim) | 领取每日奖励 | ✅ |
 | 26 | [POST /tasks/group/claim](#26-post-tasksgroupclaim) | 领取小组共同任务奖励 | ✅ |
-| 27 | [GET /puzzles](#27-get-puzzles) | 章节拼图总览与每章拼图进度 | ✅ |
+| 27 | [GET /puzzles](#27-get-puzzles) | 章节拼图总览（排版 / 碎片 / 奖励） | ✅ |
+| 28 | [POST /puzzles/{unit_id}/complete](#28-post-puzzlesunit_idcomplete) | 拼图拼好后领奖（金币 + 专属外观） | ✅ |
 
 通用错误码：`401` 未带 token 或 token 失效 · `404` 资源不存在 · `422` 参数校验失败
 
@@ -277,11 +278,12 @@
   "tier_up": false,
   "prev_tier_name": "黑铁",
   "puzzle_earned": true,
-  "puzzle_pieces": 2,
+  "puzzle_pieces": 3,
+  "puzzle_piece_nos": [2, 5, 9],
   "puzzle_title": "CH1-Python基础",
   "puzzle_unit_id": 1,
-  "puzzle_collected": 2,
-  "puzzle_total": 8,
+  "puzzle_collected": 3,
+  "puzzle_total": 12,
   "puzzle_complete": false
 }
 ```
@@ -319,14 +321,15 @@
 | tier_index / tier_roman | int / string | 段内第几级（1-5）/ 对应罗马数字（Ⅴ→Ⅰ） |
 | tier_levels_left / next_tier_name | int / string | 还差几级晋级 / 下一段位名 |
 | tier_up / prev_tier_name | bool / string | 本次是否跨段 / 跨段前的段位名 |
-| puzzle_earned | bool | 本次是否拿到拼图碎片（仅**首次通关**本关为 `true`） |
-| puzzle_pieces | int | 本次获得的碎片数（每关 2 块，即解锁拼图 1 列） |
+| puzzle_earned | bool | 本次是否拿到新拼图碎片（仅**首次通关**本关为 `true`） |
+| puzzle_pieces | int | 本次获得几块碎片（该章每关 2~4 块，随机不重复；老用户首次触发时可能一次补齐多关） |
+| puzzle_piece_nos | array[int] | 本次获得的碎片编号（0 起、行优先对应拼图块位置） |
 | puzzle_title | string | 所属章节名 |
 | puzzle_unit_id | int | 所属章节（单元）id，前端「去拼图」用它定位到本章 |
-| puzzle_collected / puzzle_total | int | 本章已收集 / 总碎片数（集齐后 `collected == total`） |
-| puzzle_complete | bool | 本次通关后本章拼图是否已集齐 |
+| puzzle_collected / puzzle_total | int | 本章已收集 / 总碎片数 |
+| puzzle_complete | bool | 本次通关后本章碎片是否已**集齐**（集齐后要去拼图页亲手拼好才领奖） |
 
-**拼图规则**（`app/core/puzzle.py`）：每章一幅专属拼图，列数 = 本章关卡数、每列 2 块；每关首次通关解锁 1 列（+2 块碎片）；碎片**不落库**，按 `UserProgress.is_completed` 实时推导，老用户进度自动折算。重复通关或未答完全部题目时 `puzzle_earned=false`、`puzzle_pieces=0`，其余字段为默认值（前端据此隐藏碎片条）。
+**拼图规则**（`app/core/puzzle.py`）：每章一幅专属拼图，块数按关卡数排版（1 关 2×2=4 块每关 4 块 / 2 关 4×2=8 块每关 4 块 / 3 关 3×3=9 块每关 3 块 / 4 关 4×3=12 块每关 3 块 / 5 关起 n×2 每关 2 块）。每关首次通关从**该章尚未拥有的编号**里随机抽 N 块发放（落库 `user_puzzle_pieces`，绝不重复）；已通关关卡的老进度在首次访问 `/puzzles` 或结算时自动补齐随机碎片。重复通关 / 未通关时 `puzzle_earned=false`、`puzzle_pieces=0`，前端据此隐藏碎片条。碎片集齐后需去拼图玩法页亲手拼好，调第 28 节接口领奖。
 
 **经验规则**（后端唯一实现：`app/core/leveling.py`）
 
@@ -344,7 +347,7 @@
 | 段位 | 每段 5 级：黑铁 Lv1-5 / 青铜 6-10 / 白银 11-15 / 黄金 16-20 / 钻石 21-25 / 王者 26-30 |
 | 段内小级 | Ⅴ → Ⅰ 递减（Ⅴ 刚进段、Ⅰ 即将晋级），满级 Lv30 显示「最强王者」 |
 | 跨段 | 结算 `tier_up = true`，前端横幅由「升级」改为「晋级！黑铁 → 青铜」 |
-| 头像框 | Lv1 素铁 / Lv1 银纹 / Lv1 樱粉 / Lv2 金纹 / Lv2 翡翠 / Lv2 星轨 / Lv2 寒霜 / Lv2 贝壳 / Lv3 传说之冠 / Lv3 星耀 / Lv3 赤霄 / Lv3 蝶影 / Lv3 流星 / Lv3 羽落（共 14 个） |
+| 头像框 | Lv1 素铁 / Lv1 银纹 / Lv1 樱粉 / Lv2 金纹 / Lv2 翡翠 / Lv2 星轨 / Lv2 寒霜 / Lv2 贝壳 / Lv3 传说之冠 / Lv3 星耀 / Lv3 赤霄 / Lv3 蝶影 / Lv3 流星 / Lv3 羽落（14 个等级款）+ 任务奖励「任务之星」`f15` + 第 1 章拼图奖励「拼图新星」`f16`（2 个 `unlock_type="reward"`，不看等级、不在商店出售） |
 
 **错误**：`404` 关卡不存在
 
@@ -485,7 +488,7 @@
 | skin_dark | bool | 是否深色皮肤（前端据此决定文字/卡片是否反向） |
 | skin_tokens | object | 当前皮肤的 21 个色板令牌，前端转成 CSS 变量套到页面根节点 |
 | skins | array | 全部皮肤 + 解锁状态（结构同 `GET /profile/skins`） |
-| frames | array | 全部头像框及解锁状态（`unlocked` / `equipped` / `levels_left`） |
+| frames | array | 全部头像框及解锁状态（`unlocked` / `equipped` / `levels_left` / `unlock_type` / `reward_hint` / `via`） |
 
 ---
 
@@ -603,9 +606,12 @@
 | id / name | string | 头像框标识与名称 |
 | min_level | int | 解锁所需等级 |
 | accent / emoji | string | 主色、角标 emoji，前端直接用 |
-| unlocked | bool | 当前等级是否已解锁 |
+| unlocked | bool | 是否已解锁（等级达标 / 已购买 / 已获奖励） |
 | equipped | bool | 是否正在佩戴 |
-| levels_left | int | 还差几级解锁，已解锁为 0 |
+| levels_left | int | 还差几级解锁，已解锁或奖励款为 0 |
+| unlock_type | string | `level`（等级解锁）/ `reward`（奖励型，只能靠任务或拼图拿到） |
+| reward_hint | string | 奖励型框的获取提示，如 `每日任务累计完成 7 天`、`完成第 1 章拼图`；等级款为空串 |
+| via | string | 已解锁时的来源：`level` / `shop` / `reward`；未解锁为空串 |
 
 ---
 
@@ -735,6 +741,8 @@
 | 冰川 `glacier` | 稀有 | Lv3 | 否 |
 | 墨夜 `ink` | 史诗 | Lv3 | 是 |
 | 星云 `nebula` | 传说 | Lv3 | 是 |
+| 落日远征 `quest` | 限定 | 每日任务累计完成 14 天（奖励型，不在商店） | 否 |
+| 拼图·深海蓝 `puzzle_ocean` | 限定 | 完成第 2 章拼图获得（奖励型，不在商店） | 否 |
 
 ---
 
@@ -926,14 +934,23 @@ Authorization: Bearer <token>
 
 ## 27. `GET /puzzles`
 
-章节拼图总览：每一章对应一幅专属插画拼图，碎片按「已通关关卡」实时推导（不落库）。
+章节拼图总览：每章一幅专属插画拼图，返回排版（列/行/块数）、已收集的碎片编号（随机发放，落库 `user_puzzle_pieces`）、待拼 / 已完成状态与完成奖励。
 
-- **专属插画**：`style` 按章节顺序依次取 `snake`（青蛇草地）/ `ocean`（鲸鱼列表）/ `strings`（星夜字符串），`color` 为该章主色（`#58CC02` / `#1CB0F6` / `#CE82FF` / `#FF9600` / `#FF4B4B` 循环）
-- **切法**：列数 = 本章关卡数（`level_count`）、固定 2 行；每列 2 块碎片，`piece_count = level_count × 2`
-- **解锁**：某关 `completed = true`（已通关）即解锁对应一列 2 块碎片；`collected_count = 已通关关卡数 × 2`
-- **老用户**：进度由 `UserProgress.is_completed` 推导，无需迁移/新表，之前通关过的关卡自动算成已收集
-- **齐了**：所有关卡都通关时 `complete = true`（`percent = 100`），前端给拼图板加金边与「拼图完成」徽章
-- **下一关**：`next_level` 是本章第一个还没通关的关卡（都通关则为 `null`），前端「去第 N 关」用它跳转
+- **专属插画**：`style` 按章节顺序依次取 `snake`（青蛇草地）/ `ocean`（鲸鱼列表）/ `strings`（星夜字符串），`color` 为该章主色
+- **排版**（`cols × rows = piece_count = level_count × pieces_per_level`）：
+  - 1 关：`2×2 = 4` 块，每关 4 块
+  - 2 关：`4×2 = 8` 块，每关 4 块
+  - 3 关：`3×3 = 9` 块，每关 3 块
+  - 4 关：`4×3 = 12` 块，每关 3 块
+  - 5 关及以上：`n×2`，每关 2 块
+- **碎片**：`pieces` 是已收集的碎片编号（0 起、行优先，`piece = row * cols + col`）；每关首次通关从尚未拥有的编号里随机发 `pieces_per_level` 块，不重复
+- **老用户**：`GET /puzzles` 时按「已通关关卡数 × 每关碎片数」自动补齐随机碎片（补发也只从未拥有的编号里抽，不重复），不会丢进度
+- **三态**：
+  - `collected_count < piece_count`：收集中（`ready=false, complete=false`）
+  - `collected_count == piece_count` 且未拼好：待拼（`ready=true, complete=false`）
+  - 已在拼图页拼好并领奖：已完成（`ready=false, complete=true`，`reward.claimed=true`）
+- **奖励**：`reward` 描述本章完成奖励（`coins / kind / ref / name / emoji / label / hint / claimed / owned`）；完成奖励在 `POST /puzzles/{unit_id}/complete` 领取
+- **下一关**：`next_level` 是本章第一个还没通关的关卡（全部通关为 `null`）
 
 **响应 200**
 
@@ -941,9 +958,10 @@ Authorization: Bearer <token>
 {
   "total": 3,
   "completed": 1,
-  "total_pieces": 22,
-  "collected_pieces": 14,
-  "percent": 64,
+  "ready": 1,
+  "total_pieces": 33,
+  "collected_pieces": 27,
+  "percent": 82,
   "puzzles": [
     {
       "unit_id": 1,
@@ -952,16 +970,32 @@ Authorization: Bearer <token>
       "order": 1,
       "style": "snake",
       "color": "#58CC02",
-      "piece_count": 8,
-      "collected_count": 4,
-      "percent": 50,
-      "complete": false,
+      "cols": 4,
+      "rows": 3,
+      "piece_count": 12,
+      "pieces_per_level": 3,
       "level_count": 4,
+      "collected_count": 6,
+      "pieces": [0, 2, 5, 7, 9, 11],
+      "percent": 50,
+      "ready": false,
+      "complete": false,
+      "reward": {
+        "coins": 60,
+        "kind": "frame",
+        "ref": "f16",
+        "name": "拼图新星",
+        "emoji": "🧩",
+        "label": "专属头像框",
+        "hint": "完成第 1 章拼图获得",
+        "claimed": false,
+        "owned": false
+      },
       "levels": [
-        { "id": 1, "title": "行与缩进", "no": 1, "completed": true, "pieces": 2 },
-        { "id": 2, "title": "标识符与保留字", "no": 2, "completed": true, "pieces": 2 },
-        { "id": 3, "title": "注释", "no": 3, "completed": false, "pieces": 2 },
-        { "id": 4, "title": "输入输出", "no": 4, "completed": false, "pieces": 2 }
+        { "id": 1, "title": "行与缩进", "no": 1, "completed": true, "pieces": 3 },
+        { "id": 2, "title": "标识符与保留字", "no": 2, "completed": true, "pieces": 3 },
+        { "id": 3, "title": "注释", "no": 3, "completed": false, "pieces": 3 },
+        { "id": 4, "title": "输入输出", "no": 4, "completed": false, "pieces": 3 }
       ],
       "next_level": { "id": 3, "title": "注释", "no": 3 }
     }
@@ -972,21 +1006,82 @@ Authorization: Bearer <token>
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | total | int | 章节拼图总数（有题目的章节数） |
-| completed | int | 已集齐（所有关卡都通关）的拼图数 |
+| completed | int | 已拼好并领奖的拼图数 |
+| ready | int | 碎片已集齐、等待用户亲手拼的拼图数 |
 | total_pieces / collected_pieces | int | 全部章节的碎片总数 / 已收集数 |
-| percent | int | 全部拼图总完成度（0-100） |
+| percent | int | 全部拼图收集度（0-100） |
 | puzzles[].unit_id | int | 章节（单元）id |
 | puzzles[].title / description | string | 章节名 / 简介 |
 | puzzles[].order | int | 章节顺序（1 起） |
 | puzzles[].style | string | 专属插画主题：`snake` / `ocean` / `strings` |
 | puzzles[].color | string | 章节主色 |
-| puzzles[].piece_count / collected_count | int | 本章碎片总数 / 已收集数 |
-| puzzles[].percent / complete | int / bool | 本章完成度 / 是否已集齐 |
-| puzzles[].level_count | int | 关卡数（= 拼图列数） |
-| puzzles[].levels[] | array | 每一列（对应一关）：`id / title / no / completed / pieces` |
+| puzzles[].cols / rows | int | 拼图列数 / 行数（拼图板共 `cols × rows` 块） |
+| puzzles[].piece_count | int | 本章碎片总数（= `cols × rows` = `level_count × pieces_per_level`） |
+| puzzles[].pieces_per_level | int | 每关首次通关随机发几块碎片（2~4） |
+| puzzles[].collected_count / pieces | int / array[int] | 已收集碎片数 / 已收集的碎片编号（0 起） |
+| puzzles[].percent / ready / complete | int / bool / bool | 收集度 / 碎片集齐待拼 / 已拼好领奖 |
+| puzzles[].reward | object | 完成奖励（见上）；`claimed` 是否已领取、`owned` 是否已拥有该外观 |
+| puzzles[].levels[] | array | 每关：`id / title / no / completed / pieces`（`pieces` = 该关随机发几块） |
 | puzzles[].next_level | object \| null | 下一关：`id / title / no`；全部通关为 `null` |
 
-**碎片发放**：只通过 `POST /progress/levels/{level_id}/complete` 的首次通关响应回传（见第 7 节 `puzzle_*` 字段），没有单独的领碎片接口，也不存在重复发放。
+---
+
+## 28. `POST /puzzles/{unit_id}/complete`
+
+拼图玩法页把走完最后一块（全部放对）之后调用，**由后端校验碎片是否真的集齐**再发奖励，重复调用幂等。
+
+- 校验：该章碎片必须全部收集（`collected_count == piece_count`），否则返回 `400`（提示还差几块）
+- 奖励：按章节顺序发 **金币 + 专属外观**（`PUZZLE_REWARDS` 循环）：
+  - 第 1 章：`+60 金币` + 专属头像框「拼图新星」（`f16`）
+  - 第 2 章：`+100 金币` + 专属皮肤「拼图·深海蓝」（`puzzle_ocean`）
+  - 第 3 章：`+150 金币` + 专属称号「拼图大师」（`puzzleking`）
+- 外观均以 `unlock_type="reward"` 写入 `user_items`（`via="reward"`），不在商店出售、不看等级，可在 `/profile/frames`、`/profile/skins`、`/titles` 里看到已拥有
+- 幂等：同一章第一次拼好发奖并写 `user_puzzles`；之后再调用返回 `already=true`、`coins_gained=0`，不会重复发金币或外观
+- 老用户：若之前已通关全部关卡但没有碎片记录，调用时也会先按已通关关卡补齐随机碎片
+
+**请求体**：无（body 留空）
+
+**响应 200（首次拼好）**
+
+```json
+{
+  "unit_id": 1,
+  "title": "CH1-Python基础",
+  "completed": true,
+  "already": false,
+  "coins_gained": 60,
+  "coins_total": 124,
+  "reward": {
+    "coins": 60,
+    "kind": "frame",
+    "ref": "f16",
+    "name": "拼图新星",
+    "emoji": "🧩",
+    "label": "专属头像框",
+    "hint": "完成第 1 章拼图获得",
+    "claimed": true,
+    "owned": true
+  },
+  "message": "拼图完成！+60 金币 · 获得专属头像框「拼图新星」"
+}
+```
+
+**重复调用（已领过）**
+
+```json
+{
+  "unit_id": 1,
+  "title": "CH1-Python基础",
+  "completed": true,
+  "already": true,
+  "coins_gained": 0,
+  "coins_total": 124,
+  "reward": { "coins": 60, "kind": "frame", "ref": "f16", "name": "拼图新星", "emoji": "🧩", "label": "专属头像框", "hint": "完成第 1 章拼图获得", "claimed": true, "owned": true },
+  "message": "这幅拼图已经拼好并领过奖励啦"
+}
+```
+
+**错误**：`400` 碎片还没集齐（提示 `碎片还没集齐（3/12），去通关本章关卡收集吧`） · `404` 章节不存在 · `401` 未登录
 
 ---
 
@@ -1058,7 +1153,10 @@ Authorization: Bearer <token>
   │ ◀──进度────   │
   │                             │
   │ GET /puzzles (Bearer)       │
-  │ ◀──章节拼图 + 碎片进度（推导）─
+  │ ◀──章节拼图 + 已收集碎片编号───
+  │                             │
+  │ POST /puzzles/1/complete    │
+  │ ◀──拼图领奖（金币 + 专属外观，幂等）
 ```
 
 ⚠️ **注意**：答题与结算必须使用**同一个 token**（同一次登录），进度按用户隔离。

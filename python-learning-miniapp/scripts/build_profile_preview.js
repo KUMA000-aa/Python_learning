@@ -66,7 +66,7 @@ const html = `<!DOCTYPE html>
     <div class="entry-row">
       <div class="q-entry"><span class="en-emoji">📝</span><div class="en-name">每日任务</div><div class="en-sub">3 项领金币</div></div>
       <div class="q-entry"><span class="en-emoji">🏅</span><div class="en-name">成就徽章</div><div class="en-sub">14 枚可点亮</div></div>
-      <div class="q-entry"><span class="en-emoji">🏷</span><div class="en-name">称号</div><div class="en-sub">16 个可收集</div></div>
+      <div class="q-entry"><span class="en-emoji">🏷</span><div class="en-name">称号</div><div class="en-sub">17 个可收集</div></div>
     </div>
   </div>
 </body>

@@ -2,13 +2,14 @@ const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const skin = require('../../utils/skin')
 
-// 筛选条：按来源分，比「全部 16 个」好找
+// 筛选条：按来源分，比「全部 17 个」好找
 const FILTERS = [
   { key: 'all', name: '全部' },
   { key: 'owned', name: '已拥有' },
   { key: 'shop', name: '商店' },
   { key: 'achievement', name: '成就' },
   { key: 'task', name: '任务' },
+  { key: 'puzzle', name: '拼图' },
 ]
 
 Page({
@@ -145,7 +146,7 @@ Page({
     this.setData({ showDetail: false })
   },
 
-  // 「去哪里拿」按来源分流：商店去买、成就去点亮、任务去打卡
+  // 「去哪里拿」按来源分流：商店去买、成就去点亮、拼图去拼图页、其余去任务打卡
   onGoGet() {
     const item = this.data.detail
     this.setData({ showDetail: false })
@@ -156,6 +157,8 @@ Page({
       wx.navigateTo({ url: '/pages/shop/shop' })
     } else if (item.source === 'achievement') {
       wx.navigateTo({ url: '/pages/badges/badges' })
+    } else if (item.source === 'puzzle') {
+      wx.navigateTo({ url: '/pages/puzzle/puzzle' })
     } else {
       wx.navigateTo({ url: '/pages/tasks/tasks' })
     }

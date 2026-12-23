@@ -3,6 +3,7 @@
     "pages/index/index",
     "pages/chapter/chapter",
     "pages/puzzle/puzzle",
+    "pages/puzzle-play/puzzle-play",
     "pages/rank/rank",
     "pages/review/review",
     "pages/profile/profile",

@@ -231,7 +231,7 @@ Page({
     let puzzleNote = ''
     if (hasPuzzle) {
       puzzleNote = summary.puzzle_complete
-        ? puzzleTitle + ' 拼图已集齐，去拼图页看看完整插画'
+        ? puzzleTitle + ' 碎片已集齐，去拼图页亲手拼好领奖励'
         : puzzleTitle + ' · 已收集 ' + puzzleCollected + '/' + puzzleTotal + ' 块碎片'
     }
 

@@ -1,0 +1,528 @@
+/* 章节拼图玩法页 */
+
+.page {
+  padding: 24rpx 32rpx calc(70rpx + env(safe-area-inset-bottom));
+}
+
+.pp-hover {
+  opacity: 0.85;
+}
+
+/* ============================================================
+   加载 / 出错
+   ============================================================ */
+.pp-skeleton {
+  padding-top: 10rpx;
+}
+
+.pp-sk {
+  border-radius: 28rpx;
+  background: var(--sk-track, #EDF2F7);
+}
+
+.pp-sk-head {
+  height: 96rpx;
+}
+
+.pp-sk-board {
+  margin-top: 24rpx;
+  height: 420rpx;
+}
+
+.pp-sk-tip {
+  margin-top: 24rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  background: transparent;
+  color: var(--sk-muted, #9AA6B2);
+  font-size: 22rpx;
+}
+
+.pp-state {
+  padding: 140rpx 40rpx 0;
+  text-align: center;
+}
+
+.pp-state-emoji {
+  font-size: 100rpx;
+  line-height: 1.2;
+}
+
+.pp-state-text {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-state-hint {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--sk-muted, #9AA6B2);
+}
+
+.pp-state .pp-primary {
+  margin: 36rpx auto 0;
+  width: 300rpx;
+}
+
+/* ============================================================
+   章节头
+   ============================================================ */
+.pp-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22rpx;
+}
+
+.pp-back {
+  flex-shrink: 0;
+  width: 68rpx;
+  height: 68rpx;
+  line-height: 62rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--sk-card, #FFFFFF);
+  border: 2rpx solid var(--sk-border, #E7EEF5);
+  font-size: 42rpx;
+  font-weight: 700;
+  color: var(--sk-sub, #5C6B7A);
+}
+
+.pp-head-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.pp-head-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-head-sub {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: var(--sk-muted, #8A9AAA);
+}
+
+.pp-chip-count {
+  flex-shrink: 0;
+  margin-left: 14rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: var(--sk-card, #FFFFFF);
+  border: 2rpx solid var(--sk-border, #E7EEF5);
+  font-size: 23rpx;
+  font-weight: 800;
+}
+
+/* ============================================================
+   卡片（未集齐 / 已完成）
+   ============================================================ */
+.pp-card {
+  padding: 26rpx 24rpx 28rpx;
+  border-radius: 34rpx;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 2rpx solid var(--sk-border, #E9EEF4);
+  box-shadow: 0 10rpx 26rpx rgba(24, 60, 105, 0.06);
+}
+
+.pp-board-wrap {
+  padding: 6rpx;
+  border-radius: 28rpx;
+  background: var(--sk-track, #EDF3F9);
+  overflow: hidden;
+}
+
+.pp-board {
+  width: 100%;
+  height: 400rpx;
+  background-repeat: no-repeat;
+}
+
+.pp-bar {
+  height: 14rpx;
+  margin-top: 22rpx;
+  border-radius: 999rpx;
+  background: var(--sk-track, #EEF3F8);
+  overflow: hidden;
+}
+
+.pp-bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+.pp-note {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--sk-sub, #6B7B8C);
+  text-align: center;
+}
+
+.pp-reward-line {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 22rpx;
+  background: var(--sk-primary-soft, #F1F9E8);
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-reward-line-center {
+  margin-top: 26rpx;
+  justify-content: center;
+  text-align: center;
+}
+
+.pp-reward-emoji {
+  margin-right: 10rpx;
+  font-size: 28rpx;
+}
+
+.pp-tip {
+  margin-top: 16rpx;
+  font-size: 20rpx;
+  line-height: 1.55;
+  color: var(--sk-muted, #93A0AE);
+  text-align: center;
+}
+
+/* ============================================================
+   拼图玩法
+   ============================================================ */
+.pp-stage {
+  padding: 24rpx 22rpx 28rpx;
+  border-radius: 34rpx;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 2rpx solid var(--sk-border, #E9EEF4);
+  box-shadow: 0 10rpx 26rpx rgba(24, 60, 105, 0.06);
+}
+
+.pp-guide {
+  margin-bottom: 18rpx;
+  font-size: 21rpx;
+  line-height: 1.45;
+  color: var(--sk-muted, #8A9AAA);
+  text-align: center;
+}
+
+.pp-board-grid {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 400rpx;
+  padding: 8rpx;
+  box-sizing: border-box;
+  border-radius: 26rpx;
+  background: var(--sk-track, #E9EFF6);
+  overflow: hidden;
+}
+
+.pp-slot {
+  box-sizing: border-box;
+  padding: 5rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-tile {
+  width: 100%;
+  height: 100%;
+  border-radius: 16rpx;
+  background-repeat: no-repeat;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 4rpx 10rpx rgba(20, 52, 88, 0.18);
+}
+
+.pp-hole {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  border: 3rpx dashed var(--sk-border, #C9D6E2);
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--sk-muted, #A6B3C0);
+}
+
+.pp-slot.aim .pp-hole {
+  border-color: var(--sk-primary, #58CC02);
+  background: var(--sk-primary-soft, #EEF9E3);
+  color: var(--sk-primary-dark, #3E8E1E);
+}
+
+.pp-slot.wrong .pp-hole {
+  border-color: #FF5C5C;
+  background: #FFECEC;
+  color: #D93A3A;
+}
+
+.pp-slot.wrong .pp-tile {
+  border-color: #FF5C5C;
+}
+
+.pp-placed {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: var(--sk-sub, #5E6E7E);
+  text-align: center;
+}
+
+.pp-tray-title {
+  margin-top: 24rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+  color: var(--sk-sub, #6B7B8C);
+}
+
+.pp-tray {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+  padding: 12rpx 6rpx 4rpx;
+  border-radius: 24rpx;
+  background: var(--sk-track, #EEF3F8);
+  max-height: 460rpx;
+  overflow-y: auto;
+}
+
+.pp-chip {
+  box-sizing: border-box;
+  width: 20%;
+  padding: 6rpx;
+}
+
+.pp-chip-art {
+  width: 100%;
+  height: 110rpx;
+  border-radius: 16rpx;
+  background-repeat: no-repeat;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 4rpx 8rpx rgba(20, 52, 88, 0.14);
+  opacity: 0.92;
+}
+
+.pp-chip.on {
+  transform: translateY(-4rpx);
+}
+
+.pp-chip.on .pp-chip-art {
+  border-color: var(--sk-primary, #58CC02);
+  box-shadow: 0 0 0 5rpx var(--sk-glow, rgba(88, 204, 2, 0.25)), 0 8rpx 14rpx rgba(20, 52, 88, 0.18);
+  opacity: 1;
+}
+
+.pp-ready {
+  margin-top: 24rpx;
+  padding: 22rpx 20rpx;
+  border-radius: 26rpx;
+  background: var(--sk-primary-soft, #EEF9E3);
+}
+
+.pp-ready-text {
+  margin-bottom: 16rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+/* ============================================================
+   通用按钮
+   ============================================================ */
+.pp-primary {
+  padding: 22rpx 32rpx;
+  border-radius: 999rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: var(--sk-primary, #58CC02);
+  box-shadow: 0 8rpx 18rpx rgba(24, 60, 105, 0.14);
+}
+
+.pp-primary-wide {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pp-card .pp-primary-wide {
+  margin-top: 24rpx;
+}
+
+.pp-ghost {
+  margin-top: 18rpx;
+  padding: 18rpx 0;
+  text-align: center;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--sk-sub, #6B7B8C);
+  border-radius: 999rpx;
+  border: 2rpx solid var(--sk-border, #E7EEF5);
+  background: var(--sk-card, #FFFFFF);
+}
+
+/* 已完成 */
+.pp-done-head {
+  margin-bottom: 18rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-reward-box {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 24rpx;
+  background: var(--sk-primary-soft, #F1F9E8);
+}
+
+.pp-reward-box-icon {
+  flex-shrink: 0;
+  width: 68rpx;
+  height: 68rpx;
+  line-height: 66rpx;
+  text-align: center;
+  border-radius: 22rpx;
+  background: var(--sk-card, #FFFFFF);
+  font-size: 34rpx;
+}
+
+.pp-reward-box-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 16rpx;
+}
+
+.pp-reward-box-title {
+  font-size: 20rpx;
+  color: var(--sk-muted, #93A0AE);
+}
+
+.pp-reward-box-text {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-reward-box-state {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.pp-done-note {
+  margin-top: 16rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: var(--sk-muted, #93A0AE);
+  text-align: center;
+}
+
+/* ============================================================
+   领奖弹层
+   ============================================================ */
+.pp-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 28, 44, 0.56);
+}
+
+.pp-modal {
+  width: 580rpx;
+  padding: 44rpx 36rpx 36rpx;
+  box-sizing: border-box;
+  border-radius: 40rpx;
+  background: var(--sk-card, #FFFFFF);
+  box-shadow: 0 24rpx 60rpx rgba(10, 24, 40, 0.3);
+  text-align: center;
+}
+
+.pp-modal-emoji {
+  font-size: 84rpx;
+  line-height: 1.1;
+}
+
+.pp-modal-title {
+  margin-top: 12rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-modal-reward {
+  margin-top: 24rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 24rpx;
+  background: var(--sk-primary-soft, #F1F9E8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-modal-icon {
+  margin-right: 12rpx;
+  font-size: 34rpx;
+}
+
+.pp-modal-name {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pp-modal-coins {
+  margin-top: 18rpx;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--sk-primary-dark, #3E8E1E);
+}
+
+.pp-modal-note {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: var(--sk-muted, #93A0AE);
+}
+
+.pp-modal .pp-primary {
+  margin-top: 28rpx;
+}
+
+/* 深色皮肤微调 */
+.sk-dark .pp-board-grid,
+.sk-dark .pp-board-wrap,
+.sk-dark .pp-tray {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sk-dark .pp-hole {
+  background: rgba(255, 255, 255, 0.04);
+}

@@ -2,6 +2,14 @@ const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const skin = require('../../utils/skin')
 
+// 奖励型皮肤的引导按钮文案：拼图奖励去拼图页，其余去任务页
+function goTextFor(item) {
+  if (!item || item.unlock_type !== 'reward') {
+    return '去解锁'
+  }
+  return String(item.unlock_hint || '').indexOf('拼图') >= 0 ? '去拼图' : '去做任务'
+}
+
 Page({
   data: {
     loading: true,
@@ -18,6 +26,7 @@ Page({
     // 未解锁的皮肤：点一下弹出说明，而不是干瞪眼
     detail: null,
     showDetail: false,
+    goText: '去解锁',
     equipping: false,
   },
 
@@ -95,7 +104,7 @@ Page({
     }
     if (!item.unlocked) {
       // 没解锁：弹出说明，告诉他差多少
-      this.setData({ detail: item, showDetail: true })
+      this.setData({ detail: item, showDetail: true, goText: goTextFor(item) })
       return
     }
 
@@ -124,13 +133,14 @@ Page({
     this.setData({ showDetail: false })
   },
 
-  // 弹层里点「去解锁」：等级款回首页闯关，任务款去任务页
+  // 弹层里点「去解锁」：等级款回首页闯关，拼图奖励去拼图页，任务奖励去任务页
   onGoUnlock() {
     const detail = this.data.detail
     const isReward = !!detail && detail.unlock_type === 'reward'
+    const isPuzzle = isReward && String(detail.unlock_hint || '').indexOf('拼图') >= 0
     this.setData({ showDetail: false })
     if (isReward) {
-      wx.navigateTo({ url: '/pages/tasks/tasks' })
+      wx.navigateTo({ url: isPuzzle ? '/pages/puzzle/puzzle' : '/pages/tasks/tasks' })
       return
     }
     wx.reLaunch({ url: '/pages/index/index' })

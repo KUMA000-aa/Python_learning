@@ -225,7 +225,7 @@ Page({
       wx.showToast({
         title:
           frame.unlock_type === 'reward'
-            ? '每日任务累计 7 天解锁'
+            ? (frame.reward_hint || '完成对应奖励') + '解锁'
             : 'Lv' + frame.min_level + ' 解锁，还差 ' + left + ' 级',
         icon: 'none',
       })

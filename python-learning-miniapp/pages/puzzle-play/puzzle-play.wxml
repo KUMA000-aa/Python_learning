@@ -1,0 +1,139 @@
+<view class="page pp-root sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 加载 ===== -->
+  <view wx:if="{{loading}}" class="pp-skeleton">
+    <view class="pp-sk pp-sk-head"></view>
+    <view class="pp-sk pp-sk-board"></view>
+    <view class="pp-sk pp-sk-tip">正在准备拼图碎片…</view>
+  </view>
+
+  <!-- ===== 出错 ===== -->
+  <view wx:elif="{{error}}" class="pp-state">
+    <view class="pp-state-emoji">🧩</view>
+    <view class="pp-state-text">{{error}}</view>
+    <view class="pp-state-hint">请确认后端已启动（端口 8001）</view>
+    <view class="pp-primary" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <!-- ===== 章节头 ===== -->
+    <view class="pp-head">
+      <view class="pp-back" bindtap="onBack" hover-class="pp-hover">‹</view>
+      <view class="pp-head-main">
+        <view class="pp-head-title">第 {{order}} 章 · {{title}}</view>
+        <view class="pp-head-sub">
+          {{mode === 'notReady' ? '还差 ' + remain + ' 块碎片，集齐就能亲手拼' : mode === 'play' ? '把碎片放回属于它的位置' : '这幅拼图已经完成啦'}}
+        </view>
+      </view>
+      <view class="pp-chip-count" style="color: {{color}}">{{collected}}/{{total}}</view>
+    </view>
+
+    <!-- ===== 碎片未集齐 ===== -->
+    <view wx:if="{{mode === 'notReady'}}" class="pp-card">
+      <view class="pp-board-wrap">
+        <view class="pp-board" style="background-image: url('{{board}}'); background-size: 100% 100%;"></view>
+      </view>
+      <view class="pp-bar">
+        <view class="pp-bar-fill" style="width: {{percent}}%; background: {{color}}"></view>
+      </view>
+      <view class="pp-note">已收集 {{collected}}/{{total}} 块 · 还差 {{remain}} 块</view>
+      <view class="pp-reward-line">
+        <text class="pp-reward-emoji">{{reward.emoji}}</text>
+        <text>拼好可得：{{rewardText}}</text>
+      </view>
+      <view class="pp-primary pp-primary-wide" bindtap="onGoChapter">
+        {{nextLevel && nextLevel.no ? '去第 ' + nextLevel.no + ' 关收集碎片' : '去本章闯关'}}
+      </view>
+      <view class="pp-tip">每关首次通关随机发 {{perLevel}} 块不重复碎片，重复闯关不会再发哦。</view>
+    </view>
+
+    <!-- ===== 开始拼图 ===== -->
+    <view wx:elif="{{mode === 'play'}}" class="pp-stage">
+      <view class="pp-guide">先点下方碎片选中，再点拼图板上的空位；放对了会固定住</view>
+
+      <view class="pp-board-grid">
+        <view
+          wx:for="{{tiles}}"
+          wx:key="no"
+          class="pp-slot {{item.placed ? 'filled' : ''}} {{wrongNo === item.no ? 'wrong' : ''}} {{selected >= 0 && !item.placed ? 'aim' : ''}}"
+          style="width: {{slotW}}; height: {{slotH}};"
+          data-no="{{item.no}}"
+          bindtap="onSlotTap"
+        >
+          <view
+            wx:if="{{item.placed}}"
+            class="pp-tile"
+            style="background-image: url('{{artUri}}'); background-size: {{bgW}}; background-position: {{item.bgX}}% {{item.bgY}}%;"
+          ></view>
+          <view wx:else class="pp-hole">{{item.no + 1}}</view>
+        </view>
+      </view>
+
+      <view class="pp-placed">已拼好 {{placedCount}}/{{total}} 块</view>
+
+      <view wx:if="{{tray.length === 0}}" class="pp-ready">
+        <view class="pp-ready-text">🎉 全部拼好啦，快去领奖励</view>
+        <view class="pp-primary pp-primary-wide" bindtap="finishPuzzle">
+          {{submitting ? '正在领取奖励…' : '领取拼图奖励'}}
+        </view>
+      </view>
+      <block wx:else>
+        <view class="pp-tray-title">碎片托盘（{{tray.length}} 块待拼）</view>
+        <view class="pp-tray">
+          <view
+            wx:for="{{tray}}"
+            wx:key="no"
+            class="pp-chip {{selected === item.no ? 'on' : ''}}"
+            data-no="{{item.no}}"
+            bindtap="onTrayTap"
+          >
+            <view
+              class="pp-chip-art"
+              style="background-image: url('{{artUri}}'); background-size: {{bgW}}; background-position: {{item.bgX}}% {{item.bgY}}%;"
+            ></view>
+          </view>
+        </view>
+      </block>
+
+      <view class="pp-reward-line pp-reward-line-center">
+        <text class="pp-reward-emoji">{{reward.emoji}}</text>
+        <text>完成奖励：{{rewardText}}</text>
+      </view>
+    </view>
+
+    <!-- ===== 已完成 ===== -->
+    <view wx:else class="pp-card">
+      <view class="pp-done-head">🎉 拼图完成</view>
+      <view class="pp-board-wrap">
+        <view class="pp-board" style="background-image: url('{{board}}'); background-size: 100% 100%;"></view>
+      </view>
+      <view class="pp-reward-box">
+        <view class="pp-reward-box-icon">{{reward.emoji}}</view>
+        <view class="pp-reward-box-main">
+          <view class="pp-reward-box-title">完成奖励</view>
+          <view class="pp-reward-box-text">{{rewardText}}</view>
+        </view>
+        <view class="pp-reward-box-state" style="color: {{color}}">已领取</view>
+      </view>
+      <view class="pp-done-note">{{reward.hint || '奖励已发放到账号'}}，可在「我的」里查看与佩戴</view>
+      <view class="pp-primary pp-primary-wide" bindtap="onBack">返回拼图列表</view>
+      <view class="pp-ghost" bindtap="onGoChapter">回本章看看</view>
+    </view>
+  </block>
+
+  <!-- ===== 领奖弹层 ===== -->
+  <view wx:if="{{showReward}}" class="pp-mask" catchtouchmove="noop">
+    <view class="pp-modal">
+      <view class="pp-modal-emoji">🎉</view>
+      <view class="pp-modal-title">拼图完成！</view>
+      <view class="pp-modal-reward">
+        <view class="pp-modal-icon">{{rewardResult.reward.emoji}}</view>
+        <view class="pp-modal-name">{{rewardResult.reward.label}}「{{rewardResult.reward.name}}」</view>
+      </view>
+      <view class="pp-modal-coins">{{rewardResult.already ? '奖励之前已领取' : '+' + rewardResult.coinsGained + ' 金币'}}</view>
+      <view class="pp-modal-note">
+        {{rewardResult.already ? '这幅拼图的奖励已经发过啦，不会再重复发放' : '奖励已发放，可在「我的」里查看 / 佩戴'}}
+      </view>
+      <view class="pp-primary pp-primary-wide" bindtap="onCloseReward">开心收下</view>
+    </view>
+  </view>
+</view>
