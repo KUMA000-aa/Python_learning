@@ -1,7 +1,7 @@
 'use strict'
 
 /**
- * 闯关海图：首页「一章 = 一座岛」，点进章节后「一关 = 一座小岛」。
+ * 闯关海图：首页「一章 = 一座岛」，点进章节后换成关卡路线卡片（见 pages/chapter）。
  *
  * 岛是现画的 SVG（纯 ASCII，base64 成 data URI 塞进 background-image），
  * 所以不加任何图片资源、矢量不糊、深色皮肤下也清楚。
@@ -14,13 +14,6 @@
  *     sea,                        // 海面（含云、浪、浅滩光晕、虚线航线）data URI
  *     nodes: [{ ...unit, order, left, top, art, tint, metaText }]  // 章节岛
  *   }
- *
- *   buildMap(units, opts) -> {    // 章节内页：把一关画成一座小岛
- *     W, H,
- *     sea,
- *     ribbons: [{ title, done, total, color, top }],   // 章节木牌（opts.ribbon=false 时为空）
- *     nodes:   [{ ...level, order, left, top, art, tint }]  // 关卡岛
- *   }
  */
 
 const W = 686 // 页面内容宽度 = 750 - 32 * 2
@@ -30,7 +23,6 @@ const X_LEFT = 178
 const X_RIGHT = 508
 const BASE_Y = 300
 const PITCH = 320
-const TOP_RIBBON = 96
 
 /* ============================================================
    小工具
@@ -705,7 +697,7 @@ function buildSea(H, centers) {
 }
 
 /* ============================================================
-   整张海图：首页的章节岛 / 章节内的关卡岛
+   整张海图：首页的章节岛
    ============================================================ */
 function gridSpot(i, count) {
   const row = Math.floor(i / 2)
@@ -789,79 +781,8 @@ function buildChapterMap(units) {
   }
 }
 
-/**
- * 章节内页：把这一章的每一关画成一座小岛。
- * opts.ribbon === false 时不画章节木牌、顶部留白收紧（页面自己已有章节头）。
- */
-function buildMap(units, opts) {
-  const list = units || []
-  const showRibbon = !opts || opts.ribbon !== false
-  const baseY = showRibbon ? BASE_Y : 168
-  const seq = []
-  const rawRibbons = []
-
-  list.forEach((u) => {
-    const start = seq.length
-    const levels = u.levels || []
-    levels.forEach((lv) => seq.push(lv))
-    rawRibbons.push({
-      start: start,
-      title: u.title || '',
-      done: Number(u.doneCount || 0),
-      total: Number(u.levelCount || levels.length),
-      color: u.color || '#4FA8E0'
-    })
-  })
-
-  const count = seq.length
-  const rows = Math.max(1, Math.ceil(count / 2))
-  const H = baseY + (rows - 1) * PITCH + 188
-  const centers = []
-  const nodes = []
-
-  seq.forEach((lv, i) => {
-    const spot = gridSpot(i, count)
-    const cx = spot.cx
-    const cy = baseY + spot.row * PITCH
-
-    const theme = THEMES[i % THEMES.length]
-    const mist = lv.state === 'todo'
-    const P = paletteOf(theme, mist)
-
-    nodes.push(
-      Object.assign({}, lv, {
-        order: i + 1,
-        left: cx - ISL_W / 2,
-        top: cy - ISL_H / 2,
-        art: dataUri(islandSvg(theme, i * 13 + 7, mist)),
-        tint: P.base,
-        theme: theme.id
-      })
-    )
-    centers.push([cx, cy])
-  })
-
-  const ribbons = showRibbon
-    ? rawRibbons.map((rb) => {
-        const row = Math.floor(rb.start / 2)
-        return Object.assign({}, rb, {
-          top: row === 0 ? TOP_RIBBON : baseY + row * PITCH - 144
-        })
-      })
-    : []
-
-  return {
-    W: W,
-    H: H,
-    sea: dataUri(buildSea(H, centers)),
-    ribbons: ribbons,
-    nodes: nodes
-  }
-}
-
 module.exports = {
   buildChapterMap: buildChapterMap,
-  buildMap: buildMap,
   islandSvg: islandSvg,
   paletteOf: paletteOf,
   THEMES: THEMES,

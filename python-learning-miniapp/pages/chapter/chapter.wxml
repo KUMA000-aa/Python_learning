@@ -3,7 +3,7 @@
   <view wx:if="{{loading}}" class="sk-wrap">
     <view class="sk sk-hero"></view>
     <view class="sk sk-card"></view>
-    <view class="sk-tip">正在打开章节…</view>
+    <view class="sk sk-tip">正在打开章节…</view>
   </view>
 
   <!-- ===== 出错 ===== -->
@@ -52,54 +52,68 @@
       </view>
       <view class="continue-cta">开始</view>
     </view>
-    <view wx:elif="{{!isEmpty}}" class="ch-done">🏅 本章全部通关，可以点任意一座岛复习</view>
+    <view wx:elif="{{!isEmpty}}" class="ch-done">🏅 本章全部通关，可以点任意一关复习</view>
 
     <!-- 空章节 -->
     <view wx:if="{{isEmpty}}" class="state">
-      <view class="state-emoji">🏝</view>
+      <view class="state-emoji">🗒</view>
       <view class="state-text">这一章还没有关卡</view>
       <view class="state-hint">请确认后端题库已导入</view>
     </view>
 
-    <!-- 本章关卡：一关一座小岛 -->
+    <!-- 本章关卡：一条闯关路线，每关一张关卡卡 -->
     <block wx:else>
-      <view class="chart-head">
-        <view class="chart-title">🏝 本章关卡</view>
-        <view class="chart-desc">点小岛开始答题，通关后记录星星与最佳分</view>
+      <view class="trail-head">
+        <view class="trail-title">🚩 本章关卡</view>
+        <view class="trail-desc">沿路线逐关挑战，通关后记录星星与最佳分</view>
       </view>
 
-      <view
-        class="sea"
-        style="height: {{map.H}}rpx; background-image: url('{{map.sea}}')"
-      >
+      <view class="trail">
         <view
-          class="isl {{node.state}} {{node.isNext ? 'next' : ''}}"
-          wx:for="{{map.nodes}}"
-          wx:for-item="node"
+          class="trail-step {{item.state}}{{item.isNext ? ' next' : ''}}{{item.isLast ? ' last' : ''}}"
+          wx:for="{{unit.levels}}"
+          wx:for-item="item"
           wx:key="id"
-          style="left: {{node.left}}rpx; top: {{node.top}}rpx"
-          data-id="{{node.id}}"
-          data-title="{{node.title}}"
-          data-next="{{node.nextId}}"
+          data-id="{{item.id}}"
+          data-title="{{item.title}}"
+          data-next="{{item.nextId}}"
           bindtap="onLevelTap"
-          hover-class="isl-hover"
+          hover-class="trail-hover"
           hover-stay-time="80"
         >
-          <view wx:if="{{node.isNext}}" class="isl-bubble">出发</view>
-          <view
-            class="isl-art"
-            style="background-image: url('{{node.art}}')"
-          >
-            <view class="isl-no">第 {{node.order}} 关</view>
-            <view wx:if="{{node.state !== 'todo'}}" class="isl-stars">
-              <text class="isl-star {{node.stars >= 1 ? 'on' : ''}}">★</text>
-              <text class="isl-star {{node.stars >= 2 ? 'on' : ''}}">★</text>
-              <text class="isl-star {{node.stars >= 3 ? 'on' : ''}}">★</text>
+          <!-- 左侧路线：关卡徽章 + 连接虚线 -->
+          <view class="trail-rail">
+            <view class="trail-badge" style="{{item.badgeStyle}}">
+              <view wx:if="{{item.isNext}}" class="trail-ping" style="{{item.pingStyle}}"></view>
+              <text wx:if="{{item.state === 'done'}}" class="trail-check">✓</text>
+              <text wx:else class="trail-num">{{item.no}}</text>
             </view>
+            <view wx:if="{{!item.isLast}}" class="trail-line"></view>
           </view>
-          <view class="isl-plate">
-            <view class="isl-name">{{node.title}}</view>
-            <view wx:if="{{node.state !== 'todo'}}" class="isl-meta">最佳 {{node.bestScoreText}} 分</view>
+
+          <!-- 右侧关卡卡 -->
+          <view class="trail-card" style="{{item.cardStyle}}">
+            <view class="trail-main">
+              <view class="trail-row">
+                <text class="trail-name">{{item.title}}</text>
+                <text class="trail-tag" style="{{item.tagStyle}}">{{item.stateLabel}}</text>
+              </view>
+              <view class="trail-meta">
+                <text>第 {{item.no}} 关</text>
+                <text wx:if="{{item.state !== 'todo'}}" class="trail-sep">·</text>
+                <text wx:if="{{item.state !== 'todo'}}">最佳 {{item.bestScoreText}} 分</text>
+                <text wx:if="{{item.state === 'todo'}}" class="trail-sep">·</text>
+                <text wx:if="{{item.state === 'todo'}}">还没挑战过</text>
+              </view>
+              <view class="trail-stars">
+                <text class="trail-star {{item.stars >= 1 ? 'on' : ''}}">★</text>
+                <text class="trail-star {{item.stars >= 2 ? 'on' : ''}}">★</text>
+                <text class="trail-star {{item.stars >= 3 ? 'on' : ''}}">★</text>
+              </view>
+            </view>
+            <view class="trail-go {{item.state === 'todo' && !item.isNext ? 'dim' : ''}}" style="{{item.goStyle}}">
+              {{item.goText}}
+            </view>
           </view>
         </view>
       </view>

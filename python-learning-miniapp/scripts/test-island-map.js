@@ -1,7 +1,7 @@
 /**
  * 闯关海图自检：
- *   首页 = 一章一座岛；章节页 = 一章里每关一座小岛。
- * 覆盖：节点生成、版面约束、雾岛状态、章节木牌、章节页接线、结算「下一关」顺序。
+ *   首页 = 一章一座岛；章节页 = 关卡路线卡片（level-trail）。
+ * 覆盖：节点生成、版面约束、章节状态文案、主题、关卡路线、首页与章节页接线、结算「下一关」顺序。
  * 用法：node scripts/test-island-map.js
  */
 const path = require('path')
@@ -157,45 +157,41 @@ assert(map.THEMES.every((t) => t.decor && typeof t.decor === 'function'), '每�
 const mistArts = map.THEMES.map((t, i) => map.dataUri(map.islandSvg(t, i * 13 + 7, true)))
 assert(mistArts.every((u) => isAscii(decode(u))), '雾岛 SVG 也纯 ASCII')
 
-/* ========== [5] 章节内页：关卡小岛 ========== */
-console.log('\n[5] buildMap 章节内页（一关一座小岛）')
-const chapterUnit = units[0]
-const compact = map.buildMap([chapterUnit], { ribbon: false })
+/* ========== [5] 章节页：关卡路线（level-trail） ========== */
+console.log('\n[5] level-trail 关卡路线（一关一张关卡卡）')
+const levelTrail = require(path.join(ROOT, 'utils/level-trail'))
+const trailLevels = [
+  { id: 1, title: '行与缩进', state: 'done', stars: 3, bestScoreText: '100' },
+  { id: 2, title: '标识符与保留字', state: 'doing', stars: 2, bestScoreText: '86' },
+  { id: 3, title: '注释', state: 'todo', stars: 0, bestScoreText: '0', isNext: true },
+  { id: 4, title: '输入输出', state: 'todo', stars: 0, bestScoreText: '0' }
+]
+const trail = levelTrail.buildTrail(trailLevels, '#1CB0F6')
+const C = '#1CB0F6'
 
-assert(compact.nodes.length === 4, '4 关 → 4 座小岛')
-assert(compact.ribbons.length === 0, '章节内页不画章节木牌')
-assert(compact.nodes.every((n, i) => n.order === i + 1), '关卡序号从第 1 关开始')
-assert(compact.H === 676, '4 关紧凑海图高度 676')
-assert(compact.nodes[0].top === 92, '紧凑模式顶部留白收紧')
-assertInBounds(compact, '章节内页')
+assert(trail.length === 4, '4 关 → 4 张关卡卡')
+assert(trail.every((t, i) => t.no === i + 1), '关卡序号从 1 开始连续')
+assert(trail[0].isLast === false && trail[3].isLast === true, '只有最后一张卡标记 isLast（不画连接虚线）')
+assert(trail[0].stateLabel === '已通关' && trail[1].stateLabel === '进行中', '已通关 / 进行中文案')
+assert(trail[2].stateLabel === '出发' && trail[3].stateLabel === '待挑战', '推荐关卡标「出发」，其余未挑战标「待挑战」')
+assert(trail[0].goText === '复习' && trail[1].goText === '继续' && trail[2].goText === '开始', '按钮文案：复习 / 继续 / 开始')
 
-const compactTodo = compact.nodes[3]
-assert(compactTodo.state === 'todo' && compactTodo.tint === '#C8D9E6', '未探索关卡仍是雾岛（#C8D9E6）')
-assert(decode(compactTodo.art).indexOf('#E9F1F8') > 0, '未探索关卡 SVG 用雾调（rim #E9F1F8）')
-assert(compact.nodes[0].state === 'done' && compact.nodes[0].tint !== '#C8D9E6', '已通关关卡保留主题色')
+assert(trail[0].badgeStyle.indexOf('background:' + C) === 0 && trail[0].badgeStyle.indexOf('box-shadow') > 0, '已通关徽章用章节主色')
+assert(trail[1].badgeStyle.indexOf('background:' + C) === 0, '进行中徽章用章节主色')
+assert(trail[3].badgeStyle === '' && trail[3].goStyle === '', '未开始的关卡不铺主色（灰底待挑战）')
+assert(trail[2].badgeStyle.indexOf('background:' + C) === 0 && trail[2].goStyle.indexOf('background:' + C) === 0, '推荐关卡即使未开始也高亮')
+assert(trail[2].cardStyle === 'border-color:' + C && trail[2].tagStyle === 'background:' + C + ';color:#FFFFFF', '推荐关卡卡片描边 + 标签上主色')
+assert(trail[0].cardStyle === '' && trail[0].tagStyle === '', '普通关卡卡片不带额外描边/标签色')
+assert(trail.every((t) => t.pingStyle === 'border-color:' + C), '脉冲圈统一用章节主色')
+assert(trail[3].goStyle === '' && trail[0].goStyle.indexOf('background:' + C) === 0, '开始按钮：进行过的主色实心，没开始过的灰色')
 
-// 默认模式（多章 + 木牌）仍可用
-const full = map.buildMap(units)
-assert(full.nodes.length === 11 && full.ribbons.length === 3, '默认模式仍能画多章海图')
-assert(full.ribbons.map((r) => r.top).join(',') === '96,796,1436', '章节木牌位置随行变化（96 / 796 / 1436）')
-assert(full.ribbons[0].title === 'CH1-Python基础' && full.ribbons[0].done === 2 && full.ribbons[0].total === 4, '木牌按章节统计进度')
-const RIBBON_H = 52
-const PLATE_MAX = 100
-let clash = null
-full.ribbons.forEach((rb) => {
-  if (clash) return
-  for (let i = 0; i < full.nodes.length; i++) {
-    const n = full.nodes[i]
-    if (rb.top < n.top + map.ISL_H + PLATE_MAX && n.top < rb.top + RIBBON_H) {
-      clash = rb.title + ' × 第 ' + n.order + ' 关'
-      break
-    }
-  }
-})
-assert(!clash, '木牌不压任何岛屿 / 名牌', clash)
-assertInBounds(full, '11 关')
-assert(JSON.stringify(full).length < 160000, '完整海图数据量 ' + Math.round(JSON.stringify(full).length / 1024) + 'KB，可安全 setData')
-assert(map.buildMap([]).nodes.length === 0 && map.buildMap([]).ribbons.length === 0, '空数据不报错')
+// 不传颜色时兜底默认绿；空列表不报错
+const plain = levelTrail.buildTrail([{ id: 9, title: '只有一关', state: 'todo', stars: 0, bestScoreText: '0' }])
+assert(plain.length === 1 && plain[0].isLast === true && plain[0].stateLabel === '待挑战', '只有一关也标记 isLast')
+assert(plain[0].badgeStyle === '' && plain[0].goStyle === '', '未开始的关卡保持灰色')
+assert(levelTrail.buildTrail([], '#1CB0F6').length === 0 && levelTrail.buildTrail().length === 0, '空数据 / 无 color 不报错')
+const fallback = levelTrail.buildTrail([{ id: 1, title: 'x', state: 'done', stars: 1, bestScoreText: '60' }])
+assert(fallback[0].badgeStyle.indexOf('#58CC02') > 0, '没传章节色时兜底默认绿')
 
 /* ========== [6] 首页接线 ========== */
 console.log('\n[6] 首页接线')
@@ -280,11 +276,17 @@ const appJson = fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')
 
 assert(fs.existsSync(path.join(ROOT, 'pages/chapter/chapter.json')), '章节页四件套齐全')
 assert(appJson.indexOf('pages/chapter/chapter') > 0, 'app.json 已注册章节页')
-assert(cWxml.indexOf('map.nodes') > 0 && cWxml.indexOf('onLevelTap') > 0, '章节页遍历关卡小岛并可点击')
-assert(cWxml.indexOf('item.map.ribbons') === -1 && cWxml.indexOf('class="ribbon"') === -1, '章节页不再画章节木牌')
-assert(cWxml.indexOf('ch-head') > 0 && cWxml.indexOf('第 {{node.order}} 关') > 0, '章节头 + 关卡编号')
-assert(cWxss.indexOf('.ch-head') > 0 && cWxss.indexOf('.sea') > 0 && cWxss.indexOf('.isl-art') > 0, '章节页样式就位')
-assert(cJs.indexOf('islandMap.buildMap([unit], { ribbon: false })') > 0, '章节页用紧凑模式画关卡小岛')
+assert(cWxml.indexOf('unit.levels') > 0 && cWxml.indexOf('onLevelTap') > 0, '章节页遍历关卡卡片并可点击')
+assert(cWxml.indexOf('trail-step') > 0 && cWxml.indexOf('trail-badge') > 0 && cWxml.indexOf('trail-line') > 0, '章节页画路线 + 编号徽章 + 连接虚线')
+assert(cWxml.indexOf('class="sea"') === -1 && cWxml.indexOf('isl-art') === -1 && cWxml.indexOf('map.nodes') === -1, '章节页不再用小岛/海图表示关卡')
+assert(cWxml.indexOf('ch-head') > 0 && cWxml.indexOf('第 {{item.no}} 关') > 0, '章节头 + 关卡编号')
+assert(cWxml.indexOf('item.stateLabel') > 0 && cWxml.indexOf('item.goText') > 0 && cWxml.indexOf('item.badgeStyle') > 0, '状态标签 / 按钮文案 / 徽章上色走 level-trail 产出')
+assert(cWxml.indexOf('item.isNext') > 0 && cWxml.indexOf('trail-ping') > 0, '推荐关卡有脉冲圈与「出发」标签')
+assert(cWxss.indexOf('.ch-head') > 0 && cWxss.indexOf('.trail-step') > 0 && cWxss.indexOf('.trail-badge') > 0, '章节页路线样式就位')
+assert(cWxss.indexOf('.trail-card') > 0 && cWxss.indexOf('.trail-go') > 0 && cWxss.indexOf('.trail-star') > 0, '关卡卡 / 按钮 / 星星样式就位')
+assert(cWxss.indexOf('.sea') === -1 && cWxss.indexOf('.isl-art') === -1, '章节页旧岛屿样式已移除')
+assert(cJs.indexOf("require('../../utils/level-trail')") > 0 && cJs.indexOf('levelTrail.buildTrail(levels, color)') > 0, '章节页用 level-trail 排关卡路线')
+assert(cJs.indexOf('islandMap') === -1 && cJs.indexOf('buildMap') === -1, '章节页不再依赖海图')
 assert(cJs.indexOf('levelChain.set(flat)') > 0, '章节页把本章关卡顺序记下来')
 
 // 直接跑一次章节页 loadData
@@ -311,9 +313,13 @@ chapterPage.loadData().then(() => {
   assert(d.unit && d.unit.title === 'CH1-Python基础', '找到章节标题')
   assert(d.unit.levelCount === 2 && d.unit.doneCount === 1 && d.unit.stars === 3 && d.unit.maxStars === 6, '章节统计正确')
   assert(d.unit.color === '#58CC02' && d.unit.percent === 50, '章节主色与完成度正确')
-  assert(d.map && d.map.nodes.length === 2 && d.map.ribbons.length === 0, '章节内页画出 2 座关卡小岛且无木牌')
-  assert(d.map.H === 356 && d.map.nodes[0].top === 92, '紧凑海图高度 356，顶部留白收紧')
-  assert(d.map.nodes[0].state === 'done' && d.map.nodes[1].isNext === true, '关卡状态与推荐关卡正确')
+  assert(d.map === undefined, '章节页不再下发海图数据')
+  assert(d.unit.levels.length === 2 && d.unit.levels[0].no === 1 && d.unit.levels[0].isLast === false, '第 1 张关卡卡：序号 1、后面还有关卡')
+  assert(d.unit.levels[1].no === 2 && d.unit.levels[1].isLast === true, '最后一张关卡卡标记 isLast')
+  assert(d.unit.levels[0].state === 'done' && d.unit.levels[0].stateLabel === '已通关' && d.unit.levels[0].goText === '复习', '已通关卡：已通关 + 复习')
+  assert(d.unit.levels[1].isNext === true && d.unit.levels[1].stateLabel === '出发' && d.unit.levels[1].goText === '开始', '推荐关卡：出发 + 开始')
+  assert(d.unit.levels[1].badgeStyle.indexOf('background:' + d.unit.color) === 0, '推荐关卡徽章上章节主色')
+  assert(d.unit.levels[0].stars === 3 && d.unit.levels[0].bestScoreText === '100', '已通关卡保留星星与最佳分')
   assert(d.nextLevel && d.nextLevel.id === 102 && d.nextLevel.nextId === '', '继续本章指向下一关，最后一关无下一关')
   assert(chain.nextOf(101).nextId === 102 && chain.nextOf(102).nextId === '', '章节内顺序缓存只在章节内串联')
   const resultJs = fs.readFileSync(path.join(ROOT, 'pages/result/result.js'), 'utf8')

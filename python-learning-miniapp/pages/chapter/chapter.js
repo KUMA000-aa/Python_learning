@@ -1,8 +1,8 @@
 const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const skin = require('../../utils/skin')
-const islandMap = require('../../utils/island-map')
 const levelChain = require('../../utils/level-chain')
+const levelTrail = require('../../utils/level-trail')
 
 function fmtScore(value) {
   const n = Number(value || 0)
@@ -16,8 +16,6 @@ Page({
     errorHint: '',
     // 章节头
     unit: null,
-    // 本章海图（一关一座小岛）
-    map: null,
     nextLevel: null,
     isEmpty: false,
     // ===== 皮肤 =====
@@ -158,7 +156,7 @@ Page({
       }
     })
 
-    // 推荐关卡：带「出发」气泡
+    // 推荐关卡：带「出发」标记
     if (nextLevel) {
       levels.forEach((lv) => {
         if (lv.id === nextLevel.id) lv.isNext = true
@@ -172,6 +170,9 @@ Page({
       total > 0 && doneCount >= total ? 'done' : startedCount > 0 ? 'doing' : 'todo'
     const color = this.unitColor || '#58CC02'
 
+    // 把关卡排成一条路线：序号 / 状态文案 / 按钮文案 / 各处上色交给 level-trail
+    const steps = levelTrail.buildTrail(levels, color)
+
     const unit = {
       id: unitRaw.id,
       title: unitRaw.title || this.unitTitle || '',
@@ -182,18 +183,14 @@ Page({
       stars: starsSum,
       maxStars: total * 3,
       percent: total ? Math.round((doneCount / total) * 100) : 0,
-      levels,
+      levels: steps,
     }
-
-    // 章节内页不画章节木牌：页面顶部已有章节头
-    const map = islandMap.buildMap([unit], { ribbon: false })
 
     this.setData({
       loading: false,
       error: '',
       errorHint: '',
       unit,
-      map,
       nextLevel,
       isEmpty: total === 0,
     })
