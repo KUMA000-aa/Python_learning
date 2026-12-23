@@ -4,7 +4,7 @@
 
 > 本仓库包含**前端（微信小程序）**和**后端（FastAPI）**两个独立项目，按子目录组织。
 >
-> 当前版本：**1.1.1**
+> 当前版本：**1.2.0**
 
 ---
 
@@ -14,22 +14,24 @@
 Python-learning/
 ├── python-learning-miniapp/   ← 微信小程序前端（导入微信开发者工具的目录）
 │   ├── app.js / app.json / app.wxss
-│   ├── pages/                 # 学习 / 排行 / 错题 / 我的 / 皮肤 / 答题 / 结算
+│   ├── pages/                 # 学习(海图) / 排行 / 错题 / 我的 / 皮肤 / 商店 / 任务 / 徽章 / 称号 / 答题 / 结算
 │   ├── components/tabbar/     # 自定义底部导航
-│   ├── utils/                 # request / auth / config / skin / audio / combo-copy / summary
+│   ├── utils/                 # request / auth / config / skin / audio / combo-copy / summary / island-map
 │   ├── assets/audio/          # 答题音效（连击音高递增）
-│   └── scripts/test-skin.js   # 皮肤相关逻辑的 Node 冒烟测试
+│   ├── scripts/               # Node 冒烟测试与预览页生成（check-wxss / test-island-map / test-tasks-page …）
+│   └── island-preview.html    # 闯关海图预览（scripts/build-island-preview.js 产出）
 │
 └── python-learning-backend/   ← FastAPI 后端服务
     ├── app/
-    │   ├── main.py            # FastAPI 入口（启动时自动补齐表字段）
-    │   ├── core/              # 配置 / 数据库 / JWT / 星级 / 等级 / 皮肤
-    │   ├── models/            # ORM 模型
-    │   ├── routers/           # auth / courses / levels / answers / progress / profile / leaderboard
+    │   ├── main.py            # FastAPI 入口（启动时自动建新表、补齐旧表字段）
+    │   ├── core/              # 配置 / 数据库 / JWT / 星级 / 等级 / 皮肤 / 经济(金币) / 商店 / 称号 / 徽章 / 每日与小组任务
+    │   ├── models/            # ORM 模型（新增 user_items / user_achievements / daily_claims）
+    │   ├── routers/           # auth / courses / levels / answers / progress / profile / leaderboard / shop / tasks / achievements / titles
     │   ├── schemas/           # Pydantic 出入参
     │   ├── init_db.py         # 建表 + 轻量迁移（幂等）
     │   ├── seed.py            # 题库数据（CH1/CH2/CH4，共 69 题）
     │   └── seed_leaderboard.py# 排行榜演示同学
+    ├── scripts/               # seed_group_demo / check_* 校验 / build_*_preview 预览生成
     ├── requirements.txt
     └── README.md              # 后端详细说明
 ```
@@ -39,22 +41,28 @@ Python-learning/
 ## 功能一览
 
 ### 学习链路
-- **关卡地图**：课程 → 单元 → 关卡，蛇形排列，显示三态（已通关 / 进行中 / 未开始）与历史最佳星级
+- **闯关海图**：课程画成一片海，每关一座主题岛，虚线航线把岛屿串起来；章节用海面木牌标进度，未探索的关卡褪成灰蓝雾岛
 - **答题**：逐题作答，立即判分并展示解析；支持单选、判断、填空、代码补全（多空）四种题型
 - **结算**：得分、星级、正确率、逐题回顾；答完全部题目才能触发首次闯关奖励
 
 ### 成长体系
 - **星级**：全对 3 星，正确率 ≥ 2/3 两星，≥ 1/3 一星；历史最佳只升不降
 - **经验**：只在**首次完整闯关**发放 = 通关奖励（50 + 星级 × 30）+ 探索奖励（答对题数 × 15），重复挑战不刷分
+- **金币**：同样每关只发一次（首通 `5 + 星级 × 2`），另有每日连签（`2 + 连签加成`，满 7 天再 +10）
 - **等级 / 段位**：上限 Lv30；每 5 级一个段位（黑铁 → 青铜 → 白银 → 黄金 → 钻石 → 王者），跨段叫「晋级」
-- **头像框**：8 款，按等级解锁，佩戴校验在后端
+- **每日任务**：5 项完成 3 项可领（8 金币 + 40 EXP），进度按当天答题实时算、每天限领一次；累计 7/14/30 天发限定外观
+- **小组共同任务**：组内每人都达标才能领（每日 5 金币，每周 15 金币 + 60 EXP），能看到卡在哪位队友身上
+- **成就徽章**：14 枚（铜 / 银 / 金），按答题、订正、通关、三星、坚持等指标自动点亮并发金币
+- **兑换商店**：金币兑换复活卡、续签卡、称号、头像框、皮肤；已解锁或买过的不重复出售
+- **头像框**：14 款按等级解锁 + 1 款任务限定「任务之星」，佩戴校验在后端
+- **称号**：16 个（商店 12 / 徽章奖励 3 / 任务奖励 1），可佩戴在昵称下方
 - **皮肤**：14 套配色（含 4 套深色、1 套满星限定、1 套任务限定），后端下发色板令牌，前端转 CSS 变量，全站跟随
 
 ### 辅助功能
 - **错题本**：只收录「最新一次作答仍答错」的题，原地重做，答对自动移出
-- **排行榜**：闯关进度 / 每日打卡 / 学习小组三张榜，一次请求全量返回
-- **个人主页**：通关进度、正确率、平均分、学习天数、答题次数、头像框与皮肤收藏
-- **答题体验**：连击计数与分档文案、连击音效、震动反馈、静音开关、结算分数滚动与星级动画
+- **排行榜**：闯关进度 / 等级 / 每日打卡 / 学习小组 四张榜，一次请求全量返回
+- **个人主页**：通关进度、正确率、平均分、学习天数、答题次数、金币与签到，外加头像框、皮肤、任务、徽章、称号的收集入口
+- **答题体验**：连击计数与分档文案、连击音效、复活卡重答、震动反馈、静音开关、结算分数滚动与星级动画
 
 ### 题库内容
 
@@ -95,13 +103,14 @@ python -m app.init_db
 python -m app.seed
 python -m app.seed_leaderboard
 
+# 可选：小程序登录过一次后，跑 python scripts/seed_group_demo.py 生成小组任务演示数据
 # 启动服务（端口 8001）
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
 看到 `Uvicorn running on http://0.0.0.0:8001` 即成功。浏览器访问 `http://127.0.0.1:8001/docs` 可在线调试所有接口。
 
-> 已有旧版数据库时，新增字段会自动补齐；但题库内容需要用 `python -m app.seed` 重新导入（新版本为 3 章 11 关 69 题）。
+> 已有旧版数据库时，启动会自动建新表（`user_items` / `user_achievements` / `daily_claims`）并补齐新字段，不用删库；题库内容没有变化，不需要重跑 `seed`。
 
 ### 2. 启动前端（微信小程序）
 
@@ -122,38 +131,41 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 
 ---
 
-## 已有旧版本？更新到 1.1.1
+## 已有旧版本？更新到 1.2.0
 
 ```powershell
 # 1. 拉取最新代码（有本地改动先 git stash）
 git checkout main
 git pull origin main
 
-# 2. 更新依赖
+# 2. 更新依赖（新增依赖很少，装一遍保险）
 cd python-learning-backend
 venv\Scripts\activate
 pip install -r requirements.txt
 
-# 3. 重新导入题库（由 6 题变为 69 题）
-python -m app.seed
+# 3. 直接重启后端
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 
-# 4. 重启后端
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+# 4. （可选）小程序登录过一次后，跑一次小组任务演示数据
+python scripts/seed_group_demo.py
 ```
 
+- **不用删库**：启动时 `ensure_schema()` 会自动建 `user_items` / `user_achievements` / `daily_claims` 三张新表，并给 `users` 补上 `coins / title / checkin_streak / last_checkin_date`、给 `user_progress` 补上 `coins_awarded` 等列；老进度按「已发过经验 = 金币也领过」对齐一次标记，不会重复刷币，等级也不会掉。
+- **题库没改**：仍是 3 章 11 关 69 题，不需要重跑 `python -m app.seed`（重跑只影响题库，不动答题记录）。
 - `.env`、`venv`、`app.db` 都在 `.gitignore` 里，更新不会覆盖。
 - 想清空旧进度重新开始：删除 `app.db` 后依次执行 `python -m app.init_db`、`python -m app.seed`、`python -m app.seed_leaderboard`。
-- 小程序端重新「编译」即可，`utils/config.js` 的 `BASE_URL` 保持你自己的地址。
+- **小程序端重新「编译」即可**（新增了商店 / 任务 / 徽章 / 称号页面），`utils/config.js` 的 `BASE_URL` 保持你自己的地址。
 
 ---
 
 ## 演示流程（首次打开会经历什么）
 
 1. **首次启动** → `app.js` 自动调 `/auth/wx-login` 登录（未配密钥时自动 mock）
-2. **学习页** → 拉课程树 + 各关进度 + 个人统计，渲染关卡地图、段位经验条
-3. **点击关卡** → 逐题作答，立即判分；答对累计连击并播放对应音高的音效
-4. **答完全部题目** → 结算：得分滚动、星级弹出、经验条推进、升级/晋级提示、错题回顾
-5. **排行 / 错题 / 我的** → 三张榜单切换、错题原地重做、头像框与皮肤切换
+2. **学习页** → 拉课程树 + 各关进度 + 个人统计，渲染闯关海图（主题岛屿 / 虚线航线 / 章节木牌）与段位经验条
+3. **点击岛屿** → 逐题作答，立即判分；答对累计连击并播放对应音高的音效，答错可用复活卡重答一次
+4. **答完全部题目** → 结算：分数逐格加分、星级弹出、经验与金币入账、升级/晋级提示、错题回顾
+5. **我的 → 任务 / 徽章 / 称号 / 商店 / 皮肤** → 每日任务领奖与里程碑、徽章自动点亮、称号佩戴、金币兑换道具与外观
+6. **排行 / 错题** → 四张榜单切换、错题原地重做
 
 ---
 
@@ -175,7 +187,18 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
 | POST | `/profile/frame` | 佩戴头像框（校验等级） | ✅ |
 | GET  | `/profile/skins` | 皮肤列表与解锁状态 | ✅ |
 | POST | `/profile/skin` | 换皮肤（校验等级或满星） | ✅ |
-| GET  | `/leaderboard` | 三张排行榜 + 我的排名 | ✅ |
+| GET  | `/leaderboard` | 四张排行榜（闯关 / 等级 / 打卡 / 小组）+ 我的排名 | ✅ |
+| GET  | `/shop` | 商店：金币余额、商品（道具 / 称号 / 头像框 / 皮肤）、签到状态 | ✅ |
+| POST | `/shop/buy` | 用金币兑换商品 | ✅ |
+| POST | `/shop/use` | 消耗一张道具（复活卡 / 续签卡） | ✅ |
+| GET/POST | `/shop/checkin` | 每日连签状态 / 签到领金币 | ✅ |
+| POST | `/shop/title` | 佩戴 / 摘下称号（商店侧） | ✅ |
+| GET  | `/titles` | 称号图鉴（已拥有 / 佩戴中 / 获取来源） | ✅ |
+| POST | `/titles/equip` | 佩戴 / 摘下称号（图鉴侧） | ✅ |
+| GET  | `/achievements` | 成就徽章墙（进入即对账，自动点亮并结算奖励） | ✅ |
+| GET  | `/tasks` | 每日任务 + 累计里程碑 + 小组共同任务 | ✅ |
+| POST | `/tasks/claim` | 领取每日任务奖励 | ✅ |
+| POST | `/tasks/group/claim` | 领取小组共同任务奖励 | ✅ |
 
 完整接口文档见 [python-learning-backend/API.md](python-learning-backend/API.md)。
 
@@ -192,7 +215,11 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
 | 成就徽章 | 14 枚，按答题/通关/三星/订正等指标自动点亮 | `app/core/achievements.py` |
 | 小组任务 | 全员达成才能领（每日 5 金币、每周 15 金币 + 60 EXP） | `app/core/group_task.py` |
 | 等级 | `need(lv) = 120 + 100×(lv-1) + 12×(lv-1)²`，上限 Lv30 | `app/core/leveling.py` |
-| 皮肤解锁 | 等级解锁 或 全部关卡 3 星 | `app/core/skins.py` |
+| 头像框 | 14 款按等级解锁 + 1 款任务限定（`unlock_type="reward"`） | `app/core/leveling.py` |
+| 皮肤解锁 | 等级解锁 或 全部关卡 3 星；奖励型只看任务累计天数 | `app/core/skins.py` |
+| 兑换商店 | 售价统一在 `PRICE` 改一处；已拥有、等级已解锁的不再出售 | `app/core/shop.py` |
+| 称号 | 16 个（商店 12 / 徽章 3 / 任务 1），佩戴走后端校验 | `app/core/titles.py` |
+| 道具 | 复活卡（每题重答一次）、续签卡（断签补一天），库存记在 `user_items` | `app/core/inventory.py` |
 
 ---
 
@@ -209,6 +236,9 @@ A: 保持 `config.js` 里 `USE_MOCK_LOGIN = true`，`MOCK_CODE` 用一个固定�
 
 **Q: 排行榜里没有别人？**
 A: 在后端目录执行 `python -m app.seed_leaderboard` 生成 12 位演示同学（可重复运行，不会动真实用户）。
+
+**Q: 小组任务一直显示「还有队友没完成」，领不了奖？**
+A: 正常——小组任务要求组内**每个成员**当天都完成 3 项每日任务。演示时可以跑 `python scripts/seed_group_demo.py`，脚本会把测试号拉进「变量小分队」并给队友补上当天记录；第二天想再看效果需要重跑一次。
 
 **Q: 怎么导入新的课程/题目？**
 A: 改 `python-learning-backend/app/seed.py` 里的演示数据，然后重新运行 `python -m app.seed`。

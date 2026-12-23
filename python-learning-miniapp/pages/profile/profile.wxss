@@ -491,7 +491,7 @@
   color: var(--sk-primary, #58CC02);
 }
 
-/* 星星数用金色，和关卡地图上的星保持一致 */
+/* 星星数用金色，和闯关海图上的星保持一致 */
 .cell.gold .cell-value {
   color: #E0A800;
 }

@@ -79,56 +79,59 @@
         <view class="continue-cta">开始</view>
       </view>
 
-      <!-- ===== 课程 → 单元 → 关卡地图 ===== -->
+      <!-- ===== 闯关海图：一关一座岛，一章一片海域 ===== -->
       <view class="course" wx:for="{{courses}}" wx:key="id">
-        <view class="course-title">{{item.title}}</view>
-        <view class="course-desc" wx:if="{{item.description}}">{{item.description}}</view>
+        <view class="chart-head">
+          <view class="chart-title">🗺 {{item.title}}</view>
+          <view class="chart-desc" wx:if="{{item.description}}">{{item.description}}</view>
+        </view>
 
-        <view class="unit c{{unit.ci}}" wx:for="{{item.units}}" wx:for-item="unit" wx:key="id">
-          <view class="unit-head" style="background: {{unit.color}}">
-            <view class="unit-title">{{unit.title}}</view>
-            <view class="unit-meta">{{unit.doneCount}}/{{unit.levelCount}} 关</view>
+        <view
+          class="sea"
+          style="height: {{item.map.H}}rpx; background-image: url('{{item.map.sea}}')"
+        >
+          <!-- 章节木牌 -->
+          <view
+            class="ribbon"
+            wx:for="{{item.map.ribbons}}"
+            wx:for-item="rb"
+            wx:key="title"
+            style="top: {{rb.top}}rpx"
+          >
+            <view class="ribbon-dot" style="background: {{rb.color}}"></view>
+            <text class="ribbon-title">{{rb.title}}</text>
+            <text class="ribbon-prog">{{rb.done}}/{{rb.total}}</text>
           </view>
 
-          <view class="unit-bar">
-            <view class="unit-bar-fill" style="width: {{unit.percent}}%; background: {{unit.color}}"></view>
-          </view>
-
-          <view class="path">
+          <!-- 岛屿节点 -->
+          <view
+            class="isl {{node.state}} {{node.isNext ? 'next' : ''}}"
+            wx:for="{{item.map.nodes}}"
+            wx:for-item="node"
+            wx:key="id"
+            style="left: {{node.left}}rpx; top: {{node.top}}rpx"
+            data-id="{{node.id}}"
+            data-title="{{node.title}}"
+            data-next="{{node.nextId}}"
+            bindtap="onLevelTap"
+            hover-class="isl-hover"
+            hover-stay-time="80"
+          >
+            <view wx:if="{{node.isNext}}" class="isl-bubble">出发</view>
             <view
-              class="node-wrap"
-              wx:for="{{unit.levels}}"
-              wx:for-item="level"
-              wx:key="id"
-              style="align-self: {{level.align}}"
+              class="isl-art"
+              style="background-image: url('{{node.art}}')"
             >
-              <view wx:if="{{level.isNext}}" class="start-bubble">开始</view>
-
-              <view
-                class="node {{level.state}} {{level.isNext ? 'next' : ''}}"
-                data-id="{{level.id}}"
-                data-title="{{level.title}}"
-                data-next="{{level.nextId}}"
-                bindtap="onLevelTap"
-                hover-class="node-hover"
-              >
-                <block wx:if="{{level.state === 'done'}}">👑</block>
-                <block wx:else>{{level.badge}}</block>
+              <view class="isl-no">第 {{node.order}} 关</view>
+              <view wx:if="{{node.state !== 'todo'}}" class="isl-stars">
+                <text class="isl-star {{node.stars >= 1 ? 'on' : ''}}">★</text>
+                <text class="isl-star {{node.stars >= 2 ? 'on' : ''}}">★</text>
+                <text class="isl-star {{node.stars >= 3 ? 'on' : ''}}">★</text>
               </view>
-
-              <view class="node-title">{{level.title}}</view>
-
-              <!-- 星级：三颗星，点亮数量 = 历史最佳星级 -->
-              <view class="stars {{level.state}}">
-                <text class="star {{level.stars >= 1 ? 'on' : ''}}">★</text>
-                <text class="star {{level.stars >= 2 ? 'on' : ''}}">★</text>
-                <text class="star {{level.stars >= 3 ? 'on' : ''}}">★</text>
-              </view>
-
-              <view class="node-meta {{level.state}}">
-                <block wx:if="{{level.state === 'todo'}}">未开始</block>
-                <block wx:else>最佳 {{level.bestScoreText}} 分</block>
-              </view>
+            </view>
+            <view class="isl-plate">
+              <view class="isl-name">{{node.title}}</view>
+              <view wx:if="{{node.state !== 'todo'}}" class="isl-meta">最佳 {{node.bestScoreText}} 分</view>
             </view>
           </view>
         </view>

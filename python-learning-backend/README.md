@@ -2,7 +2,7 @@
 
 Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 
-已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**。
+已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、四张排行榜**（当前版本 1.2.0）。
 
 ## 技术栈
 
@@ -16,23 +16,34 @@ Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 ```
 python-learning-backend/
 ├── app/
-│   ├── main.py              # FastAPI 入口（include 所有路由）
-│   ├── init_db.py           # 建表脚本（首次运行必跑）
+│   ├── main.py              # FastAPI 入口（include 所有路由；启动时跑 ensure_schema）
+│   ├── init_db.py           # 建表 + 轻量迁移（幂等，老库自动补表补列）
 │   ├── seed.py              # 题库数据（CH1/CH2/CH4，3 章 11 关 69 题）
+│   ├── seed_leaderboard.py  # 排行榜演示同学（12 人）
 │   ├── core/
 │   │   ├── config.py        # 配置（读 .env）
 │   │   ├── database.py      # SQLAlchemy 引擎 + 会话
 │   │   ├── security.py      # JWT 签发 / 校验
 │   │   ├── scoring.py       # 星级规则（全站唯一口径）
-│   │   ├── leveling.py      # 经验/等级/头像框规则（全站唯一口径）
+│   │   ├── leveling.py      # 经验/等级/段位/头像框规则（全站唯一口径）
+│   │   ├── economy.py       # 金币发放（首通 + 连签）
+│   │   ├── shop.py          # 商店商品与售价（道具/称号/头像框/皮肤）
+│   │   ├── inventory.py     # 用户道具库存（user_items）与消耗
 │   │   ├── skins.py         # 皮肤色板与解锁规则（全站唯一口径）
+│   │   ├── titles.py        # 称号定义（商店/成就/任务来源）与佩戴校验
+│   │   ├── achievements.py  # 14 枚成就徽章定义与结算
+│   │   ├── daily.py         # 每日任务、领奖与累计里程碑
+│   │   ├── group_task.py    # 小组共同任务（全员达成才能领）
+│   │   ├── activity.py      # 统一口径：某天/某段日期内的学习行为统计
 │   │   └── deps.py          # 依赖注入 get_current_user（从 token 取用户）
 │   ├── models/              # ORM 模型
-│   │   ├── user.py          # User（微信用户，openid 唯一）
+│   │   ├── user.py          # User（微信用户，金币/皮肤/头像框/称号/连签）
 │   │   ├── course.py        # Course / Unit / Level（课程 → 单元 → 关卡）
 │   │   ├── question.py      # Question（题目，options 存 JSON）
 │   │   ├── answer.py        # AnswerRecord（每次作答记录）
-│   │   └── progress.py      # UserProgress（每关的通关状态、星级、经验发放标记）
+│   │   ├── progress.py      # UserProgress（每关通关状态、星级、经验/金币发放标记）
+│   │   ├── user_item.py     # UserItem（已购/已获得的道具、称号、头像框、皮肤）
+│   │   └── achievement.py   # UserAchievement / DailyClaim（徽章解锁、每日/小组领奖记录）
 │   ├── schemas/             # Pydantic 出入参
 │   │   ├── auth.py          # WxLoginRequest / LoginResponse
 │   │   ├── course.py        # CourseOut / UnitOut / LevelBrief
@@ -40,20 +51,31 @@ python-learning-backend/
 │   │   ├── answer.py        # AnswerSubmitRequest / Response
 │   │   ├── progress.py      # ProgressOut / LevelCompleteResponse
 │   │   ├── profile.py       # ProfileStatsOut / WrongQuestionOut / AvatarFrameOut / SkinOut
-│   │   └── leaderboard.py   # 排行榜出参
-│   └── routers/             # 路由
-│       ├── auth.py          # POST /auth/wx-login, /auth/mock-login
-│       ├── courses.py       # GET /courses
-│       ├── levels.py        # GET /levels/{id}/questions
-│       ├── answers.py       # POST /answers
-│       ├── progress.py      # GET+POST /progress/levels/{id}（含经验发放）
-│       ├── profile.py       # /profile/stats、/wrong-questions、/frames、/frame、/skins、/skin
-│       └── leaderboard.py   # GET /leaderboard（三张榜）
+│   │   ├── leaderboard.py   # 排行榜出参（四张榜）
+│   │   ├── shop.py          # 商店、购买、签到、道具使用
+│   │   ├── titles.py        # 称号图鉴
+│   │   ├── achievements.py  # 徽章墙
+│   │   └── tasks.py         # 每日任务 / 里程碑 / 小组任务
+│   ├── routers/             # 路由
+│   │   ├── auth.py          # POST /auth/wx-login, /auth/mock-login
+│   │   ├── courses.py       # GET /courses
+│   │   ├── levels.py        # GET /levels/{id}/questions
+│   │   ├── answers.py       # POST /answers
+│   │   ├── progress.py      # GET+POST /progress/levels/{id}（含经验/金币发放）
+│   │   ├── profile.py       # /profile/stats、/wrong-questions、/frames、/frame、/skins、/skin
+│   │   ├── leaderboard.py   # GET /leaderboard（四张榜）
+│   │   ├── shop.py          # GET /shop、/shop/buy、/shop/use、/shop/title、/shop/checkin
+│   │   ├── titles.py        # GET /titles、POST /titles/equip
+│   │   ├── achievements.py  # GET /achievements
+│   │   └── tasks.py         # GET /tasks、POST /tasks/claim、/tasks/group/claim
+├── scripts/                 # seed_group_demo.py（小组任务演示）、check_*.py 校验、build_*.py 预览
 ├── requirements.txt
 ├── .env                     # 本地配置，gitignore 不入库
 ├── app.db                   # SQLite 数据库，首次 seed 后生成
 └── README.md
 ```
+
+> 目录里的 `scripts/` 是后端根目录下的独立文件夹（不是 `app/scripts/`），包含 `seed_group_demo.py`、`check_tasks.py`、`check_shop.py`、`check_skins.py`、`check_replay_reward.py`、`grant_coins.py`、`remap_progress_after_seed.py` 等运维/校验脚本。
 
 ## 快速开始
 
@@ -79,9 +101,11 @@ WX_APPID=
 WX_SECRET=
 "@ | Out-File -Encoding utf8 .env
 
-# 5. 建表 + 导入题库数据
+# 5. 建表 + 导入题库数据（可选：排行榜演示同学 / 小组任务演示）
 python -m app.init_db
 python -m app.seed
+python -m app.seed_leaderboard
+# 小程序登录过一次后再跑：python scripts/seed_group_demo.py
 
 # 6. 启动服务（端口 8001，让手机也能访问用 0.0.0.0）
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
@@ -105,6 +129,8 @@ EOF
 
 python -m app.init_db
 python -m app.seed
+python -m app.seed_leaderboard
+# 小程序登录过一次后再跑：python scripts/seed_group_demo.py
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
@@ -147,7 +173,19 @@ INFO:     Application startup complete.
 | POST | `/profile/frame` | 切换佩戴头像框（校验等级） | ✅ |
 | GET  | `/profile/skins` | 全部皮肤与解锁状态（含色板令牌） | ✅ |
 | POST | `/profile/skin` | 换皮肤（校验等级或满星） | ✅ |
-| GET  | `/leaderboard` | 闯关进度 / 打卡天数 / 小组总分三张榜 | ✅ |
+| GET  | `/leaderboard` | 闯关进度 / 等级 / 打卡天数 / 学习小组 四张榜 | ✅ |
+| GET  | `/shop` | 商店：金币余额、签到状态、道具 / 称号 / 头像框 / 皮肤商品 | ✅ |
+| POST | `/shop/buy` | 金币兑换商品（校验余额与是否已拥有） | ✅ |
+| POST | `/shop/use` | 消耗一张道具（复活卡 / 续签卡） | ✅ |
+| GET  | `/shop/checkin` | 今日是否可签到、连签天数 | ✅ |
+| POST | `/shop/checkin` | 每日签到领金币（含连签加成） | ✅ |
+| POST | `/shop/title` | 佩戴 / 摘下称号（商店侧） | ✅ |
+| GET  | `/titles` | 称号图鉴：已拥有 / 佩戴中 / 获取来源与提示 | ✅ |
+| POST | `/titles/equip` | 佩戴 / 摘下称号（图鉴侧） | ✅ |
+| GET  | `/achievements` | 成就徽章墙（进入即结算，自动点亮并发奖） | ✅ |
+| GET  | `/tasks` | 每日任务进度 + 累计里程碑 + 小组共同任务 | ✅ |
+| POST | `/tasks/claim` | 领取每日任务奖励（每天一次） | ✅ |
+| POST | `/tasks/group/claim` | 领取小组共同任务奖励（全员达成才可领） | ✅ |
 
 带鉴权的接口需在请求头携带：
 ```
@@ -231,6 +269,28 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 
 老库升级：`ensure_schema()` 会自动补 `users.skin`（默认 `classic`），已有用户不受影响。
 
+## 金币、商店与道具
+
+规则在 `app/core/economy.py` / `shop.py` / `inventory.py`：
+
+- **金币来源**：首次通关（每关只发一次）`5 + 星级 × 2`；每日签到 `2 + min(连签-1, 3)`，连签满 7 天额外 `+10`
+- **每关只发一次**：`user_progress.coins_awarded` 记录发放标记，重复挑战给 0，避免刷简单关攒币；老库启动时按 `exp_awarded` 对齐一次
+- **商店商品**：四类——道具（复活卡 / 续签卡）、称号（12 个）、头像框（等级可解锁的不能再买）、皮肤（奖励限定款不在售）；售价统一在 `shop.py` 的 `PRICE` 改一处（当前测试期统一 1 金币）
+- **道具消耗**：复活卡在答题页答错后使用（撤掉本题错答、连击接回原值、每题限一次）；续签卡断签时把连签接上
+- **不重复出售 / 不重复发奖**：`user_items` 记 `(user_id, kind, item_id)` 与数量，唯一约束防重复入库
+- 前端拿到的 `owned / equipped / affordable / unlock_hint` 都已由后端算好，不在前端做判断
+
+## 称号、徽章与任务
+
+- **称号**（`titles.py`）：16 个，`source` 分 `shop` 12 / `achievement` 3 / `task` 1；当前佩戴存 `users.title`，佩戴前校验是否拥有
+- **每日任务**（`daily.py`）：5 项里完成 3 项可领 `+8 金币 + 40 EXP`，每天限领一次；进度不落库，按 `activity.py` 的口径实时统计当天答题记录，只把领奖写进 `daily_claims`（唯一约束防重领）
+- **累计里程碑**：累计领满 7 / 14 / 30 天分别发「任务之星」头像框（`f15`）、「落日远征」皮肤（`quest`）、「恒心者」称号（`steadfast`），三者均为 `unlock_type="reward"`
+- **成就徽章**（`achievements.py`）：14 枚分铜 / 银 / 金，打开 `/achievements` 时对账，首次达成写 `user_achievements` 并发金币；三枚金徽章各附赠一个称号
+- **小组共同任务**（`group_task.py`）：按 `users.group_name` 分组，组内**每个成员**都达成才可领——每日（每人当天 3 项每日任务）5 金币/人，每周（每人本周领满 5 天）15 金币 + 60 EXP/人；未分组返回 `in_group=false`
+- **奖励型外观**：头像框 / 皮肤支持 `unlock_type="reward"`，既不看等级也不上架商店，只能靠任务/成就发放（写 `user_items`，`via="reward"`）
+
+完整字段与示例见 [API.md](./API.md) 的「任务、徽章与小组」一节。
+
 ### 曲线换版怎么处理老数据
 
 `leveling_v2` 是一次性迁移（标记存在 `app_meta` 表，只跑一次）：
@@ -245,14 +305,17 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 ```
 User (1) ──── (N) AnswerRecord ──── (1) Question ──── (1) Level ──── (1) Unit ──── (1) Course
    │                                      │
-   └────── (1) UserProgress ──────────────┘
-            (user_id + level_id 联合唯一)
+   ├────── (1) UserProgress ──────────────┘   (user_id + level_id 联合唯一)
+   ├────── (N) UserItem                       (user_id + kind + item_id 唯一，记道具/称号/头像框/皮肤)
+   ├────── (N) UserAchievement                (user_id + achievement_id 唯一，记徽章与发放奖励)
+   └────── (N) DailyClaim                     (user_id + kind + claim_date 唯一，记每日/小组领奖)
 ```
 
 - 一个用户可以有多个答题记录（AnswerRecord），每题多次作答都会记录
 - 结算时按 question_id 去重，取**最新一次**作答判定对错
-- UserProgress 记录每关的通关状态、得分、尝试次数、星级，以及经验是否已发放
-- User.exp 累计经验，等级由经验推导；User.avatar_frame 记录当前佩戴的头像框
+- UserProgress 记录每关的通关状态、得分、尝试次数、星级，以及经验 / 金币是否已发放
+- User.exp 累计经验，等级由经验推导；User.coins / title / avatar_frame / skin / checkin_streak 记录当前装扮与连签
+- user_achievements、daily_claims、user_items 三张新表由启动时的 `ensure_schema()` 自动创建，老库不用手动迁移
 
 ## 常见问题
 
@@ -272,6 +335,12 @@ A: 直接删 `app.db`，再跑 `python -m app.init_db` + `python -m app.seed`。
 **Q: 想加新的课程/关卡/题目？**
 A: 改 `seed.py` 里的题库数据结构（课程 → 单元 → 关卡 → 题目），然后 `python -m app.seed`。
 生产环境建议建个管理后台直接操作数据库。
+
+**Q: 从 1.1.x 升级会不会丢进度？**
+A: 不会。启动时 `ensure_schema()` 自动建 `user_items / user_achievements / daily_claims` 并补列；老进度按 `exp_awarded` 对齐金币发放标记，不会重复刷币，经验与等级保留。
+
+**Q: 小组任务一直领不了？**
+A: 小组任务要求组内每个成员都达成——每日任务要每人当天完成 3 项，每周任务要每人本周领满 5 天。演示时执行 `python scripts/seed_group_demo.py` 生成队友数据（第二天需重跑）。
 
 **Q: 想切到 MySQL？**
 A: 把 `.env` 的 `DATABASE_URL` 改成 `mysql+pymysql://user:pass@localhost:3306/dbname`，装好 `pip install pymysql` 即可，代码不用改。

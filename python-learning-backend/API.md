@@ -356,7 +356,7 @@
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | score | float | 最近一次得分 |
-| stars | int | 历史最佳星级 0-3（关卡地图上的星星） |
+| stars | int | 历史最佳星级 0-3（闯关海图岛上的星星） |
 | best_score | float | 历史最高分 |
 
 > 未产生进度时返回默认值：`id=null, is_completed=false, score=0, stars=0, best_score=0, attempts=0`

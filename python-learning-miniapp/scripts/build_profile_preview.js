@@ -57,7 +57,7 @@ const html = `<!DOCTYPE html>
       <div class="entry-icon">📚</div>
       <div class="entry-main">
         <div class="entry-title">继续闯关</div>
-        <div class="entry-sub">回到关卡地图，挑下一关</div>
+        <div class="entry-sub">回到闯关海图，挑下一座岛</div>
       </div>
       <div class="entry-arrow">›</div>
     </div>

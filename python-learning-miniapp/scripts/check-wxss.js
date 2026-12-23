@@ -30,8 +30,9 @@ function topLevelRules(css) {
   let m
   while ((m = re.exec(src))) {
     const sel = m[1].trim().replace(/\s+/g, ' ')
-    // @keyframes 里的百分比帧、from/to 帧都跳过
-    if (/^(from|to|\d+%)$/.test(sel)) continue
+    // @keyframes 里的百分比帧（含 "0%, 100%" 这种逗号写法）和 from/to 帧都跳过
+    const isFrame = sel.split(',').every((part) => /^(from|to|\d+(\.\d+)?%)$/.test(part.trim()))
+    if (isFrame) continue
     if (sel.startsWith('@')) continue
     const props = (m[2].match(/[-a-zA-Z]+(?=\s*:)/g) || []).map((s) => s.trim())
     if (!props.length) continue

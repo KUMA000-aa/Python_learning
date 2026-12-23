@@ -1,9 +1,7 @@
 const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const skin = require('../../utils/skin')
-
-// 关卡节点在路径上的左右摆动顺序，做出多邻国那种蛇形地图
-const ALIGN_CYCLE = ['flex-start', 'center', 'flex-end', 'center']
+const islandMap = require('../../utils/island-map')
 
 // 单元配色（主色 / 深色，深色用于立体投影与文字）
 const UNIT_COLORS = [
@@ -172,7 +170,7 @@ Page({
         const ci = colorIndex % UNIT_COLORS.length
         colorIndex += 1
 
-        const levels = (unit.levels || []).map((level, idx) => {
+        const levels = (unit.levels || []).map((level) => {
           const progress = progressMap[level.id] || {}
           const done = !!progress.is_completed
           const score = Number(progress.score || 0)
@@ -206,8 +204,6 @@ Page({
           return {
             id: level.id,
             title: level.title,
-            badge: idx + 1,
-            align: ALIGN_CYCLE[idx % ALIGN_CYCLE.length],
             state,
             stars,
             bestScoreText: fmtScore(bestScore),
@@ -232,7 +228,7 @@ Page({
       }),
     }))
 
-    // 标记推荐关卡（用于在地图上高亮 + 显示「开始」气泡）
+    // 标记推荐关卡（用于在地图上高亮 + 显示「出发」气泡）
     if (nextLevel) {
       viewCourses.forEach((course) => {
         course.units.forEach((unit) => {
@@ -242,6 +238,11 @@ Page({
         })
       })
     }
+
+    // 把每一章画成一片海：岛屿位置 / 岛屿插画 / 海面背景都在这里有定论
+    viewCourses.forEach((course) => {
+      course.map = islandMap.buildMap(course.units)
+    })
 
     const percent = total ? Math.round((completed / total) * 100) : 0
     let heroSub = '每天一小关，离独立写代码更近一步'

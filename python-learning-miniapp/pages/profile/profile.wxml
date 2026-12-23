@@ -192,7 +192,7 @@
       <view class="entry-icon">📚</view>
       <view class="entry-main">
         <view class="entry-title">继续闯关</view>
-        <view class="entry-sub">回到关卡地图，挑下一关</view>
+        <view class="entry-sub">回到闯关海图，挑下一座岛</view>
       </view>
       <view class="entry-arrow">›</view>
     </view>
