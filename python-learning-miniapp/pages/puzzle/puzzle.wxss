@@ -279,6 +279,18 @@
   text-align: center;
 }
 
+/* 章节关卡多（>4 关）：每行 4 个换行排，避免十几关挤成一条看不清 */
+.pz-cols.many {
+  flex-wrap: wrap;
+}
+
+.pz-cols.many .pz-col {
+  flex: 0 0 25%;
+  box-sizing: border-box;
+  padding: 0 8rpx;
+  margin-bottom: 16rpx;
+}
+
 .pz-col-icon {
   width: 38rpx;
   height: 38rpx;

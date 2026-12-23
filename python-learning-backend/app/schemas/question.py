@@ -13,6 +13,7 @@ class QuestionOut(BaseModel):
     question_type: str
     stem: str
     options: list
+    code: str | None = None
     order_index: int
 
     @field_validator("options", mode="before")

@@ -44,6 +44,9 @@ COLUMN_MIGRATIONS = {
         "checkin_streak": "INTEGER DEFAULT 0 NOT NULL",
         "last_checkin_date": "VARCHAR(10)",
     },
+    "questions": {
+        "code": "TEXT",
+    },
 }
 
 

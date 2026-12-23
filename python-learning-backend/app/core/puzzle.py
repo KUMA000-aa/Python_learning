@@ -3,16 +3,26 @@
 
 规则：
 - 每一章（Unit）对应一幅专属拼图，插画主题由章节顺序决定（style）；
-- 拼图块数按章节关卡数排布（关卡少时一关发多块，保证拼图有足够块数可玩）：
-    1 关 → 2×2 = 4 块（每关 4 块）
-    2 关 → 4×2 = 8 块（每关 4 块）
-    3 关 → 3×3 = 9 块（每关 3 块）
-    4 关 → 4×3 = 12 块（每关 3 块）
-    5 关及以上 → n×2 块（每关 2 块）
-- 每关「首次通关」从本章**还没拥有的碎片编号**里随机抽 N 块发放（随机、不重复）；
+- **每幅拼图最多 16 块**；拼图块数按章节关卡数排布：
+    · 关卡少（1~8 关）：一关发多块
+        1 关 → 2×2 = 4 块（每关 4 块）
+        2 关 → 4×2 = 8 块（每关 4 块）
+        3 关 → 3×3 = 9 块（每关 3 块）
+        4 关 → 4×3 = 12 块（每关 3 块）
+        5~8 关 → n×2 块（每关 2 块，10 / 12 / 14 / 16 块）
+    · 关卡多（≥9 关）：块数封顶 16 块，从候选网格里取不超过关卡数的最大块数，
+      多出来的关卡靠「完成多关才攒到 1 块碎片」摊平（每关平均 ≤ 1 块）：
+        9 关 → 3×3 = 9 块（每关 1 块）
+        10~11 关 → 5×2 = 10 块（部分碎片要连过 2 关）
+        12~14 关 → 4×3 = 12 块（部分碎片要连过 2 关）
+        15 关 → 5×3 = 15 块（每关 1 块）
+        16 关 → 4×4 = 16 块（每关 1 块）
+        17 关及以上 → 4×4 = 16 块（每 2 关左右攒 1 块，关卡越多每块要过的关越多）
+- 每关「首次通关」按进度随机从本章**还没拥有的碎片编号**里抽（随机、不重复）：
+  已攒碎片数 = earned_pieces(已通关关卡数)，本次新增 = 通关前后的差值（可能是 0 块）；
 - 碎片落库在 user_puzzle_pieces（user_id + unit_id + piece_no 唯一）；
-- 老用户进度：进入拼图页 / 首次结算时按「已通关关卡数 × 每关碎片数」自动补齐随机碎片，
-  补发也只从还没拥有的编号里随机抽，不重复；
+- 老用户进度：进入拼图页 / 首次结算时按 earned_pieces(已通关关卡数) 自动补齐随机碎片，
+  补发也只从还没拥有的编号里随机抽，不重复；拼图块数收紧（历史碎片编号超出新块数）时清掉越界编号；
 - 拼图由用户自己在拼图页拼好：调 POST /puzzles/{unit_id}/complete 校验「碎片是否集齐」，
   通过后发一次奖励（金币 + 专属头像框 / 皮肤 / 称号），记录在 user_puzzles，幂等不重复发。
 """
@@ -31,6 +41,18 @@ from app.models.user import User
 # 拼图板固定 640×400 的插画区域，列/行按章节关卡数切分
 PIECE_W = 640
 PIECE_H = 400
+
+# 每幅拼图最多 16 块（关卡再多也不会超过）
+MAX_PIECE_COUNT = 16
+
+# 关卡多（≥9 关）时的候选网格：块数 ≤ 16，宽高比尽量贴近 640×400 的插画
+_MULTI_GRIDS = [
+    (4, 4),  # 16 块
+    (5, 3),  # 15 块
+    (4, 3),  # 12 块
+    (5, 2),  # 10 块
+    (3, 3),  # 9 块
+]
 
 # 完成拼图的奖励：按章节顺序循环取（题库 3 章正好各拿一个专属外观）
 PUZZLE_REWARDS = [
@@ -64,27 +86,56 @@ PUZZLE_REWARDS = [
 ]
 
 
+def earned_pieces(done_count: int, level_count: int, piece_count: int) -> int:
+    """
+    已通关 done_count 关时，本章累计能攒到几块碎片（0 ~ piece_count）。
+    · 关卡少（块数能被关卡数整除）：正好每关固定发 整数块；
+    · 关卡多（块数 < 关卡数）：按比例四舍五入，部分碎片要连过 2 关才攒到 1 块，
+      第一关和最后一关都至少能攒到 1 块（不会出现「通了关一块都没有」在首尾）。
+    """
+    n = max(int(level_count or 0), 1)
+    total = max(int(piece_count or 0), 1)
+    d = max(0, min(int(done_count or 0), n))
+    if d <= 0:
+        return 0
+    return min(total, (d * total + n // 2) // n)
+
+
 def layout_for(level_count: int) -> dict:
     """
-    按关卡数决定拼图排布与每关发放的碎片数。
-    保证 cols × rows == level_count × per_level。
+    按关卡数决定拼图排布，**每幅拼图最多 16 块**：
+      · 1~8 关：沿用一关发多块（一关 2~4 块，最多 n×2 块）；
+      · ≥9 关：块数封顶 16，取不超过关卡数的最大候选网格，
+        多出来的关卡靠「完成多关才攒到 1 块」摊平（levels_per_piece > 1）。
+    返回 level_count / cols / rows / piece_count / pieces_per_level / levels_per_piece。
     """
     n = max(int(level_count or 0), 1)
     if n == 1:
-        cols, rows, per = 2, 2, 4
+        cols, rows = 2, 2
     elif n == 2:
-        cols, rows, per = 4, 2, 4
+        cols, rows = 4, 2
     elif n == 3:
-        cols, rows, per = 3, 3, 3
+        cols, rows = 3, 3
     elif n == 4:
-        cols, rows, per = 4, 3, 3
+        cols, rows = 4, 3
+    elif n <= 8:
+        cols, rows = n, 2
     else:
-        cols, rows, per = n, 2, 2
+        cols, rows = next((c, r) for c, r in _MULTI_GRIDS if c * r <= n)
+
+    total = cols * rows
+    assert total <= MAX_PIECE_COUNT, f"拼图块数 {total} 超过上限 {MAX_PIECE_COUNT}"
+    deltas = [
+        earned_pieces(j, n, total) - earned_pieces(j - 1, n, total)
+        for j in range(1, n + 1)
+    ]
     return {
+        "level_count": n,
         "cols": cols,
         "rows": rows,
-        "per_level": per,
-        "piece_count": cols * rows,
+        "piece_count": total,
+        "pieces_per_level": max(deltas) if deltas else 1,   # 单关最多发几块
+        "levels_per_piece": -(-n // total) if total < n else 1,  # 攒 1 块平均要几关
     }
 
 
@@ -152,17 +203,29 @@ def _sync_pieces(
     done_count: int | None = None,
 ) -> tuple[set[int], list[int], dict]:
     """
-    让用户的本章碎片数对齐「已通关关卡数 × 每关碎片数」：
-    差多少就从**还没拥有的编号**里随机抽多少，绝不重复发放。
-    返回 (当前拥有的编号集合, 本次新增的编号, layout)，不 commit。
+    让用户的本章碎片数对齐「按已通关关卡数应攒到的碎片数 earned_pieces」：
+    差多少就从**还没拥有的编号**里随机抽多少，绝不重复发放；
+    关卡数变少（排版收紧到 ≤16 块）时顺手清掉超出范围的旧碎片编号。
+    返回 (当前拥有的编号集合, 本次新增的编号, layout)；有改动时已 commit。
     """
     levels = _sorted_levels(unit)
     layout = layout_for(len(levels))
     total = layout["piece_count"]
     if done_count is None:
         done_count = sum(1 for lv in levels if lv.id in _completed_level_ids(db, user_id, unit.id))
-    owned = _owned_piece_nos(db, user_id, unit.id)
-    target = min(total, max(int(done_count or 0), 0) * layout["per_level"])
+
+    # 老数据对齐：拼图块数比历史记录少时，超出 total 范围的旧碎片作废
+    stale = (
+        db.query(UserPuzzlePiece)
+        .filter(
+            UserPuzzlePiece.user_id == user_id,
+            UserPuzzlePiece.unit_id == unit.id,
+            UserPuzzlePiece.piece_no >= total,
+        )
+        .delete(synchronize_session=False)
+    )
+    owned = {no for no in _owned_piece_nos(db, user_id, unit.id) if 0 <= no < total}
+    target = earned_pieces(done_count, len(levels), total)
     need = target - len(owned)
     added: list[int] = []
     if need > 0:
@@ -172,6 +235,8 @@ def _sync_pieces(
         for no in added:
             db.add(UserPuzzlePiece(user_id=user_id, unit_id=unit.id, piece_no=no))
         owned = owned | set(added)
+    if added or stale:
+        db.commit()
     return owned, added, layout
 
 
@@ -208,7 +273,6 @@ def build_puzzles(db: Session, user_id: int) -> dict:
     collected_pieces = 0
     completed = 0
     ready_count = 0
-    dirty = False
 
     for i, unit in enumerate(units):
         levels = _sorted_levels(unit)
@@ -219,8 +283,6 @@ def build_puzzles(db: Session, user_id: int) -> dict:
         done_ids = _completed_level_ids(db, user_id, unit.id)
         done_count = sum(1 for lv in levels if lv.id in done_ids)
         owned, added, _ = _sync_pieces(db, user_id, unit, done_count)
-        if added:
-            dirty = True
 
         total = layout["piece_count"]
         collected = len(owned)
@@ -240,7 +302,9 @@ def build_puzzles(db: Session, user_id: int) -> dict:
                     "title": lv.title,
                     "no": j + 1,
                     "completed": done,
-                    "pieces": layout["per_level"],
+                    # 首次通关这一关能攒到几块（关卡多时部分关卡为 0，要和后面几关一起攒满 1 块）
+                    "pieces": earned_pieces(j + 1, len(levels), total)
+                    - earned_pieces(j, len(levels), total),
                 }
             )
 
@@ -262,7 +326,8 @@ def build_puzzles(db: Session, user_id: int) -> dict:
                 "cols": layout["cols"],
                 "rows": layout["rows"],
                 "piece_count": total,
-                "pieces_per_level": layout["per_level"],
+                "pieces_per_level": layout["pieces_per_level"],
+                "levels_per_piece": layout["levels_per_piece"],
                 "level_count": len(levels),
                 "collected_count": collected,
                 "pieces": sorted(owned),
@@ -274,9 +339,6 @@ def build_puzzles(db: Session, user_id: int) -> dict:
                 "next_level": next_level,
             }
         )
-
-    if dirty:
-        db.commit()
 
     return {
         "total": len(puzzles),
@@ -320,8 +382,6 @@ def level_reward(db: Session, user_id: int, level_id: int) -> dict:
     done_ids = _completed_level_ids(db, user_id, unit.id)
     done_count = sum(1 for lv in levels if lv.id in done_ids)
     owned, added, layout = _sync_pieces(db, user_id, unit, done_count)
-    if added:
-        db.commit()
 
     total = layout["piece_count"]
     collected = len(owned)
@@ -356,8 +416,6 @@ def finish_puzzle(db: Session, user: User, unit_id: int) -> dict | None:
     done_ids = _completed_level_ids(db, user.id, unit.id)
     done_count = sum(1 for lv in levels if lv.id in done_ids)
     owned, added, layout = _sync_pieces(db, user.id, unit, done_count)
-    if added:
-        db.commit()
 
     total = layout["piece_count"]
     collected = len(owned)

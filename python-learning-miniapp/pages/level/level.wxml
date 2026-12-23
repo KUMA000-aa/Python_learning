@@ -30,7 +30,7 @@
   <!-- ===== 答题主体 ===== -->
   <view wx:else class="content">
     <view class="qhead">
-      <view class="chip">{{questionType}}</view>
+      <view class="chip {{isLab ? 'lab-chip' : ''}}">{{isLab ? '代码实验' : questionType}}</view>
       <view class="qhead-right">
         <view class="qpos">第 {{index + 1}} 题 / 共 {{total}} 题</view>
         <view
@@ -44,14 +44,145 @@
     <!-- 代码补全的题干含代码，统一放到下方代码块里渲染 -->
     <view class="stem" wx:if="{{!isCode}}">{{stem}}</view>
 
-    <!-- 选择题 / 判断题 -->
-    <view class="options" wx:if="{{isChoice}}">
+    <!-- ===== 代码实验室：逐行高亮 + 变量轨迹 ===== -->
+    <view class="lab" wx:if="{{isLab}}">
+      <view class="lab-head">
+        <view>
+          <view class="lab-kicker">CODE LAB</view>
+          <view class="lab-title">跟着代码走一遍</view>
+        </view>
+        <view class="lab-head-side">
+          <view class="lab-watch" bindtap="onLabStoryOpen" wx:if="{{labFrame}}">看动画</view>
+          <view class="lab-head-pill">逐行执行</view>
+        </view>
+      </view>
+
+      <view class="lab-code">
+        <view
+          class="lab-line {{item.no === labLine ? 'is-active' : ''}} {{item.no < labLine ? 'is-past' : ''}}"
+          wx:for="{{codeLines}}"
+          wx:key="no"
+        >
+          <text class="lab-ln">{{item.no}}</text>
+          <text class="lab-code-text"><text class="lab-tok {{tok.cls}}" wx:for="{{item.tokens}}" wx:for-item="tok" wx:key="key">{{tok.text}}</text></text>
+        </view>
+      </view>
+
+      <view class="lab-error" wx:if="{{labError}}">{{labError}}</view>
+
+      <block wx:if="{{labFrame}}">
+        <view class="lab-controls">
+          <view class="lab-ctrl {{labIndex <= 0 ? 'is-disabled' : ''}}" bindtap="onLabPrev">‹</view>
+          <view class="lab-step">第 {{labIndex + 1}} / {{labTotal}} 步</view>
+          <view class="lab-ctrl {{labIndex >= labTotal - 1 ? 'is-disabled' : ''}}" bindtap="onLabNext">›</view>
+          <view class="lab-play {{labPlaying ? 'is-on' : ''}}" bindtap="onLabPlay">{{labPlaying ? '暂停' : '播放'}}</view>
+          <view class="lab-reset" bindtap="onLabReset">重置</view>
+        </view>
+
+        <view class="lab-caption">{{labFrame.description}}</view>
+
+        <view class="lab-loop" wx:if="{{labFrame.loop}}">
+          <view class="lab-loop-top">
+            <view class="lab-loop-name">{{labFrame.loop.title}}</view>
+            <view class="lab-loop-count">{{labFrame.loop.summary}}</view>
+          </view>
+          <view class="lab-loop-dots">
+            <view
+              class="lab-loop-dot {{item.state}}"
+              wx:for="{{labFrame.loop.dots}}"
+              wx:key="no"
+            >{{item.no}}</view>
+          </view>
+          <view class="lab-loop-meta" wx:if="{{labFrame.loop.target}}">从 {{labFrame.loop.source || '序列'}} 取出 → {{labFrame.loop.target}} · 循环体已执行 {{labFrame.loop.bodyRuns}} 次<text wx:if="{{labFrame.loop.depth > 1}}"> · 第 {{labFrame.loop.depth}} 层循环</text></view>
+          <view class="lab-loop-meta" wx:else>条件循环 · 已判断 {{labFrame.loop.iteration}} 次</view>
+          <view class="lab-loop-cond" wx:if="{{labFrame.condition}}">条件：{{labFrame.condition}}<text wx:if="{{labFrame.loop.isWhile}}"> · {{labFrame.loop.conditionResult ? '成立' : '不成立'}}</text></view>
+        </view>
+
+        <view class="lab-branch" wx:if="{{labFrame.branch}}">
+          <text class="lab-branch-tag">分支</text>
+          <text class="lab-branch-cond">{{labFrame.branch.condition}}</text>
+          <text class="lab-branch-result">{{labFrame.branch.result ? '成立' : '不成立'}}</text>
+        </view>
+
+        <view class="lab-vars-head">
+          <text>变量轨迹</text>
+          <text class="lab-vars-note">颜色 = 变量名</text>
+        </view>
+        <view class="lab-vars" wx:if="{{labFrame.variables.length}}">
+          <view
+            class="lab-var v{{item.color}} {{item.changed ? 'is-changed' : ''}}"
+            wx:for="{{labFrame.variables}}"
+            wx:key="name"
+          >
+            <view class="lab-var-top">
+              <text class="lab-dot v{{item.color}}"></text>
+              <text class="lab-var-name">{{item.name}}</text>
+              <text class="lab-var-type">{{item.typeLabel}}</text>
+              <text class="lab-var-scope">{{item.scope === 'loop' ? '循环内' : '全局'}}</text>
+            </view>
+            <view class="lab-var-value {{item.type === 'list' ? 'is-list' : ''}}">{{item.display}}</view>
+            <view class="lab-var-trail" wx:if="{{item.trail.length}}">
+              <text class="lab-trail-chip" wx:for="{{item.trail}}" wx:for-item="past" wx:key="*this">{{past}}</text>
+              <text class="lab-trail-arrow">→</text>
+              <text class="lab-trail-now">{{item.display}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="lab-vars-empty" wx:else>这一步还没有变量，继续点下一步。</view>
+
+        <view class="lab-output">
+          <view class="lab-output-head">
+            <text>运行输出</text>
+            <text>{{labFrame.output ? '已打印' : '暂无输出'}}</text>
+          </view>
+          <text class="lab-output-text">{{labFrame.output || 'print 的内容会出现在这里。'}}</text>
+        </view>
+      </block>
+    </view>
+
+    <!-- ===== 小P课堂：每个新关卡的课前提示 ===== -->
+    <view class="lab-coach" wx:if="{{isLab && labTips.length}}">
+      <view class="lab-coach-head">
+        <view class="lab-coach-avatar">P</view>
+        <view class="lab-coach-title">小P课堂</view>
+        <view class="lab-coach-open" bindtap="onLabStoryOpen" wx:if="{{labFrame}}">看动画 ›</view>
+      </view>
+      <view class="lab-coach-tip" wx:for="{{labTips}}" wx:key="*this">
+        <text class="lab-coach-num">{{index + 1}}</text>
+        <text class="lab-coach-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- ===== 答案槽：拖拽和点击共用的落点 ===== -->
+    <view class="lab-answer" wx:if="{{isChoice && !isMulti && (!labDock || answered)}}">
       <view
-        class="option {{answered ? 'locked ' : ''}}{{!answered && selectedLetter === item.letter ? 'selected ' : ''}}{{answered && item.letter === correctLetter ? 'correct ' : ''}}{{answered && item.letter === selectedLetter && !isCorrect ? 'wrong' : ''}}"
+        id="lab-slot"
+        class="lab-slot {{drag.over ? 'is-over' : ''}} {{selectedText ? 'is-filled' : ''}} {{answered ? (isCorrect ? 'is-ok' : 'is-bad') : ''}}"
+      >
+        <block wx:if="{{selectedText}}">
+          <text class="lab-slot-letter">{{selectedLetter}}</text>
+          <text class="lab-slot-text">{{selectedText}}</text>
+        </block>
+        <block wx:else>
+          <text class="lab-slot-plus">＋</text>
+          <text class="lab-slot-hint">把答案拖到这里</text>
+        </block>
+      </view>
+      <view class="lab-answer-tip">{{answered ? '已提交答案' : '拖动选项，或直接点选'}}</view>
+    </view>
+
+    <!-- 选择题 / 判断题 -->
+    <view class="options" wx:if="{{isChoice && (!labDock || answered)}}">
+      <view
+        id="lab-opt-{{item.letter}}"
+        class="option {{answered ? 'locked ' : ''}}{{!answered && selectedLetter === item.letter ? 'selected ' : ''}}{{answered && item.letter === correctLetter ? 'correct ' : ''}}{{answered && item.letter === selectedLetter && !isCorrect ? 'wrong' : ''}}{{drag.active && drag.letter === item.letter ? 'is-dragging' : ''}}"
         wx:for="{{currentOptions}}"
         wx:key="letter"
         data-letter="{{item.letter}}"
         bindtap="onSelect"
+        bindtouchstart="onDragStart"
+        catchtouchmove="onDragMove"
+        bindtouchend="onDragEnd"
         hover-class="{{answered ? '' : 'option-hover'}}"
       >
         <view class="letter">{{item.letter}}</view>
@@ -64,7 +195,7 @@
     </view>
 
     <!-- 填空题 -->
-    <view class="fill-box" wx:if="{{isFill}}">
+    <view class="fill-box" wx:if="{{isFill && (!labDock || answered)}}">
       <input
         class="fill-input"
         value="{{fillValue}}"
@@ -112,7 +243,7 @@
   </view>
 
   <!-- ===== 底部固定区：判分反馈 + 操作按钮 ===== -->
-  <view class="footer {{answered ? (isCorrect ? 'ok' : 'bad') : ''}}" wx:if="{{!loading && !error}}">
+  <view class="footer {{answered ? (isCorrect ? 'ok' : 'bad') : ''}}" wx:if="{{!loading && !error && (!labDock || answered)}}">
     <view wx:if="{{answered}}" class="fb">
       <view class="fb-head">
         <view class="fb-icon">{{isCorrect ? '✓' : '✕'}}</view>
@@ -162,5 +293,178 @@
     <block wx:else>
       <view class="btn disabled">{{isLast ? '查看结果' : '下一题'}}</view>
     </block>
+  </view>
+
+  <!-- ===== 实验室悬浮答题区：不滚走也能看到代码动画 ===== -->
+  <view class="lab-dock" wx:if="{{labDock && !answered && !labStory && !loading && !error}}">
+    <block wx:if="{{isChoice}}">
+      <view class="lab-dock-head">
+        <text class="lab-dock-title">选择答案</text>
+        <text class="lab-dock-hint">点选，或拖进上面的框</text>
+      </view>
+      <view class="lab-dock-slot-wrap">
+        <view
+          id="lab-slot"
+          class="lab-slot {{drag.over ? 'is-over' : ''}} {{selectedText ? 'is-filled' : ''}}"
+        >
+          <block wx:if="{{selectedText}}">
+            <text class="lab-slot-letter">{{selectedLetter}}</text>
+            <text class="lab-slot-text">{{selectedText}}</text>
+          </block>
+          <block wx:else>
+            <text class="lab-slot-plus">＋</text>
+            <text class="lab-slot-hint">把答案拖到这里</text>
+          </block>
+        </view>
+      </view>
+      <view class="lab-dock-options">
+        <view
+          id="lab-opt-{{item.letter}}"
+          class="option dock-option {{selectedLetter === item.letter ? 'selected ' : ''}}{{drag.active && drag.letter === item.letter ? 'is-dragging' : ''}}"
+          wx:for="{{currentOptions}}"
+          wx:key="letter"
+          data-letter="{{item.letter}}"
+          bindtap="onSelect"
+          bindtouchstart="onDragStart"
+          catchtouchmove="onDragMove"
+          bindtouchend="onDragEnd"
+          hover-class="option-hover"
+        >
+          <view class="letter">{{item.letter}}</view>
+          <view class="option-text">{{item.text}}</view>
+        </view>
+      </view>
+    </block>
+    <block wx:elif="{{isFill}}">
+      <view class="lab-dock-head">
+        <text class="lab-dock-title">填写答案</text>
+        <text class="lab-dock-hint">输入后提交，代码会停在当前这一步</text>
+      </view>
+      <view class="lab-dock-fill">
+        <input
+          class="fill-input lab-dock-input"
+          value="{{fillValue}}"
+          placeholder="输入答案"
+          disabled="{{submitting}}"
+          bindinput="onFillInput"
+          bindconfirm="onSubmitFill"
+          confirm-type="done"
+        />
+        <view
+          class="btn lab-dock-submit {{canSubmit ? '' : 'disabled'}}"
+          hover-class="{{canSubmit ? 'btn-hover' : ''}}"
+          bindtap="onSubmitFill"
+        >提交</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- ===== 动画课堂：极简舞台 ===== -->
+  <view class="story story-mood-{{labMood}}" wx:if="{{labStory}}">
+    <view class="story-top">
+      <view class="story-close" bindtap="onLabStoryClose" hover-class="story-close-hover">×</view>
+      <view class="story-heading">
+        <view class="story-kicker">动画课堂</view>
+        <view class="story-scene">{{labSceneTitle}}</view>
+      </view>
+      <view class="story-step">{{labIndex + 1}} / {{labTotal}}</view>
+    </view>
+    <view class="story-progress">
+      <view class="story-progress-fill" style="width: {{labStoryPercent}}%"></view>
+    </view>
+
+    <scroll-view class="story-scroll" scroll-y="true">
+      <view class="story-inner">
+        <view class="story-hero">
+          <view class="story-avatar mood-{{labMood}} story-bounce-{{labAnim}}">
+            <view class="story-avatar-eye eye-left"></view>
+            <view class="story-avatar-eye eye-right"></view>
+            <view class="story-avatar-mouth"></view>
+          </view>
+          <view class="story-bubble">
+            <view class="story-bubble-name">小P</view>
+            <view class="story-bubble-text">{{labFrame.description}}</view>
+          </view>
+        </view>
+
+        <view class="story-code">
+          <view class="story-code-tag">第 {{labFrame.line}} 行</view>
+          <text class="story-code-text">{{labLineText}}</text>
+        </view>
+
+        <view class="story-stage">
+          <view class="story-stage-label">本步变化</view>
+          <view class="story-token-wrap">
+            <view class="story-token v{{labFocus.color}} story-pop-{{labAnim}}" wx:if="{{labFocus}}">
+              <text class="story-token-label">{{labFocus.label}}</text>
+              <text class="story-token-text">{{labFocus.text}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="story-loop" wx:if="{{labFrame.loop}}">
+          <view class="story-loop-head">
+            <text class="story-loop-name">{{labFrame.loop.title}}</text>
+            <text class="story-loop-depth" wx:if="{{labFrame.loop.depth > 1}}">第 {{labFrame.loop.depth}} 层</text>
+            <text class="story-loop-count">{{labFrame.loop.summary}}</text>
+          </view>
+          <view class="story-loop-dots">
+            <view class="story-loop-dot {{item.state}}" wx:for="{{labFrame.loop.dots}}" wx:key="no">{{item.no}}</view>
+          </view>
+          <view class="story-loop-meta" wx:if="{{labFrame.loop.target}}">从 {{labFrame.loop.source || '序列'}} 取出 → {{labFrame.loop.target}}</view>
+          <view class="story-loop-meta" wx:else>条件：{{labFrame.condition || '判断中'}} · {{labFrame.loop.conditionResult ? '成立' : '不成立'}}</view>
+        </view>
+
+        <view class="story-branch" wx:if="{{labFrame.branch}}">
+          <text class="story-branch-tag">判断</text>
+          <text class="story-branch-cond">{{labFrame.branch.condition}}</text>
+          <text class="story-branch-result {{labFrame.branch.result ? 'is-true' : 'is-false'}}">{{labFrame.branch.result ? '成立' : '不成立'}}</text>
+        </view>
+
+        <view class="story-vars-head">变量</view>
+        <view class="story-vars" wx:if="{{labFrame.variables.length}}">
+          <view class="story-var v{{item.color}} {{item.changed ? 'is-hit' : ''}}" wx:for="{{labFrame.variables}}" wx:key="name">
+            <view class="story-var-top">
+              <text class="story-var-dot v{{item.color}}"></text>
+              <text class="story-var-name">{{item.name}}</text>
+            </view>
+            <text class="story-var-value">{{item.display}}</text>
+            <view class="story-var-trail" wx:if="{{item.trail.length}}">
+              <text wx:for="{{item.trail}}" wx:for-item="past" wx:key="*this">{{past}}</text>
+              <text> → {{item.display}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="story-empty" wx:else>这一步还没有变量。</view>
+
+        <view class="story-output">
+          <view class="story-output-head">
+            <text>输出</text>
+            <text>{{labFrame.output ? '已打印' : '等待中'}}</text>
+          </view>
+          <text class="story-output-text">{{labFrame.output || '程序还没有输出'}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="story-finish" wx:if="{{labStoryEnd}}">
+      <text class="story-finish-main">播放结束</text>
+      <text class="story-finish-sub">点“重播”再看一遍</text>
+    </view>
+
+    <view class="story-footer">
+      <view class="story-ctrl {{labIndex <= 0 ? 'is-disabled' : ''}}" bindtap="onLabPrev">‹</view>
+      <view class="story-ctrl {{labIndex >= labTotal - 1 ? 'is-disabled' : ''}}" bindtap="onLabNext">›</view>
+      <view class="story-play {{labPlaying ? 'is-on' : ''}}" bindtap="onLabPlay">{{labPlaying ? '暂停' : '播放'}}</view>
+      <view class="story-replay" bindtap="onLabStoryReplay">重播</view>
+    </view>
+  </view>
+
+  <!-- 拖拽幽灵：fixed 跟随手指，松手后由命中槽决定是否提交 -->
+  <view class="lab-ghost" wx:if="{{drag.active}}" style="left: {{drag.x}}px; top: {{drag.y}}px;">
+    <view class="lab-ghost-card">
+      <text class="lab-ghost-letter">{{drag.letter}}</text>
+      <text class="lab-ghost-text">{{drag.text}}</text>
+    </view>
   </view>
 </view>

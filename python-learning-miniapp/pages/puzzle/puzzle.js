@@ -71,6 +71,8 @@ Page({
       const collected = Number(item.collected_count || owned.length)
       const remain = Math.max(pieceCount - collected, 0)
       const perLevel = Number(item.pieces_per_level || 2)
+      const levelsPerPiece = Math.max(1, Number(item.levels_per_piece || 1))
+      const levelCount = Number(item.level_count || levels.length || 0)
       const next = item.next_level
       const reward = item.reward || {}
 
@@ -88,6 +90,10 @@ Page({
       }
 
       let descText = '每通关一关随机发 ' + perLevel + ' 块碎片'
+      if (levelsPerPiece > 1) {
+        descText =
+          '共 ' + levelCount + ' 关集齐 ' + pieceCount + ' 块，部分碎片要连过 ' + levelsPerPiece + ' 关'
+      }
       if (complete) descText = '拼图已完成，奖励已领取'
       else if (ready) descText = '碎片集齐了，去亲手拼好它领奖励'
 
@@ -96,7 +102,7 @@ Page({
       else if (ready) badgeText = '可拼图'
 
       let footText = '完成本章关卡即可收集碎片'
-      if (complete) footText = '奖励已领取，随时可以回来看看完整插画'
+      if (complete) footText = '奖励已领取，点进去可看成品，也能再拼一次'
       else if (ready) footText = '已完成 ' + collected + '/' + pieceCount + ' 块 · 只差最后一步'
       else if (remain > 0) footText = '已完成 ' + collected + '/' + pieceCount + ' 块 · 还差 ' + remain + ' 块'
 

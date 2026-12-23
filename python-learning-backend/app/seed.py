@@ -7,6 +7,7 @@ import json
 
 from app.core.database import Base, SessionLocal, engine
 from app import models  # noqa: F401  触发模型注册
+from app.init_db import ensure_schema
 from app.models.course import Course, Level, Unit
 from app.models.question import Question
 
@@ -18,6 +19,17 @@ from app.models.question import Question
 #   fill_blank    填空：options 为空列表，correct_answer 为标准答案文本（可用 | 分隔多个可接受写法）
 #   code_fill     代码补全：options 为空列表，题干中用 ___ 表示空位，
 #                 correct_answer 为按空位先后顺序排列的答案 JSON 数组
+def _visual(stem: str, code: str, options: list[str], answer: str, explanation: str) -> dict:
+    """代码实验单选：题干 + 只读源码 + 正常 A/B/C/D 选项。
+
+    判分仍然走单选题逻辑；code 只是给前端渲染“代码实验”用，
+    正确答案仍然只存在 correct_answer 字段里。
+    """
+    item = _mcq(stem, options, answer, explanation)
+    item["code"] = code
+    return item
+
+
 def _mcq(stem: str, options: list[str], answer: str, explanation: str) -> dict:
     return {
         "question_type": "single_choice",
@@ -565,13 +577,14 @@ def _add_questions(db, level: Level, questions: list[dict]) -> None:
                 options=json.dumps(q["options"], ensure_ascii=False),
                 correct_answer=q["correct_answer"],
                 explanation=q["explanation"],
+                code=q.get("code"),
                 order_index=idx,
             )
         )
 
 
 def seed():
-    Base.metadata.create_all(bind=engine)
+    ensure_schema()
     db = SessionLocal()
 
     # 清空旧的演示数据（顺序：题目 → 关卡 → 单元 → 课程）
@@ -610,6 +623,21 @@ def seed():
         f"演示数据已填充：1 课程 / {len(UNITS)} 单元 / "
         f"{total_levels} 关卡 / {total_questions} 题"
     )
+
+    # 给主课程的每一道题补上代码实验室演示代码；只更新 code 字段，
+    # 不改正确答案、题库结构或用户进度。
+    from app.visual_codes import apply_visual_codes
+
+    visuals = apply_visual_codes(db)
+    print(f"主课程代码可视化已同步：{visuals['updated']} 题")
+    if visuals["missing"]:
+        print("未匹配代码的关卡：" + "、".join(visuals["missing"]))
+
+    # 独立追加代码实验室课程（新手村 1 单元 14 关）；按标题幂等补齐，
+    # 不删除、不重排已有课程和关卡，避免破坏 user_progress / answer_records。
+    from app.seed_beginner import seed_beginner
+
+    seed_beginner()
     db.close()
 
 

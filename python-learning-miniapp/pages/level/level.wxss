@@ -1,3 +1,5 @@
+@import "lab.wxss";
+
 page {
   background: var(--sk-bg, #FFFFFF);
 }
@@ -626,4 +628,137 @@ page {
   color: #A6F06A;
   font-size: 26rpx;
   border-radius: 6rpx;
+}
+
+/* ===== 实验室悬浮答题区 =====
+   代码题把选项/填空区固定在屏幕底部，用户点答案时不用滚离代码面板。
+   判定后收起，恢复底部固定反馈区与下一题按钮。 */
+.lab-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: calc(100% - 40rpx);
+  max-width: 760rpx;
+  margin: 0 auto;
+  padding: 18rpx 24rpx;
+  padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border: 2rpx solid var(--sk-line, #E8E8E8);
+  border-bottom: none;
+  border-radius: 28rpx 28rpx 0 0;
+  background: var(--sk-card, #FFFFFF);
+  box-shadow: 0 -10rpx 30rpx rgba(31, 43, 35, 0.08);
+  animation: labDockIn 0.18s ease;
+}
+
+@keyframes labDockIn {
+  0% { transform: translateY(40rpx); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.lab-dock-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.lab-dock-title {
+  color: var(--sk-text, #2F2F2F);
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.lab-dock-hint {
+  color: var(--sk-muted, #9A9A9A);
+  font-size: 20rpx;
+}
+
+.lab-dock-slot-wrap {
+  margin-bottom: 12rpx;
+}
+
+.lab-dock .lab-slot {
+  min-height: 72rpx;
+  padding: 10rpx 18rpx;
+  border-width: 2rpx;
+  border-radius: 16rpx;
+}
+
+.lab-dock .lab-slot-letter {
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  margin-right: 10rpx;
+  font-size: 19rpx;
+}
+
+.lab-dock .lab-slot-text {
+  font-size: 24rpx;
+}
+
+.lab-dock .lab-slot-plus {
+  font-size: 26rpx;
+}
+
+.lab-dock .lab-slot-hint {
+  font-size: 22rpx;
+}
+
+.lab-dock-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.lab-dock .dock-option {
+  width: 48.5%;
+  min-height: 68rpx;
+  margin-bottom: 10rpx;
+  padding: 14rpx 12rpx;
+  box-sizing: border-box;
+  border-width: 2rpx;
+  border-radius: 18rpx;
+}
+
+.lab-dock .dock-option .letter {
+  width: 46rpx;
+  height: 46rpx;
+  margin-right: 12rpx;
+  border-width: 2rpx;
+  font-size: 22rpx;
+}
+
+.lab-dock .dock-option .option-text {
+  font-size: 27rpx;
+  line-height: 1.35;
+}
+
+.lab-dock-fill {
+  display: flex;
+  align-items: center;
+}
+
+.lab-dock .lab-dock-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border-width: 2rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+}
+
+.lab-dock .lab-dock-submit {
+  flex-shrink: 0;
+  width: 168rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  margin-left: 16rpx;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  letter-spacing: 0;
+  box-shadow: 0 5rpx 0 var(--sk-primary-dark, #46A302);
 }

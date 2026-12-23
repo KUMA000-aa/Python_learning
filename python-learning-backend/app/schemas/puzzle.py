@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 
 class PuzzleLevelOut(BaseModel):
-    """拼图对应的本章关卡：通关后随机发 pieces 块不重复碎片"""
+    """拼图对应的本章关卡：首次通关按进度攒 pieces 块不重复碎片（关卡多时可能为 0）"""
 
     id: int
     title: str
@@ -44,8 +44,9 @@ class PuzzleOut(BaseModel):
     color: str                 # 章节主色
     cols: int                  # 拼图列数
     rows: int                  # 拼图行数
-    piece_count: int           # 总碎片数 = cols × rows = 关卡数 × pieces_per_level
-    pieces_per_level: int      # 每关首次通关随机发几块碎片
+    piece_count: int           # 总碎片数 = cols × rows（每幅拼图最多 16 块）
+    pieces_per_level: int      # 单关首次通关最多能攒到几块碎片（关卡少时为 2~4，关卡多时为 1）
+    levels_per_piece: int = 1  # 攒 1 块碎片平均要过几关（关卡多时 > 1，部分碎片要连过 2~N 关）
     level_count: int
     collected_count: int       # 已收集碎片数
     pieces: list[int]          # 已收集的碎片编号（0 起，按行优先）

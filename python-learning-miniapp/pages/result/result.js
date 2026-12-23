@@ -223,16 +223,22 @@ Page({
 
     // ===== 章节拼图碎片（只有首次通关才会带上）=====
     const puzzlePieces = Number(summary.puzzle_pieces || 0)
-    const hasPuzzle = !!summary.puzzle_earned && puzzlePieces > 0
     const puzzleTitle = summary.puzzle_title || ''
     const puzzleCollected = Number(summary.puzzle_collected || 0)
     const puzzleTotal = Number(summary.puzzle_total || 0)
     const puzzleUnitId = Number(summary.puzzle_unit_id || 0)
+    // 关卡多的章节有的关本次 +0 块（累计到后面的关卡一起攒），首次通关照样显示进度
+    const hasPuzzle = puzzleUnitId > 0 && puzzleTotal > 0
     let puzzleNote = ''
     if (hasPuzzle) {
-      puzzleNote = summary.puzzle_complete
-        ? puzzleTitle + ' 碎片已集齐，去拼图页亲手拼好领奖励'
-        : puzzleTitle + ' · 已收集 ' + puzzleCollected + '/' + puzzleTotal + ' 块碎片'
+      if (summary.puzzle_complete) {
+        puzzleNote = puzzleTitle + ' 碎片已集齐，去拼图页亲手拼好领奖励'
+      } else if (puzzlePieces > 0) {
+        puzzleNote = puzzleTitle + ' · 已收集 ' + puzzleCollected + '/' + puzzleTotal + ' 块碎片'
+      } else {
+        puzzleNote =
+          puzzleTitle + ' · 已收集 ' + puzzleCollected + '/' + puzzleTotal + ' 块碎片（有的碎片要连过几关才攒到）'
+      }
     }
 
     this.setData({
