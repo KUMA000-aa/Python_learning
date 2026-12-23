@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.core import puzzle
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.economy import coins_for_level
@@ -116,8 +117,12 @@ def complete_level(
     progress.score = score
     progress.attempts = (progress.attempts or 0) + 1
 
+    # 拼图碎片：只有「之前没通过、这次第一次通过」才算新收集一列
+    was_completed = bool(progress.is_completed)
+    first_complete = bool(is_completed) and not was_completed
+
     # 成就（历史最佳，只升不降）
-    progress.is_completed = bool(progress.is_completed) or is_completed
+    progress.is_completed = was_completed or bool(is_completed)
     progress.stars = max(int(progress.stars or 0), stars)
     progress.best_score = max(float(progress.best_score or 0), score)
 
@@ -171,6 +176,11 @@ def complete_level(
     db.commit()
     db.refresh(progress)
 
+    # 首次通关才发拼图碎片：结算页展示「+2 拼图碎片 · 本章 x/y」
+    puzzle_fields = (
+        puzzle.level_reward(db, current_user.id, level_id) if first_complete else {}
+    )
+
     return LevelCompleteResponse(
         level_id=level_id,
         score=score,
@@ -213,4 +223,5 @@ def complete_level(
         coins_gained=coins_gained,
         coins_first_clear=coins_first_clear,
         coins_total=coins_total,
+        **puzzle_fields,
     )

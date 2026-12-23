@@ -2,7 +2,7 @@
 
 Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 
-已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、四张排行榜**（当前版本 1.2.0）。
+已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图、四张排行榜**（当前版本 1.3.0）。
 
 ## 技术栈
 
@@ -34,6 +34,7 @@ python-learning-backend/
 │   │   ├── achievements.py  # 14 枚成就徽章定义与结算
 │   │   ├── daily.py         # 每日任务、领奖与累计里程碑
 │   │   ├── group_task.py    # 小组共同任务（全员达成才能领）
+│   │   ├── puzzle.py        # 章节拼图：每章一幅专属拼图，碎片按已通关关卡推导
 │   │   ├── activity.py      # 统一口径：某天/某段日期内的学习行为统计
 │   │   └── deps.py          # 依赖注入 get_current_user（从 token 取用户）
 │   ├── models/              # ORM 模型
@@ -55,7 +56,8 @@ python-learning-backend/
 │   │   ├── shop.py          # 商店、购买、签到、道具使用
 │   │   ├── titles.py        # 称号图鉴
 │   │   ├── achievements.py  # 徽章墙
-│   │   └── tasks.py         # 每日任务 / 里程碑 / 小组任务
+│   │   ├── tasks.py         # 每日任务 / 里程碑 / 小组任务
+│   │   └── puzzle.py        # 章节拼图总览与每章进度
 │   ├── routers/             # 路由
 │   │   ├── auth.py          # POST /auth/wx-login, /auth/mock-login
 │   │   ├── courses.py       # GET /courses
@@ -67,7 +69,8 @@ python-learning-backend/
 │   │   ├── shop.py          # GET /shop、/shop/buy、/shop/use、/shop/title、/shop/checkin
 │   │   ├── titles.py        # GET /titles、POST /titles/equip
 │   │   ├── achievements.py  # GET /achievements
-│   │   └── tasks.py         # GET /tasks、POST /tasks/claim、/tasks/group/claim
+│   │   ├── tasks.py         # GET /tasks、POST /tasks/claim、/tasks/group/claim
+│   │   └── puzzles.py       # GET /puzzles（章节拼图总览）
 ├── scripts/                 # seed_group_demo.py（小组任务演示）、check_*.py 校验、build_*.py 预览
 ├── requirements.txt
 ├── .env                     # 本地配置，gitignore 不入库
@@ -75,7 +78,7 @@ python-learning-backend/
 └── README.md
 ```
 
-> 目录里的 `scripts/` 是后端根目录下的独立文件夹（不是 `app/scripts/`），包含 `seed_group_demo.py`、`check_tasks.py`、`check_shop.py`、`check_skins.py`、`check_replay_reward.py`、`grant_coins.py`、`remap_progress_after_seed.py` 等运维/校验脚本。
+> 目录里的 `scripts/` 是后端根目录下的独立文件夹（不是 `app/scripts/`），包含 `seed_group_demo.py`、`check_tasks.py`、`check_shop.py`、`check_skins.py`、`check_puzzle.py`、`check_replay_reward.py`、`grant_coins.py`、`remap_progress_after_seed.py` 等运维/校验脚本。
 
 ## 快速开始
 
@@ -186,6 +189,7 @@ INFO:     Application startup complete.
 | GET  | `/tasks` | 每日任务进度 + 累计里程碑 + 小组共同任务 | ✅ |
 | POST | `/tasks/claim` | 领取每日任务奖励（每天一次） | ✅ |
 | POST | `/tasks/group/claim` | 领取小组共同任务奖励（全员达成才可领） | ✅ |
+| GET  | `/puzzles` | 章节拼图总览与每章拼图进度（碎片按已通关关卡推导） | ✅ |
 
 带鉴权的接口需在请求头携带：
 ```
@@ -288,6 +292,7 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 - **成就徽章**（`achievements.py`）：14 枚分铜 / 银 / 金，打开 `/achievements` 时对账，首次达成写 `user_achievements` 并发金币；三枚金徽章各附赠一个称号
 - **小组共同任务**（`group_task.py`）：按 `users.group_name` 分组，组内**每个成员**都达成才可领——每日（每人当天 3 项每日任务）5 金币/人，每周（每人本周领满 5 天）15 金币 + 60 EXP/人；未分组返回 `in_group=false`
 - **奖励型外观**：头像框 / 皮肤支持 `unlock_type="reward"`，既不看等级也不上架商店，只能靠任务/成就发放（写 `user_items`，`via="reward"`）
+- **章节拼图**（`puzzle.py`）：每章一幅专属拼图（列数 = 本章关卡数、每列 2 块），`style` 按章节顺序取 `snake / ocean / strings`、主色与章节色一致；碎片**不落库**，每关首次通关解锁 1 列（+2 块），进度直接由 `UserProgress.is_completed` 推导，老用户自动折算；结算接口仅在首次通关时回传 `puzzle_*` 字段（`puzzle_earned / puzzle_pieces / puzzle_title / puzzle_unit_id / puzzle_collected / puzzle_total / puzzle_complete`）
 
 完整字段与示例见 [API.md](./API.md) 的「任务、徽章与小组」一节。
 

@@ -68,3 +68,12 @@ class LevelCompleteResponse(BaseModel):
     coins_gained: int = 0     # 本次获得的金币（仅首次完整通关发放，重复闯关为 0）
     coins_first_clear: bool = False  # 本次是否触发了金币发放
     coins_total: int = 0      # 结算后的金币余额
+
+    # ===== 章节拼图 =====
+    puzzle_earned: bool = False       # 本次是否拿到新碎片（仅首次通关为 True）
+    puzzle_pieces: int = 0            # 本次获得几块碎片（每关 2 块）
+    puzzle_title: str = ""            # 所属章节名
+    puzzle_unit_id: int = 0           # 所属章节 id（去拼图页定位用）
+    puzzle_collected: int = 0         # 该章已收集碎片数
+    puzzle_total: int = 0             # 该章拼图总碎片数
+    puzzle_complete: bool = False     # 本次是否刚好拼完这一章拼图

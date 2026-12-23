@@ -4,7 +4,7 @@
 
 > 本仓库包含**前端（微信小程序）**和**后端（FastAPI）**两个独立项目，按子目录组织。
 >
-> 当前版本：**1.2.0**
+> 当前版本：**1.3.0**
 
 ---
 
@@ -14,19 +14,20 @@
 Python-learning/
 ├── python-learning-miniapp/   ← 微信小程序前端（导入微信开发者工具的目录）
 │   ├── app.js / app.json / app.wxss
-│   ├── pages/                 # 学习(章节海图) / 章节关卡 / 排行 / 错题 / 我的 / 皮肤 / 商店 / 任务 / 徽章 / 称号 / 答题 / 结算
+│   ├── pages/                 # 学习(章节海图) / 章节关卡 / 拼图 / 排行 / 错题 / 我的 / 皮肤 / 商店 / 任务 / 徽章 / 称号 / 答题 / 结算
 │   ├── components/tabbar/     # 自定义底部导航
-│   ├── utils/                 # request / auth / config / skin / audio / combo-copy / summary / island-map / level-trail / level-chain
+│   ├── utils/                 # request / auth / config / skin / audio / combo-copy / summary / island-map / level-trail / level-chain / puzzle-art
 │   ├── assets/audio/          # 答题音效（连击音高递增）
-│   ├── scripts/               # Node 冒烟测试与预览页生成（check-wxss / test-island-map / test-tasks-page …）
-│   └── island-preview.html    # 闯关海图预览（scripts/build-island-preview.js 产出）
+│   ├── scripts/               # Node 冒烟测试与预览页生成（check-wxss / test-island-map / test-puzzle / test-tasks-page …）
+│   ├── island-preview.html    # 闯关海图预览（scripts/build-island-preview.js 产出）
+│   └── puzzle-preview.html    # 章节拼图预览（scripts/build-puzzle-preview.js 产出）
 │
 └── python-learning-backend/   ← FastAPI 后端服务
     ├── app/
     │   ├── main.py            # FastAPI 入口（启动时自动建新表、补齐旧表字段）
-    │   ├── core/              # 配置 / 数据库 / JWT / 星级 / 等级 / 皮肤 / 经济(金币) / 商店 / 称号 / 徽章 / 每日与小组任务
+    │   ├── core/              # 配置 / 数据库 / JWT / 星级 / 等级 / 皮肤 / 经济(金币) / 商店 / 称号 / 徽章 / 每日与小组任务 / 拼图(puzzle)
     │   ├── models/            # ORM 模型（新增 user_items / user_achievements / daily_claims）
-    │   ├── routers/           # auth / courses / levels / answers / progress / profile / leaderboard / shop / tasks / achievements / titles
+    │   ├── routers/           # auth / courses / levels / answers / progress / profile / leaderboard / shop / tasks / achievements / titles / puzzles
     │   ├── schemas/           # Pydantic 出入参
     │   ├── init_db.py         # 建表 + 轻量迁移（幂等）
     │   ├── seed.py            # 题库数据（CH1/CH2/CH4，共 69 题）
@@ -43,7 +44,8 @@ Python-learning/
 ### 学习链路
 - **闯关海图**：首页把每一章画成一座主题岛，点章节岛进入章节页；章节页改用「关卡路线」——每关一张关卡卡（编号徽章、状态标签、星星、最佳分、复习/继续/开始按钮），推荐关卡带「出发」标签与脉冲圈，点卡片直接答题
 - **答题**：逐题作答，立即判分并展示解析；支持单选、判断、填空、代码补全（多空）四种题型
-- **结算**：得分、星级、正确率、逐题回顾；答完全部题目才能触发首次闯关奖励
+- **章节拼图**：每一章一幅专属插画拼图（`snake` 青蛇草地 / `ocean` 鲸鱼列表 / `strings` 星夜字符串）；拼图列数 = 本章关卡数、每列 2 块，**每首次通关一关解锁对应一列（+2 块碎片）**；未解锁的列蒙薄雾带小锁，整章拼完加金边与「拼图完成」徽章；进度由已通关关卡直接推导，老用户自动折算、无需新表
+- **结算**：得分、星级、正确率、逐题回顾；答完全部题目才能触发首次闯关奖励，首次通关结算页会提示「+2 拼图碎片」并可直达拼图页
 
 ### 成长体系
 - **星级**：全对 3 星，正确率 ≥ 2/3 两星，≥ 1/3 一星；历史最佳只升不降
@@ -61,7 +63,7 @@ Python-learning/
 ### 辅助功能
 - **错题本**：只收录「最新一次作答仍答错」的题，原地重做，答对自动移出
 - **排行榜**：闯关进度 / 等级 / 每日打卡 / 学习小组 四张榜，一次请求全量返回
-- **个人主页**：通关进度、正确率、平均分、学习天数、答题次数、金币与签到，外加头像框、皮肤、任务、徽章、称号的收集入口
+- **个人主页**：通关进度、正确率、平均分、学习天数、答题次数、金币与签到，外加章节拼图、头像框、皮肤、任务、徽章、称号的收集入口
 - **答题体验**：连击计数与分档文案、连击音效、复活卡重答、震动反馈、静音开关、结算分数滚动与星级动画
 
 ### 题库内容
@@ -131,7 +133,7 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 
 ---
 
-## 已有旧版本？更新到 1.2.0
+## 已有旧版本？更新到 1.3.0
 
 ```powershell
 # 1. 拉取最新代码（有本地改动先 git stash）
@@ -152,6 +154,7 @@ python scripts/seed_group_demo.py
 
 - **不用删库**：启动时 `ensure_schema()` 会自动建 `user_items` / `user_achievements` / `daily_claims` 三张新表，并给 `users` 补上 `coins / title / checkin_streak / last_checkin_date`、给 `user_progress` 补上 `coins_awarded` 等列；老进度按「已发过经验 = 金币也领过」对齐一次标记，不会重复刷币，等级也不会掉。
 - **题库没改**：仍是 3 章 11 关 69 题，不需要重跑 `python -m app.seed`（重跑只影响题库，不动答题记录）。
+- **1.3.0 新增章节拼图**：只多了一个 `GET /puzzles` 接口，**没有新表、不补列**；拼图碎片按已通关关卡实时推导，已有的答题进度会自动折算成已收集碎片。改完后重启后端 + 小程序重新「编译」即可。
 - `.env`、`venv`、`app.db` 都在 `.gitignore` 里，更新不会覆盖。
 - 想清空旧进度重新开始：删除 `app.db` 后依次执行 `python -m app.init_db`、`python -m app.seed`、`python -m app.seed_leaderboard`。
 - **小程序端重新「编译」即可**（新增了商店 / 任务 / 徽章 / 称号页面），`utils/config.js` 的 `BASE_URL` 保持你自己的地址。
@@ -163,9 +166,10 @@ python scripts/seed_group_demo.py
 1. **首次启动** → `app.js` 自动调 `/auth/wx-login` 登录（未配密钥时自动 mock）
 2. **学习页** → 拉课程树 + 各关进度 + 个人统计，渲染章节海岛图（一章一座岛 / 虚线航线）与段位经验条
 3. **点章节岛 → 章节页** → 看本章进度，沿关卡路线挑一关逐题作答，立即判分；答对累计连击并播放对应音高的音效，答错可用复活卡重答一次
-4. **答完全部题目** → 结算：分数逐格加分、星级弹出、经验与金币入账、升级/晋级提示、错题回顾
-5. **我的 → 任务 / 徽章 / 称号 / 商店 / 皮肤** → 每日任务领奖与里程碑、徽章自动点亮、称号佩戴、金币兑换道具与外观
-6. **排行 / 错题** → 四张榜单切换、错题原地重做
+4. **答完全部题目** → 结算：分数逐格加分、星级弹出、经验与金币入账、升级/晋级提示、首次通关再加「+2 拼图碎片」提示（可点「去拼图 ›」）、错题回顾
+5. **我的 / 章节页 → 拼图** → 每一章一幅专属拼图：已通关的列露出插画、未解锁的列蒙雾带锁，点「去第 N 关」回到章节继续闯关
+6. **我的 → 任务 / 徽章 / 称号 / 商店 / 皮肤** → 每日任务领奖与里程碑、徽章自动点亮、称号佩戴、金币兑换道具与外观
+7. **排行 / 错题** → 四张榜单切换、错题原地重做
 
 ---
 
@@ -199,6 +203,7 @@ python scripts/seed_group_demo.py
 | GET  | `/tasks` | 每日任务 + 累计里程碑 + 小组共同任务 | ✅ |
 | POST | `/tasks/claim` | 领取每日任务奖励 | ✅ |
 | POST | `/tasks/group/claim` | 领取小组共同任务奖励 | ✅ |
+| GET  | `/puzzles` | 章节拼图总览与每章拼图进度（碎片按已通关关卡推导） | ✅ |
 
 完整接口文档见 [python-learning-backend/API.md](python-learning-backend/API.md)。
 
@@ -220,6 +225,7 @@ python scripts/seed_group_demo.py
 | 兑换商店 | 售价统一在 `PRICE` 改一处；已拥有、等级已解锁的不再出售 | `app/core/shop.py` |
 | 称号 | 16 个（商店 12 / 徽章 3 / 任务 1），佩戴走后端校验 | `app/core/titles.py` |
 | 道具 | 复活卡（每题重答一次）、续签卡（断签补一天），库存记在 `user_items` | `app/core/inventory.py` |
+| 章节拼图 | 每章一幅专属插画；列数 = 关卡数、每列 2 块，每关首次通关解锁 1 列（+2 块），进度由 `UserProgress.is_completed` 推导、不落库 | `app/core/puzzle.py` |
 
 ---
 

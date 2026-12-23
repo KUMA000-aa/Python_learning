@@ -16,6 +16,8 @@ Page({
     errorHint: '',
     // 章节头
     unit: null,
+    // 本章专属拼图进度（拿不到就不显示入口）
+    puzzle: null,
     nextLevel: null,
     isEmpty: false,
     // ===== 皮肤 =====
@@ -65,13 +67,16 @@ Page({
           request({ url: '/courses' }),
           // 皮肤色板跟着 stats 刷新；失败不影响章节内容
           request({ url: '/profile/stats' }).catch(() => null),
+          // 本章拼图进度（入口是增项，失败不显示即可）
+          request({ url: '/puzzles' }).catch(() => null),
         ])
       )
-      .then(([courses, stats]) => {
+      .then(([courses, stats, puzzles]) => {
         if (stats) {
           const theme = skin.fromStats(stats)
           if (theme) this.setData(skin.apply(theme))
         }
+        if (puzzles) this.puzzles = puzzles
         const list = Array.isArray(courses) ? courses : []
         let found = null
         list.forEach((course) => {
@@ -186,11 +191,32 @@ Page({
       levels: steps,
     }
 
+    // 本章拼图：按章节 id 从 /puzzles 里挑出来，算好进度文案
+    const puzzleList = (this.puzzles && this.puzzles.puzzles) || []
+    const ownPuzzle =
+      puzzleList.find((p) => Number(p.unit_id) === Number(unitRaw.id)) || null
+    let puzzle = null
+    if (ownPuzzle) {
+      const remain = Math.max(
+        Number(ownPuzzle.piece_count || 0) - Number(ownPuzzle.collected_count || 0),
+        0
+      )
+      puzzle = Object.assign({}, ownPuzzle, {
+        remain,
+        footText: ownPuzzle.complete
+          ? '已集齐全部碎片，完整插画已解锁'
+          : remain > 0
+            ? '已完成 ' + ownPuzzle.collected_count + '/' + ownPuzzle.piece_count + ' 块 · 还差 ' + remain + ' 块'
+            : '完成本章关卡即可解锁碎片',
+      })
+    }
+
     this.setData({
       loading: false,
       error: '',
       errorHint: '',
       unit,
+      puzzle,
       nextLevel,
       isEmpty: total === 0,
     })
@@ -241,5 +267,14 @@ Page({
     const next = this.data.nextLevel
     if (!next) return
     this.goLevel(next.id, next.title, next.nextId)
+  },
+
+  onGoPuzzle() {
+    wx.navigateTo({
+      url: '/pages/puzzle/puzzle?unit_id=' + this.unitId,
+      fail() {
+        wx.redirectTo({ url: '/pages/puzzle/puzzle?unit_id=' + this.unitId })
+      },
+    })
   },
 })

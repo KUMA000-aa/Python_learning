@@ -39,6 +39,7 @@
 | 24 | [GET /tasks](#24-get-tasks) | 每日任务 + 里程碑 + 小组任务 | ✅ |
 | 25 | [POST /tasks/claim](#25-post-tasksclaim) | 领取每日奖励 | ✅ |
 | 26 | [POST /tasks/group/claim](#26-post-tasksgroupclaim) | 领取小组共同任务奖励 | ✅ |
+| 27 | [GET /puzzles](#27-get-puzzles) | 章节拼图总览与每章拼图进度 | ✅ |
 
 通用错误码：`401` 未带 token 或 token 失效 · `404` 资源不存在 · `422` 参数校验失败
 
@@ -274,7 +275,14 @@
   "tier_levels_left": 3,
   "next_tier_name": "青铜",
   "tier_up": false,
-  "prev_tier_name": "黑铁"
+  "prev_tier_name": "黑铁",
+  "puzzle_earned": true,
+  "puzzle_pieces": 2,
+  "puzzle_title": "CH1-Python基础",
+  "puzzle_unit_id": 1,
+  "puzzle_collected": 2,
+  "puzzle_total": 8,
+  "puzzle_complete": false
 }
 ```
 
@@ -311,6 +319,14 @@
 | tier_index / tier_roman | int / string | 段内第几级（1-5）/ 对应罗马数字（Ⅴ→Ⅰ） |
 | tier_levels_left / next_tier_name | int / string | 还差几级晋级 / 下一段位名 |
 | tier_up / prev_tier_name | bool / string | 本次是否跨段 / 跨段前的段位名 |
+| puzzle_earned | bool | 本次是否拿到拼图碎片（仅**首次通关**本关为 `true`） |
+| puzzle_pieces | int | 本次获得的碎片数（每关 2 块，即解锁拼图 1 列） |
+| puzzle_title | string | 所属章节名 |
+| puzzle_unit_id | int | 所属章节（单元）id，前端「去拼图」用它定位到本章 |
+| puzzle_collected / puzzle_total | int | 本章已收集 / 总碎片数（集齐后 `collected == total`） |
+| puzzle_complete | bool | 本次通关后本章拼图是否已集齐 |
+
+**拼图规则**（`app/core/puzzle.py`）：每章一幅专属拼图，列数 = 本章关卡数、每列 2 块；每关首次通关解锁 1 列（+2 块碎片）；碎片**不落库**，按 `UserProgress.is_completed` 实时推导，老用户进度自动折算。重复通关或未答完全部题目时 `puzzle_earned=false`、`puzzle_pieces=0`，其余字段为默认值（前端据此隐藏碎片条）。
 
 **经验规则**（后端唯一实现：`app/core/leveling.py`）
 
@@ -908,6 +924,72 @@ Authorization: Bearer <token>
 
 ---
 
+## 27. `GET /puzzles`
+
+章节拼图总览：每一章对应一幅专属插画拼图，碎片按「已通关关卡」实时推导（不落库）。
+
+- **专属插画**：`style` 按章节顺序依次取 `snake`（青蛇草地）/ `ocean`（鲸鱼列表）/ `strings`（星夜字符串），`color` 为该章主色（`#58CC02` / `#1CB0F6` / `#CE82FF` / `#FF9600` / `#FF4B4B` 循环）
+- **切法**：列数 = 本章关卡数（`level_count`）、固定 2 行；每列 2 块碎片，`piece_count = level_count × 2`
+- **解锁**：某关 `completed = true`（已通关）即解锁对应一列 2 块碎片；`collected_count = 已通关关卡数 × 2`
+- **老用户**：进度由 `UserProgress.is_completed` 推导，无需迁移/新表，之前通关过的关卡自动算成已收集
+- **齐了**：所有关卡都通关时 `complete = true`（`percent = 100`），前端给拼图板加金边与「拼图完成」徽章
+- **下一关**：`next_level` 是本章第一个还没通关的关卡（都通关则为 `null`），前端「去第 N 关」用它跳转
+
+**响应 200**
+
+```json
+{
+  "total": 3,
+  "completed": 1,
+  "total_pieces": 22,
+  "collected_pieces": 14,
+  "percent": 64,
+  "puzzles": [
+    {
+      "unit_id": 1,
+      "title": "CH1-Python基础",
+      "description": "基础语法与输入输出",
+      "order": 1,
+      "style": "snake",
+      "color": "#58CC02",
+      "piece_count": 8,
+      "collected_count": 4,
+      "percent": 50,
+      "complete": false,
+      "level_count": 4,
+      "levels": [
+        { "id": 1, "title": "行与缩进", "no": 1, "completed": true, "pieces": 2 },
+        { "id": 2, "title": "标识符与保留字", "no": 2, "completed": true, "pieces": 2 },
+        { "id": 3, "title": "注释", "no": 3, "completed": false, "pieces": 2 },
+        { "id": 4, "title": "输入输出", "no": 4, "completed": false, "pieces": 2 }
+      ],
+      "next_level": { "id": 3, "title": "注释", "no": 3 }
+    }
+  ]
+}
+```
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| total | int | 章节拼图总数（有题目的章节数） |
+| completed | int | 已集齐（所有关卡都通关）的拼图数 |
+| total_pieces / collected_pieces | int | 全部章节的碎片总数 / 已收集数 |
+| percent | int | 全部拼图总完成度（0-100） |
+| puzzles[].unit_id | int | 章节（单元）id |
+| puzzles[].title / description | string | 章节名 / 简介 |
+| puzzles[].order | int | 章节顺序（1 起） |
+| puzzles[].style | string | 专属插画主题：`snake` / `ocean` / `strings` |
+| puzzles[].color | string | 章节主色 |
+| puzzles[].piece_count / collected_count | int | 本章碎片总数 / 已收集数 |
+| puzzles[].percent / complete | int / bool | 本章完成度 / 是否已集齐 |
+| puzzles[].level_count | int | 关卡数（= 拼图列数） |
+| puzzles[].levels[] | array | 每一列（对应一关）：`id / title / no / completed / pieces` |
+| puzzles[].next_level | object \| null | 下一关：`id / title / no`；全部通关为 `null` |
+
+**碎片发放**：只通过 `POST /progress/levels/{level_id}/complete` 的首次通关响应回传（见第 7 节 `puzzle_*` 字段），没有单独的领碎片接口，也不存在重复发放。
+
+---
+
 ## 任务、徽章与小组（`app/core/daily.py` / `achievements.py` / `group_task.py`）
 
 **每日任务**：5 项里完成 3 项即可领奖，当天只能领一次。
@@ -970,10 +1052,13 @@ Authorization: Bearer <token>
   │ ◀──判分+解析──              │
   │                             │
   │ POST /progress/levels/1/complete
-  │ ◀──score/通关──             │
+  │ ◀──score/通关 + puzzle_*（首次通关才带碎片）─
   │                             │
   │ GET /progress/levels/1      │
   │ ◀──进度────   │
+  │                             │
+  │ GET /puzzles (Bearer)       │
+  │ ◀──章节拼图 + 碎片进度（推导）─
 ```
 
 ⚠️ **注意**：答题与结算必须使用**同一个 token**（同一次登录），进度按用户隔离。

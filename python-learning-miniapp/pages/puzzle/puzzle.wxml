@@ -1,0 +1,116 @@
+<view class="page sk-root {{skinClass}}" style="{{skinStyle}}">
+  <!-- ===== 加载 ===== -->
+  <view wx:if="{{loading}}" class="sk-wrap">
+    <view class="sk sk-hero"></view>
+    <view class="sk sk-card"></view>
+    <view class="sk sk-tip">正在拼合碎片…</view>
+  </view>
+
+  <!-- ===== 出错 ===== -->
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-emoji">🧩</view>
+    <view class="state-text">{{error}}</view>
+    <view class="state-hint">请确认后端已启动（端口 8001）</view>
+    <view class="retry-btn" hover-class="retry-hover" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <!-- ===== 顶部总览 ===== -->
+    <view class="pz-hero">
+      <view class="pz-hero-glow"></view>
+      <view class="pz-hero-top">
+        <view class="pz-hero-main">
+          <view class="pz-hero-title">🧩 章节拼图</view>
+          <view class="pz-hero-sub">通关章节关卡收集碎片，拼出专属插画</view>
+        </view>
+        <view class="pz-hero-seal">
+          <text class="pz-seal-num">{{completed}}</text>
+          <text class="pz-seal-dim">/{{total}}</text>
+        </view>
+      </view>
+
+      <view class="pz-hero-stats">
+        <view class="pzs-item">
+          <view class="pzs-num">{{collectedPieces}}<text class="pzs-dim">/{{totalPieces}}</text></view>
+          <view class="pzs-lab">已收集碎片</view>
+        </view>
+        <view class="pzs-divider"></view>
+        <view class="pzs-item">
+          <view class="pzs-num">{{percent}}<text class="pzs-dim">%</text></view>
+          <view class="pzs-lab">总完成度</view>
+        </view>
+        <view class="pzs-divider"></view>
+        <view class="pzs-item">
+          <view class="pzs-num">{{completed}}<text class="pzs-dim">/{{total}}</text></view>
+          <view class="pzs-lab">已拼好拼图</view>
+        </view>
+      </view>
+
+      <view class="pz-hero-bar">
+        <view class="pz-hero-fill" style="width: {{percent}}%"></view>
+      </view>
+      <view class="pz-hero-tip">每通关 1 关解锁一列 2 块碎片，重复闯关不重复发放</view>
+    </view>
+
+    <!-- ===== 各章节专属拼图 ===== -->
+    <view class="pz-list">
+      <view
+        class="pz-card {{item.complete ? 'done' : ''}} {{item.focused ? 'focus' : ''}}"
+        wx:for="{{puzzles}}"
+        wx:key="unit_id"
+        id="pz-{{item.unit_id}}"
+      >
+        <view class="pz-head">
+          <view class="pz-dot" style="background: {{item.color}}"></view>
+          <view class="pz-head-main">
+            <view class="pz-name">第 {{item.order}} 章 · {{item.title}}</view>
+            <view class="pz-desc">{{item.complete ? '专属拼图已集齐，完整插画已解锁' : '每通关一关，揭开一列拼图'}}</view>
+          </view>
+          <view class="pz-badge" style="{{item.badgeStyle}}">{{item.badgeText}}</view>
+        </view>
+
+        <view class="pz-board-wrap">
+          <view class="pz-board" style="background-image: url('{{item.board}}')"></view>
+          <view wx:if="{{item.complete}}" class="pz-done-stamp">🎉 拼图完成</view>
+        </view>
+
+        <view class="pz-progress-row">
+          <view class="pz-progress-bar">
+            <view class="pz-progress-fill" style="width: {{item.percent}}%; background: {{item.color}}"></view>
+          </view>
+          <text class="pz-progress-text">{{item.collected_count}}/{{item.piece_count}} 块</text>
+        </view>
+
+        <!-- 每一列对应本章一关：与拼图列从左到右对齐 -->
+        <view class="pz-cols">
+          <view
+            class="pz-col {{lv.completed ? 'on' : ''}} {{item.next_level && item.next_level.id === lv.id ? 'next' : ''}}"
+            wx:for="{{item.levels}}"
+            wx:for-item="lv"
+            wx:key="id"
+          >
+            <view class="pz-col-icon" style="{{lv.completed ? 'background:' + item.color : ''}}">{{lv.completed ? '✓' : lv.no}}</view>
+            <view class="pz-col-name">{{lv.title}}</view>
+            <view class="pz-col-sub">{{lv.completed ? '+' + lv.pieces + ' 碎片' : '待解锁'}}</view>
+          </view>
+        </view>
+
+        <view class="pz-foot">
+          <view class="pz-foot-note">{{item.footText}}</view>
+          <view
+            class="pz-btn"
+            style="{{item.btnStyle}}"
+            hover-class="pz-btn-hover"
+            data-id="{{item.unit_id}}"
+            data-title="{{item.title}}"
+            data-color="{{item.color}}"
+            bindtap="onGoChapter"
+          >{{item.btnText}} ›</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="pz-tip">拼图碎片跟着章节关卡走：首次通关本章每一关，对应列的拼图碎片自动到账。</view>
+    <view class="pz-back" bindtap="onGoBackHome" hover-class="pz-back-hover">返回学习首页</view>
+  </block>
+</view>

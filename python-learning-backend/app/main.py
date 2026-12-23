@@ -12,6 +12,7 @@ from app.routers import (
     levels,
     profile,
     progress,
+    puzzles,
     shop,
     tasks,
     titles,
@@ -33,6 +34,7 @@ app.include_router(shop.router)
 app.include_router(titles.router)
 app.include_router(achievements.router)
 app.include_router(tasks.router)
+app.include_router(puzzles.router)
 
 
 @app.get("/health")

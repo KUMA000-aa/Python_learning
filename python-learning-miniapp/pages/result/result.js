@@ -97,6 +97,11 @@ Page({
     coinsFirstClear: false, // 本关金币是不是这次领到的（重复闯关为 false）
     coinsTotal: 0,
     coinNote: '',          // 金币栏底部那句说明
+    // ===== 章节拼图碎片 =====
+    hasPuzzle: false,      // 本次首次通关才拿碎片
+    puzzlePieces: 0,
+    puzzleNote: '',
+    puzzleUnitId: 0,
     review: [],
   },
 
@@ -216,6 +221,20 @@ Page({
       coinNote = '答完全部题目且至少答对 1 题才有金币' + coinBalance
     }
 
+    // ===== 章节拼图碎片（只有首次通关才会带上）=====
+    const puzzlePieces = Number(summary.puzzle_pieces || 0)
+    const hasPuzzle = !!summary.puzzle_earned && puzzlePieces > 0
+    const puzzleTitle = summary.puzzle_title || ''
+    const puzzleCollected = Number(summary.puzzle_collected || 0)
+    const puzzleTotal = Number(summary.puzzle_total || 0)
+    const puzzleUnitId = Number(summary.puzzle_unit_id || 0)
+    let puzzleNote = ''
+    if (hasPuzzle) {
+      puzzleNote = summary.puzzle_complete
+        ? puzzleTitle + ' 拼图已集齐，去拼图页看看完整插画'
+        : puzzleTitle + ' · 已收集 ' + puzzleCollected + '/' + puzzleTotal + ' 块碎片'
+    }
+
     this.setData({
       hasData: true,
       hasCounts,
@@ -258,6 +277,10 @@ Page({
       hasCoins,
       // 没有金币字段时不留文案，避免上一份缓存的数据串到兜底页
       coinNote: hasCoins ? coinNote : '',
+      hasPuzzle,
+      puzzlePieces,
+      puzzleNote,
+      puzzleUnitId,
       maxCombo: comboMax,
       comboTier: comboBest.tier,
       comboTag: comboBest.tag,
@@ -446,6 +469,17 @@ Page({
 
   onBackHome() {
     wx.reLaunch({ url: '/pages/index/index' })
+  },
+
+  onGoPuzzle() {
+    const id = this.data.puzzleUnitId
+    const url = '/pages/puzzle/puzzle' + (id ? '?unit_id=' + id : '')
+    wx.navigateTo({
+      url,
+      fail() {
+        wx.redirectTo({ url })
+      },
+    })
   },
 
   onHide() {

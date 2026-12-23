@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/chapter/chapter",
+    "pages/puzzle/puzzle",
     "pages/rank/rank",
     "pages/review/review",
     "pages/profile/profile",

@@ -54,6 +54,22 @@
     </view>
     <view wx:elif="{{!isEmpty}}" class="ch-done">🏅 本章全部通关，可以点任意一关复习</view>
 
+    <!-- 本章专属拼图进度 -->
+    <view wx:if="{{puzzle}}" class="cp-card" bindtap="onGoPuzzle" hover-class="cp-card-hover">
+      <view class="cp-icon">🧩</view>
+      <view class="cp-main">
+        <view class="cp-top">
+          <text class="cp-title">本章专属拼图</text>
+          <text class="cp-count">{{puzzle.collected_count}}/{{puzzle.piece_count}} 块</text>
+        </view>
+        <view class="cp-bar">
+          <view class="cp-fill" style="width: {{puzzle.percent}}%; background: {{unit.color}}"></view>
+        </view>
+        <view class="cp-sub">{{puzzle.footText}}</view>
+      </view>
+      <view class="cp-go">去拼图 ›</view>
+    </view>
+
     <!-- 空章节 -->
     <view wx:if="{{isEmpty}}" class="state">
       <view class="state-emoji">🗒</view>

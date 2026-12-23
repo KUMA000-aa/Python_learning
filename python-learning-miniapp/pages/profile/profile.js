@@ -56,6 +56,8 @@ Page({
     checkinStreak: 0,
     checkinToday: false,
     checkinBusy: false,
+    // ===== 章节拼图 =====
+    puzzleSub: '完成章节关卡，收集专属拼图碎片',
     // ===== 皮肤 =====
     skinId: 'classic',
     skinName: '',
@@ -93,13 +95,36 @@ Page({
     }
 
     const task = ensureLogin()
-      .then(() => request({ url: '/profile/stats' }))
-      .then((stats) => this.applyStats(stats))
+      .then(() =>
+        Promise.all([
+          request({ url: '/profile/stats' }),
+          // 拼图入口的进度是增项：拿不到就保留默认文案，不拖垮整页
+          request({ url: '/puzzles' }).catch(() => null),
+        ])
+      )
+      .then(([stats, puzzles]) => {
+        this.applyStats(stats)
+        if (puzzles) this.applyPuzzleSummary(puzzles)
+      })
       .catch((err) => {
         this.setData({ loading: false, error: (err && err.message) || '加载失败' })
       })
 
     return task
+  },
+
+  applyPuzzleSummary(data) {
+    const collected = Number(data.collected_pieces || 0)
+    const totalPieces = Number(data.total_pieces || 0)
+    const completed = Number(data.completed || 0)
+    const totalPuzzles = Number(data.total || 0)
+
+    let sub = '完成章节关卡，收集专属拼图碎片'
+    if (totalPieces > 0) {
+      sub =
+        '已集齐 ' + collected + '/' + totalPieces + ' 块碎片 · ' + completed + '/' + totalPuzzles + ' 幅已拼好'
+    }
+    this.setData({ puzzleSub: sub })
   },
 
   applyStats(stats) {
@@ -256,6 +281,10 @@ Page({
 
   onGoTitles() {
     wx.navigateTo({ url: '/pages/titles/titles' })
+  },
+
+  onGoPuzzle() {
+    wx.navigateTo({ url: '/pages/puzzle/puzzle' })
   },
 
   onGoShop() {

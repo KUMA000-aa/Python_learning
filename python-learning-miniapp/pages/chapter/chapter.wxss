@@ -380,6 +380,104 @@
   color: var(--sk-sub, #B8B8B8);
 }
 
+/* ============================================================
+   本章专属拼图入口
+   ============================================================ */
+.cp-card {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 30rpx;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 2rpx solid var(--sk-border, #E4EAF0);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.045);
+}
+
+.cp-card-hover {
+  transform: scale(0.985);
+  opacity: 0.94;
+}
+
+.cp-icon {
+  width: 76rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  border-radius: 24rpx;
+  font-size: 40rpx;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #E8DEFF 0%, #D5EEFF 100%);
+}
+
+.cp-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+
+.cp-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cp-title {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.cp-count {
+  margin-left: 12rpx;
+  flex-shrink: 0;
+  font-size: 21rpx;
+  font-weight: 800;
+  color: var(--sk-sub, #7A8A9A);
+}
+
+.cp-bar {
+  height: 12rpx;
+  margin-top: 12rpx;
+  border-radius: 999rpx;
+  background: var(--sk-track, #EEF3F8);
+  overflow: hidden;
+}
+
+.cp-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  transition: width 0.5s ease;
+}
+
+.cp-sub {
+  margin-top: 8rpx;
+  font-size: 19rpx;
+  line-height: 1.3;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.cp-go {
+  flex-shrink: 0;
+  margin-left: 14rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #6B45D8;
+  background: #F0E9FF;
+}
+
+.sk-dark .cp-icon {
+  background: linear-gradient(135deg, #3D2E66 0%, #24425A 100%);
+}
+
+.sk-dark .cp-go {
+  color: #D8C7FF;
+  background: #33295A;
+}
+
 .sk-dark .trail-badge {
   background: var(--sk-track, #2A2F36);
 }

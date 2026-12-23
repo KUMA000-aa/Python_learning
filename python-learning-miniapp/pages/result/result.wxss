@@ -361,6 +361,81 @@
   color: var(--sk-muted, #9A9A9A);
 }
 
+/* ===== 拼图碎片 ===== */
+.puzzle-gain {
+  display: flex;
+  align-items: center;
+  margin-top: 18rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 22rpx;
+  background: rgba(124, 92, 255, 0.1);
+  border: 2rpx solid rgba(124, 92, 255, 0.22);
+  text-align: left;
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.7s;
+}
+
+.pg-emoji {
+  font-size: 38rpx;
+  margin-right: 16rpx;
+}
+
+.pg-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pg-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.pg-plus {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #6B45D8;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-label {
+  margin-left: 6rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #6B45D8;
+}
+
+.pg-note {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.35;
+  color: var(--sk-sub, #7A7A8C);
+}
+
+.pg-go {
+  flex-shrink: 0;
+  margin-left: 14rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: #7C5CFF;
+  white-space: nowrap;
+}
+
+.pg-go:active {
+  opacity: 0.85;
+}
+
+.sk-dark .puzzle-gain {
+  background: rgba(124, 92, 255, 0.18);
+}
+
+.sk-dark .pg-plus,
+.sk-dark .pg-label {
+  color: #C9B4FF;
+}
+
 .review {
   margin-top: 36rpx;
   padding-top: 30rpx;

@@ -134,6 +134,19 @@
         </view>
       </view>
 
+      <!-- ===== 拼图碎片 ===== -->
+      <view class="puzzle-gain" wx:if="{{hasPuzzle}}">
+        <text class="pg-emoji">🧩</text>
+        <view class="pg-main">
+          <view class="pg-line">
+            <text class="pg-plus">+{{puzzlePieces}}</text>
+            <text class="pg-label">拼图碎片</text>
+          </view>
+          <view class="pg-note">{{puzzleNote}}</view>
+        </view>
+        <view class="pg-go" bindtap="onGoPuzzle">去拼图 ›</view>
+      </view>
+
       <!-- ===== 逐题回顾 ===== -->
       <view class="review" wx:if="{{review.length}}">
         <view class="review-title">逐题回顾</view>

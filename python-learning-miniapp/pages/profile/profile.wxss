@@ -263,6 +263,72 @@
 /* ===== 收集入口：任务 / 徽章 / 称号 ===== */
 /* 注意：类名必须和下面的「入口条目 .entry」区分开，否则 32% 宽度会传染给错题入口 */
 /* 只用基础选择器，不用 flex gap / 相邻兄弟（Skyline 下不保证支持） */
+.pze-card {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 30rpx;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 2rpx solid var(--sk-border, #EFF1F3);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.045);
+}
+
+.pze-card-hover {
+  transform: scale(0.985);
+  opacity: 0.94;
+}
+
+.pze-icon {
+  width: 78rpx;
+  height: 78rpx;
+  line-height: 78rpx;
+  text-align: center;
+  border-radius: 24rpx;
+  font-size: 42rpx;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #E8DEFF 0%, #D5EEFF 100%);
+}
+
+.pze-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+
+.pze-title {
+  font-size: 27rpx;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pze-sub {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.35;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.pze-btn {
+  flex-shrink: 0;
+  margin-left: 14rpx;
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #6B45D8;
+  background: #F0E9FF;
+}
+
+.sk-dark .pze-icon {
+  background: linear-gradient(135deg, #3D2E66 0%, #24425A 100%);
+}
+
+.sk-dark .pze-btn {
+  color: #D8C7FF;
+  background: #33295A;
+}
+
 .entry-row {
   display: flex;
   justify-content: space-between;

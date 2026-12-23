@@ -1,6 +1,6 @@
 # python-learning-miniapp
 
-Python 学习小程序 —— **微信原生小程序前端**（当前版本 1.2.0）。
+Python 学习小程序 —— **微信原生小程序前端**（当前版本 1.3.0）。
 
 ## 技术栈
 
@@ -27,11 +27,16 @@ python-learning-miniapp/
 │   │   ├── index.wxml
 │   │   ├── index.wxss
 │   │   └── index.json
-│   ├── chapter/                # 章节页：章节进度头 + 本章关卡路线（一关一张关卡卡）
+│   ├── chapter/                # 章节页：章节进度头 + 本章关卡路线（一关一张关卡卡）+ 本章拼图进度卡
 │   │   ├── chapter.js          # 找章节 → 并发拉本章各关进度 → 汇总星星/完成度 → 交给 level-trail 排路线
 │   │   ├── chapter.wxml
 │   │   ├── chapter.wxss
 │   │   └── chapter.json
+│   ├── puzzle/                 # 章节拼图页：每章一幅专属拼图 + 关卡碎片进度
+│   │   ├── puzzle.js           # 拉 /puzzles → 按已解锁关卡生成拼图板 data URI → 汇总碎片进度
+│   │   ├── puzzle.wxml         # 顶部总览（已集齐碎片 / 完成度 / 已拼好幅数）+ 每章拼图卡
+│   │   ├── puzzle.wxss
+│   │   └── puzzle.json
 │   ├── review/                 # 错题复习页：错题列表 + 原地重做
 │   │   ├── review.js           # 拉 /profile/wrong-questions，答对即移出错题本
 │   │   ├── review.wxml
@@ -93,6 +98,8 @@ python-learning-miniapp/
 ├── scripts/                    # Node 侧自检脚本与预览页生成（不参与小程序打包）
 │   ├── test-island-map.js      # 章节岛/关卡路线/版面/状态/首页与章节页接线断言
 │   ├── build-island-preview.js # 用真实 WXSS + 海图模块生成 island-preview.html
+│   ├── test-puzzle.js          # 拼图插画/拼图板/拼图页/章节页与我的页入口/结算页碎片提示断言
+│   ├── build-puzzle-preview.js # 用真实 WXSS + 拼图模块生成 puzzle-preview.html
 │   ├── check-wxss.js           # 全站 WXSS 选择器重复定义检查
 │   ├── test-skin.js            # 皮肤相关逻辑冒烟测试
 │   ├── test-shop-page.js       # 商店页逻辑（购买/道具/复活卡）
@@ -110,6 +117,7 @@ python-learning-miniapp/
     ├── island-map.js           # 闯关海图：章节岛 SVG + 海面航线 + 版面坐标（首页用）
     ├── level-trail.js          # 章节页关卡路线：关卡卡的序号/文案/主色样式
     ├── level-chain.js          # 关卡顺序缓存：结算页「下一关」接着带下一关与标题
+    ├── puzzle-art.js           # 章节拼图：3 套专属插画 + 拼图板切分（列数=关卡数）+ SVG
     ├── skin.js                 # 皮肤：令牌 → CSS 变量、缓存、导航栏配色、深色标记
     └── summary.js              # 答题页 → 结果页的数据中转
 ```
@@ -129,6 +137,22 @@ python-learning-miniapp/
 - **数据量**：首页章节海图约 26 KB；章节页路线卡只是纯文本数据，体积更小
 - **预览**：浏览器直接打开 `island-preview.html`（左侧首页章节岛 + 中间章节页关卡路线 + 右侧 11 套主题图鉴，由 `scripts/build-island-preview.js` 生成）
 - **自检**：`node scripts/test-island-map.js`（章节海图结构 / 版面不重叠 / 状态文案 / 主题 / 关卡路线 / 首页与章节页接线与数据链路，全部通过）
+
+## 章节拼图（`pages/puzzle` + `utils/puzzle-art.js`）
+
+每一章都有一幅**专属插画拼图**，闯章节关卡就是在收集这幅拼图的碎片。
+
+- **每章一幅画**：3 套主题对应 3 章——`snake` 青蛇草地（CH1，`#58CC02`）/ `ocean` 鲸鱼列表（CH2，`#1CB0F6`）/ `strings` 星夜字符串（CH4，`#CE82FF`）；插画全用纯代码 SVG 画（无图片资源），主色与章节色一致，接口缺 `style` 时兜底 `snake`
+- **拼图怎么切**：列数 = 本章关卡数、固定 2 行（`cols × 2` 块）；每块用对称「圆头凸起 / 凹槽」贝塞尔路径，同一条内部边界相邻两块共用同一个 bump 向量，保证拼缝严丝合缝
+- **碎片怎么拿**：每关**首次通关**解锁 1 列（+2 块碎片），由后端按 `UserProgress.is_completed` 实时推导，不落库、老用户自动折算
+- **拼图板长什么样**：插画本体只存一份（`<g id="art">` 放进 `<defs>`，每块用 `<clipPath>` 裁切 + `<use xlink:href="#art"/>` 引用）；未解锁的列蒙薄雾只剩淡影 + 小锁，已解锁的列露出完整插画，整章集齐后加金色描边与四角星
+- **拼图页（`pages/puzzle/puzzle`）**：顶部总览（已收集碎片 / 总完成度 / 已拼好拼图 + 进度条）；每章一张卡：标题 + 状态徽章（`50%` 或「✓ 已拼好」）+ 拼图板（整章完成叠「🎉 拼图完成」印章）+ 进度条 + 每一列的关卡格（✓ / 序号、关卡名、`+2 碎片` 或 `待解锁`）+ 底部进度文案与「去第 N 关 / 回本章复习 / 去闯关」按钮
+- **三个入口**：
+  - **我的页**：「章节拼图」入口卡，副标题实时显示「已集齐 x/y 块碎片 · a/b 幅已拼好」（`/puzzles` 失败则保留默认文案，不拖垮整页）
+  - **章节页**：本章拼图进度卡（`collected/piece 块` + 进度条 + 还差几块），点「去拼图 ›」直接定位到本章卡片（`?unit_id=`）
+  - **结算页**：首次通关时在逐题回顾前出现「🧩 +2 拼图碎片」条，写清本章累计进度或「拼图已集齐」，可点「去拼图 ›」
+- **预览**：浏览器直接打开 `puzzle-preview.html`（左侧拼图页手机预览 + 右侧「我的页入口 / 结算页首次通关奖励」卡片，由 `scripts/build-puzzle-preview.js` 生成；脚本会真实跑一遍 `pages/puzzle/puzzle.js` 的 `loadPuzzles`）
+- **自检**：`node scripts/test-puzzle.js`（插画与拼图板结构 / 拼图页文案与定位 / 章节页进度卡三分支 / 我的页入口 / 结算页碎片提示 / 页面注册，全部通过）
 
 ## 答题音效（`assets/audio/`）
 
@@ -335,7 +359,11 @@ const MOCK_CODE = 'dev_demo_user_001'  // 改成你自己的固定标识
 │ ▶ 继续学习        │──────▶│ ▶ 继续本章        │─────────▶│ 选完立即判分+解析  │─────────▶│ 逐格加分 / 星级   │
 │                  │        │ ✓ 徽章 + 关卡卡   │          │ 连击 + 音效 + 复活 │          │ 下一关 / 返回     │
 └──────────────────┘        └──────────────────┘          └──────────────────┘          └──────────────────┘
+         ▲                              │ 章节页「本章拼图」/ 我的页「章节拼图」/ 结算页「去拼图」
+         └──────────────── 章节拼图页 (pages/puzzle)：每章一幅专属插画拼图 ◀──────────────┘
 ```
+
+- **章节拼图页**从三处进入：我的页「章节拼图」卡、章节页「本章专属拼图」卡（带 `unit_id` 自动滚到本章）、结算页首次通关的「+2 拼图碎片」条；在拼图页点「去第 N 关」会带着 `id/title/color` 回到章节页继续闯关
 
 ## 鉴权机制
 
@@ -366,3 +394,7 @@ A: 1. 在 `pages/` 下新建文件夹；2. 在 `app.json` 的 `pages` 数组里�
 ## 后端 API
 
 详见 [python-learning-backend/API.md](../python-learning-backend/API.md)。
+
+拼图相关：
+- `GET /puzzles` → 总览（`total / completed / total_pieces / collected_pieces / percent`）+ 每章拼图（`unit_id / title / style / color / piece_count / collected_count / percent / complete / levels[{id,title,no,completed,pieces}] / next_level`）
+- `POST /progress/levels/{id}/complete` → 首次通关时额外返回 `puzzle_earned / puzzle_pieces / puzzle_title / puzzle_unit_id / puzzle_collected / puzzle_total / puzzle_complete`，前端据此在结算页显示「+2 拼图碎片」

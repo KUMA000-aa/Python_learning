@@ -61,6 +61,16 @@
     </view>
   </view>
 
+  <!-- ===== 章节拼图 ===== -->
+  <view class="pze-card" bindtap="onGoPuzzle" hover-class="pze-card-hover">
+    <view class="pze-icon">🧩</view>
+    <view class="pze-main">
+      <view class="pze-title">章节拼图</view>
+      <view class="pze-sub">{{puzzleSub}}</view>
+    </view>
+    <view class="pze-btn">去拼图 ›</view>
+  </view>
+
   <!-- ===== 收集入口：任务 / 徽章 / 称号 ===== -->
   <view class="entry-row">
     <view class="q-entry" bindtap="onGoTasks" hover-class="q-entry-hover">

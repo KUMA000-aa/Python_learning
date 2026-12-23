@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>章节拼图 · 预览</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px; background: #DCE5ED;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: flex; align-items: flex-start; gap: 22px;
+  }
+  .page {
+  padding: 14px 16px 20px;
+}
+
+/* ===== 头部 ===== */
+.hero {
+  display: flex;
+  align-items: center;
+  padding: 10px 4px 14px;
+}
+
+/* 头像 + 头像框：环、头像、等级角标三层叠在一起 */
+.av-box {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  margin-right: 13px;
+  flex-shrink: 0;
+}
+
+.av-ring {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 4px 11px rgba(0, 0, 0, 0.09);
+  transition: background 0.25s ease;
+}
+
+.avatar {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sk-hero-from, #58CC02) 0%, var(--sk-hero-to, #37A000) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 29px;
+  overflow: hidden;
+}
+
+/* 等级角标：压在头像底部，一眼看到等级 */
+.av-lv {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 499.50px;
+  border: 1.50px solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 9.50px;
+  font-weight: 900;
+  line-height: 1.3;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.av-frame-emoji {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1px solid var(--sk-line, #F0F0F0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--sk-text, #2F2F2F);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hero-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+.tag-title {
+  font-size: 10.50px;
+  font-weight: 800;
+  color: #4A4A4A;
+  background: #F2F4F6;
+  border-radius: 4px;
+  padding: 1.50px 5px;
+}
+
+/* 称号：和段位标签并排，用称号自己的颜色，一眼能分出「这是买的」 */
+.tag-wear {
+  margin-left: 4px;
+  border: 0.50px solid currentColor;
+  background: transparent;
+}
+
+.tag-frame {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+/* 经验条 */
+.exp-line {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.exp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sk-track, #EFEFEF);
+  overflow: hidden;
+}
+
+.exp-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--sk-primary, #58CC02);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-num {
+  margin-left: 5px;
+  font-size: 9.50px;
+  color: var(--sk-muted, #9A9A9A);
+  flex-shrink: 0;
+}
+
+.exp-hint {
+  margin-top: 3px;
+  font-size: 9.50px;
+  color: var(--sk-muted, #A8A8A8);
+}
+
+.tier-hint {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 9px;
+}
+
+.tier-name {
+  font-weight: 800;
+  margin-right: 3px;
+}
+
+.tier-text {
+  color: var(--sk-muted, #9A9A9A);
+}
+
+/* ===== 头像框收藏 ===== */
+/* ===== 金币 + 全换商店 ===== */
+.coin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1px solid var(--sk-border, #EFEFEF);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.05);
+}
+
+.cc-hover {
+  opacity: 0.94;
+}
+
+.cc-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-label {
+  font-size: 10.50px;
+  color: var(--sk-muted, #A0A0A0);
+  letter-spacing: 0.50px;
+}
+
+.cc-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 2px;
+}
+
+.cc-num {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sk-text, #2F2F2F);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-unit {
+  margin-left: 3px;
+  font-size: 11px;
+  color: var(--sk-muted, #A0A0A0);
+}
+
+.cc-sub {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--sk-sub, #6B6B6B);
+}
+
+.cc-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-left: 8px;
+}
+
+.cc-btn {
+  min-width: 70px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cc-btn.ck {
+  background: var(--sk-primary, #58CC02);
+  color: var(--sk-on-primary, #FFFFFF);
+  box-shadow: 0 1.50px 0 var(--sk-primary-dark, #46A302);
+}
+
+.cc-btn.ck.done {
+  background: var(--sk-track, #F0F0F0);
+  color: var(--sk-muted, #9A9A9A);
+  box-shadow: none;
+}
+
+.cc-btn.go {
+  margin-top: 4px;
+  background: var(--sk-primary-soft, #F1FBE7);
+  color: var(--sk-primary, #58CC02);
+}
+
+/* ===== 收集入口：任务 / 徽章 / 称号 ===== */
+/* 注意：类名必须和下面的「入口条目 .entry」区分开，否则 32% 宽度会传染给错题入口 */
+/* 只用基础选择器，不用 flex gap / 相邻兄弟（Skyline 下不保证支持） */
+.pze-card {
+  display: flex;
+  align-items: center;
+  margin-top: 11px;
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1px solid var(--sk-border, #EFF1F3);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.pze-card-hover {
+  transform: scale(0.985);
+  opacity: 0.94;
+}
+
+.pze-icon {
+  width: 39px;
+  height: 39px;
+  line-height: 39px;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 21px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #E8DEFF 0%, #D5EEFF 100%);
+}
+
+.pze-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+}
+
+.pze-title {
+  font-size: 13.50px;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pze-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.pze-btn {
+  flex-shrink: 0;
+  margin-left: 7px;
+  padding: 6px 11px;
+  border-radius: 499.50px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #6B45D8;
+  background: #F0E9FF;
+}
+
+.sk-dark .pze-icon {
+  background: linear-gradient(135deg, #3D2E66 0%, #24425A 100%);
+}
+
+.sk-dark .pze-btn {
+  color: #D8C7FF;
+  background: #33295A;
+}
+
+.entry-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 11px;
+}
+
+.q-entry {
+  width: 32%;
+  padding: 10px 4px 9px;
+  border-radius: 11px;
+  text-align: center;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 0.50px solid var(--sk-border, #EFF1F3);
+}
+
+.q-entry-hover {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+.en-emoji {
+  font-size: 17px;
+}
+
+.en-name {
+  margin-top: 4px;
+  font-size: 11.50px;
+  font-weight: 800;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.en-sub {
+  margin-top: 2px;
+  font-size: 9px;
+  color: var(--sk-muted, #A6A6A6);
+}
+
+.frames-card {
+  margin-bottom: 11px;
+  padding: 13px 12px 9px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border-radius: 16px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.fc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.fc-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sk-text, #2F2F2F);
+}
+
+.fc-sub {
+  font-size: 10px;
+  color: var(--sk-muted, #A8A8A8);
+}
+
+.frame-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* 每行四个（8 个框刚好两行），宽度用百分比而不是 flex:1，避免最后一行被拉宽 */
+.frame-item {
+  width: 25%;
+  padding: 5px 2px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.frame-item.on {
+  background: var(--sk-primary-soft, #F7FBF2);
+}
+
+.frame-item.locked {
+  opacity: 0.72;
+}
+
+.frame-hover {
+  background: var(--sk-track, #F5F7F9);
+}
+
+.fi-ring {
+  position: relative;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  padding: 2.50px;
+  background: var(--sk-line, #DDE1E6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+}
+
+.fi-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--sk-card, #FFFFFF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame-item.on .fi-ring {
+  box-shadow: 0 0 0 2.50px var(--sk-primary-soft, rgba(88, 204, 2, 0.12));
+}
+
+.fi-emoji {
+  font-size: 16px;
+}
+
+.fi-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  font-size: 9px;
+}
+
+.fi-name {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sk-sub, #4A4A4A);
+}
+
+.fi-state {
+  margin-top: 1px;
+  font-size: 9px;
+  color: var(--sk-muted, #B0B0B0);
+}
+
+.fi-state.using {
+  color: var(--sk-primary, #58CC02);
+  font-weight: 700;
+}
+
+/* ===== 通关进度卡 ===== */
+.progress-card {
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border-radius: 16px;
+  padding: 14px 15px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.pc-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.pc-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sk-sub, #6E6E6E);
+}
+
+.pc-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--sk-primary, #58CC02);
+  line-height: 1;
+}
+
+.pc-dim {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sk-muted, #B8B8B8);
+}
+
+.pc-bar {
+  height: 9px;
+  background: var(--sk-track, #EFEFEF);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.pc-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--sk-primary, #58CC02) 0%, var(--sk-primary-dark, #7ED321) 100%);
+  transition: width 0.4s ease;
+}
+
+.pc-foot {
+  font-size: 11px;
+  color: var(--sk-muted, #A8A8A8);
+  margin-top: 6px;
+}
+
+/* ===== 数据网格 ===== */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border-radius: 16px;
+  padding: 6px 0;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.cell {
+  width: 33.333%;
+  padding: 11px 4px;
+  text-align: center;
+}
+
+.cell-value {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--sk-text, #3C3C3C);
+  line-height: 1.2;
+}
+
+.cell.accent .cell-value {
+  color: var(--sk-primary, #58CC02);
+}
+
+/* 星星数用金色，和闯关海图上的星保持一致 */
+.cell.gold .cell-value {
+  color: #E0A800;
+}
+
+.cell-label {
+  font-size: 10.50px;
+  color: var(--sk-muted, #A8A8A8);
+  margin-top: 4px;
+}
+
+/* ===== 入口条目 ===== */
+.entry {
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.entry.warn {
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1px solid #FFE0E0;
+}
+
+.entry-hover {
+  background: var(--sk-track, #F7F7F9);
+}
+
+.entry-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--sk-track, #F7F7F9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-right: 11px;
+  flex-shrink: 0;
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-title {
+  font-size: 14.50px;
+  font-weight: 800;
+}
+
+.entry.warn .entry-title {
+  color: #D93636;
+}
+
+.entry-sub {
+  font-size: 11px;
+  color: var(--sk-muted, #A8A8A8);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.entry-arrow {
+  font-size: 17px;
+  color: var(--sk-line, #D0D0D0);
+  margin-left: 6px;
+}
+
+/* ===== 关于 ===== */
+.about {
+  margin-top: 12px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border-radius: 16px;
+  padding: 13px 14px 4px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.about-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sk-muted, #A8A8A8);
+  margin-bottom: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 0.50px solid var(--sk-line, #F5F5F5);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row-hover {
+  opacity: 0.6;
+}
+
+.row-k {
+  font-size: 13px;
+  color: var(--sk-sub, #5B5B5B);
+}
+
+.row-v {
+  font-size: 12px;
+  color: var(--sk-muted, #A8A8A8);
+  max-width: 62%;
+  text-align: right;
+  word-break: break-all;
+}
+
+.row-v.link {
+  color: #1CB0F6;
+  font-weight: 700;
+}
+
+/* ===== 皮肤：色板缩略 + 入口 ===== */
+.tag-skin {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.skin-card {
+  margin-bottom: 11px;
+  padding: 12px 11px 8px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border-radius: 16px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.045);
+}
+
+.skin-hover {
+  background: var(--sk-primary-soft, #F7FBF2);
+}
+
+.sc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.sc-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sk-text, #2F2F2F);
+}
+
+.sc-sub {
+  font-size: 10px;
+  color: var(--sk-muted, #A8A8A8);
+}
+
+.sc-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* 一行 7 个，13 套皮肤正好两行（7 + 6） */
+.sc-item {
+  width: 14.28%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.sc-dot {
+  position: relative;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.sc-item.on .sc-dot {
+  box-shadow: 0 0 0 2px var(--sk-primary, #58CC02);
+}
+
+.sc-item.locked .sc-dot {
+  opacity: 0.42;
+}
+
+.sc-lock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.sc-name {
+  margin-top: 4px;
+  font-size: 8.50px;
+  color: var(--sk-muted, #A8A8A8);
+}
+
+.sc-item.on .sc-name {
+  color: var(--sk-primary, #58CC02);
+  font-weight: 700;
+}
+
+.sc-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 7px;
+  padding-top: 8px;
+  border-top: 0.50px solid var(--sk-line, #F5F5F5);
+  font-size: 10.50px;
+  font-weight: 700;
+  color: var(--sk-primary, #58CC02);
+}
+
+.sc-arrow {
+  font-size: 14px;
+  color: var(--sk-muted, #C8C8C8);
+  font-weight: 400;
+}
+
+/* ===== 底部导航预留 ===== */
+.tabbar-space {
+  height: calc(75px + env(safe-area-inset-bottom));
+}
+
+  .page {
+  padding: 24px 20px 30px;
+}
+
+/* ===== 成绩卡 ===== */
+.card {
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border-radius: 18px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
+  animation: cardIn 0.28s ease;
+}
+
+@keyframes cardIn {
+  0% { opacity: 0; transform: translateY(15px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.card.pass {
+  background: linear-gradient(180deg, var(--sk-primary-soft, #F1FBE7) 0%, var(--sk-card, #FFFFFF) 46%);
+}
+
+.card.fail {
+  background: linear-gradient(180deg, #FFF3E6 0%, var(--sk-card, #FFFFFF) 46%);
+}
+
+.emoji {
+  font-size: 52px;
+  line-height: 1;
+  animation: popIn 0.45s ease;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 800;
+  margin-top: 10px;
+}
+
+.level-name {
+  font-size: 12px;
+  color: var(--sk-muted, #9A9A9A);
+  margin-top: 5px;
+}
+
+/* 分数容器：给右上角飘出的 +N 提供定位基准 */
+.score-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.score {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card.pass .score {
+  color: var(--sk-primary, #58CC02);
+}
+
+.card.fail .score {
+  color: #FF9600;
+}
+
+.score-unit {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sk-muted, #9A9A9A);
+  margin-left: 3px;
+}
+
+/* 滚动过程用等宽数字，避免位数变化时左右抖动 */
+.score.rolling {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* 滚到终值时来一次放大回弹，像老虎机停住 */
+.score.done {
+  animation: scorePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scorePop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+/* ===== 加分节奏：数字弹一下 + 右上角飘出 +N =====
+   每加一格重播一次。CSS 动画同名不会重播，
+   所以准备 A / B 两套完全一样的关键帧，由 JS 交替换名字。 */
+@keyframes scoreBumpA {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes scoreBumpB {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.score-delta {
+  position: absolute;
+  /* 落在「分」字右侧之外，不然 13px 的小字会压在单位上 */
+  right: -28px;
+  top: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: #FF9600;
+  pointer-events: none;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation-fill-mode: both;
+}
+
+.card.pass .score-delta {
+  color: var(--sk-primary, #58CC02);
+}
+
+@keyframes scoreFloatA {
+  0% { opacity: 0; transform: translate(0, 7px) scale(0.8); }
+  22% { opacity: 1; transform: translate(0, 0) scale(1.06); }
+  100% { opacity: 0; transform: translate(0, -27px) scale(1); }
+}
+
+@keyframes scoreFloatB {
+  0% { opacity: 0; transform: translate(0, 7px) scale(0.8); }
+  22% { opacity: 1; transform: translate(0, 0) scale(1.06); }
+  100% { opacity: 0; transform: translate(0, -27px) scale(1); }
+}
+
+/* ===== 星级 ===== */
+.stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 11px;
+}
+
+.star {
+  font-size: 42px;
+  line-height: 1;
+  margin: 0 6px;
+  color: var(--sk-line, #EAEAEA);
+  /* both：延迟期间保持起始状态（隐藏缩小），到点再弹出 */
+  animation: starPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.star.on {
+  color: #FFC800;
+  text-shadow: 0 2.50px 0 #E3A400;
+}
+
+@keyframes starPop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  70% { opacity: 1; transform: scale(1.14) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes fadeUp {
+  0% { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 下面三行的动画延迟与「分数滚动 + 星级弹出」串成一条时间线：
+   0    - 0.90s  分数从 0 滚到目标分
+   0.95 - 1.27s  三颗星依次弹出（延迟在 result.js 里算）
+   1.15 -       星级文案
+   1.28 -       升星提示
+   1.40 -       最高连击
+   全部用 both，延迟期间保持起始状态，不会先闪出来。 */
+.star-line {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6B6B6B;
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.15s;
+}
+
+.star-best {
+  color: #B08A00;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.star-hint {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--sk-muted, #9A9A9A);
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.28s;
+}
+
+/* ===== 最高连击 ===== */
+.combo-note {
+  display: inline-flex;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #FFF4E5;
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.4s;
+}
+
+.cn-fire {
+  font-size: 12px;
+  margin-right: 4px;
+  line-height: 1.3;
+}
+
+.cn-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.cn-line {
+  display: flex;
+  align-items: center;
+}
+
+.cn-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: #FF9600;
+}
+
+/* 结算评语标题：和连击数字同一行，用竖线隔开 */
+.cn-tag {
+  margin-left: 6px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 150, 0, 0.35);
+  font-size: 12px;
+  font-weight: 800;
+  color: #C97A00;
+}
+
+.cn-tip {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9A7B52;
+}
+
+/* 档位配色：3 连以上逐步加深，和答题页的连击视觉保持一致 */
+.combo-note.tier-3 { background: #FFEDE0; }
+.combo-note.tier-3 .cn-text { color: #FF5C00; }
+.combo-note.tier-3 .cn-tag { color: #C24A00; border-left-color: rgba(255, 92, 0, 0.35); }
+
+.combo-note.tier-4 { background: #F7EDFF; }
+.combo-note.tier-4 .cn-text { color: #A855F7; }
+.combo-note.tier-4 .cn-tag { color: #8038C9; border-left-color: rgba(168, 85, 247, 0.35); }
+.combo-note.tier-4 .cn-tip { color: #8A6BA8; }
+
+/* ===== 统计 ===== */
+.stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 0.50px solid #F2F2F2;
+}
+
+.stat {
+  flex: 1;
+}
+
+.stat .num {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.num-unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sk-muted, #9A9A9A);
+  margin-left: 1px;
+}
+
+.num-dim {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sk-muted, #B0B0B0);
+}
+
+.stat .label {
+  font-size: 11px;
+  color: var(--sk-muted, #9A9A9A);
+  margin-top: 4px;
+}
+
+.divider {
+  width: 0.50px;
+  height: 28px;
+  background: var(--sk-track, #EFEFEF);
+}
+
+/* ===== 金币 ===== */
+.coin-gain {
+  display: flex;
+  align-items: center;
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--sk-primary-soft, #F1FBE7);
+  text-align: left;
+  /* 等经验条推进完再淡入，避免四处同时动 */
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.55s;
+}
+
+.cg-emoji {
+  font-size: 19px;
+  margin-right: 8px;
+}
+
+.cg-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cg-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.cg-plus {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--sk-primary, #58CC02);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 重复闯关（金币已领过）：整块压成中性灰，避免绿色的 “+0” 像在报错 */
+.coin-gain.muted {
+  background: var(--sk-track, #F4F5F7);
+}
+
+.cg-plus.zero {
+  color: var(--sk-muted, #9AA0A6);
+}
+
+.cg-label {
+  margin-left: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sk-sub, #6B6B6B);
+}
+
+.cg-total {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+/* ===== 拼图碎片 ===== */
+.puzzle-gain {
+  display: flex;
+  align-items: center;
+  margin-top: 9px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(124, 92, 255, 0.1);
+  border: 1px solid rgba(124, 92, 255, 0.22);
+  text-align: left;
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.7s;
+}
+
+.pg-emoji {
+  font-size: 19px;
+  margin-right: 8px;
+}
+
+.pg-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pg-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.pg-plus {
+  font-size: 17px;
+  font-weight: 800;
+  color: #6B45D8;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-label {
+  margin-left: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6B45D8;
+}
+
+.pg-note {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--sk-sub, #7A7A8C);
+}
+
+.pg-go {
+  flex-shrink: 0;
+  margin-left: 7px;
+  padding: 5px 9px;
+  border-radius: 499.50px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: #7C5CFF;
+  white-space: nowrap;
+}
+
+.pg-go:active {
+  opacity: 0.85;
+}
+
+.sk-dark .puzzle-gain {
+  background: rgba(124, 92, 255, 0.18);
+}
+
+.sk-dark .pg-plus,
+.sk-dark .pg-label {
+  color: #C9B4FF;
+}
+
+.review {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 0.50px solid #F2F2F2;
+  text-align: left;
+  animation: fadeUp 0.34s ease both;
+  animation-delay: 1.55s;
+}
+
+.review-title {
+  font-size: 12px;
+  color: var(--sk-muted, #9A9A9A);
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.review-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.rv {
+  display: flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 499.50px;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 7px 7px 0;
+}
+
+.rv.ok {
+  background: #F1FBE7;
+  color: #3E8E00;
+}
+
+.rv.bad {
+  background: #FFF0F0;
+  color: #D93636;
+}
+
+.rv-no {
+  margin-right: 5px;
+}
+
+.rv-icon {
+  font-weight: 800;
+}
+
+.rv-ans {
+  margin-left: 6px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--sk-muted, #9A9A9A);
+  margin-top: 15px;
+  line-height: 1.6;
+  animation: fadeUp 0.34s ease both;
+  animation-delay: 1.65s;
+}
+
+/* ===== 操作区 ===== */
+.actions {
+  margin-top: 22px;
+}
+
+.btn {
+  height: 48px;
+  line-height: 48px;
+  text-align: center;
+  border-radius: 499.50px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.btn.primary {
+  background: var(--sk-primary, #58CC02);
+  color: var(--sk-on-primary, #FFFFFF);
+  box-shadow: 0 4px 0 var(--sk-primary-dark, #46A302);
+}
+
+.btn-hover {
+  background: var(--sk-primary-dark, #4CB300);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--sk-primary-dark, #46A302);
+}
+
+.btn.ghost {
+  margin-top: 12px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  color: var(--sk-primary, #58CC02);
+  border: 1.50px solid var(--sk-border, #DCEFC8);
+  box-shadow: 0 4px 0 var(--sk-primary-soft, #EFF7E7);
+}
+
+.ghost-hover {
+  background: var(--sk-primary-soft, #F7FDF1);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--sk-primary-soft, #EFF7E7);
+}
+
+.back-home {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sk-muted, #9A9A9A);
+  text-decoration: underline;
+}
+
+/* ===== 经验与等级 ===== */
+.exp-card {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1px solid var(--sk-line, #EEF1F4);
+  animation: fadeUp 0.32s ease both;
+  animation-delay: 1.42s;
+}
+
+.exp-card.up {
+  border-color: #FFD98A;
+  background: linear-gradient(180deg, #FFFDF5 0%, var(--sk-card, #FFFFFF) 60%);
+  box-shadow: 0 4px 12px rgba(255, 176, 32, 0.14);
+}
+
+.ec-head {
+  display: flex;
+  align-items: center;
+}
+
+/* 等级徽章：数字大、圆角方块，和星星形成不同层级的视觉 */
+.ec-badge {
+  min-width: 46px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--sk-primary, #58CC02), var(--sk-primary-dark, #3FA300));
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(88, 204, 2, 0.24);
+}
+
+.exp-card.up .ec-badge {
+  background: linear-gradient(135deg, #FFC53D, #FF9600);
+  box-shadow: 0 2px 6px rgba(255, 150, 0, 0.28);
+}
+
+.ec-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 9px;
+}
+
+.ec-title {
+  display: flex;
+  align-items: baseline;
+}
+
+.ec-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sk-text, #2F2F2F);
+}
+
+.ec-gain {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--sk-primary, #58CC02);
+}
+
+.ec-gain.zero {
+  color: #B3B3B3;
+}
+
+.ec-sub {
+  margin-top: 2px;
+  font-size: 10.50px;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.ec-bar {
+  margin-top: 9px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sk-track, #EFEFEF);
+  overflow: hidden;
+}
+
+.ec-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--sk-primary, #7BE02B), var(--sk-primary-dark, #58CC02));
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-card.up .ec-fill {
+  background: linear-gradient(90deg, #FFD75E, #FF9600);
+}
+
+.ec-note {
+  margin-top: 6px;
+  font-size: 10.50px;
+  line-height: 1.5;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+/* 升级横幅：金光一闪，作为整张卡的最高优先级信息 */
+.ec-levelup {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #FFF6E0;
+  animation: levelPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 1.6s;
+}
+
+@keyframes levelPop {
+  0% { opacity: 0; transform: scale(0.88); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 跨段晋级：比普通升级更重，用金色描边 + 更强的光晕区分 */
+.ec-levelup.tierup {
+  background: linear-gradient(135deg, #FFF4D6, #FFE7B8);
+  border: 1px solid #FFD070;
+  box-shadow: 0 3px 9px rgba(255, 150, 0, 0.2);
+}
+
+.el-spark {
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.el-text {
+  font-size: 12px;
+  font-weight: 800;
+  color: #C97A00;
+}
+
+/* 解锁头像框 */
+.ec-frames {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.50px dashed #EFEFEF;
+}
+
+.ef-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sk-muted, #8A8A8A);
+}
+
+.ef-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.ef-item {
+  display: flex;
+  align-items: center;
+  margin: 0 6px 4px 0;
+  padding: 3px 8px;
+  border-radius: 499.50px;
+  background: var(--sk-track, #F6F8FA);
+}
+
+.ef-emoji {
+  font-size: 11px;
+  margin-right: 3px;
+}
+
+.ef-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sk-sub, #4A4A4A);
+}
+
+.ef-hint {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--sk-muted, #B0B0B0);
+}
+
+  /* 章节拼图页 */
+
+.page {
+  padding: 12px 16px calc(35px + env(safe-area-inset-bottom));
+}
+
+/* ============================================================
+   顶部总览
+   ============================================================ */
+.pz-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 17px 17px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--sk-hero-from, #58CC02) 0%, var(--sk-hero-to, #37A000) 100%);
+  color: var(--sk-hero-text, #FFFFFF);
+  border: 1px solid var(--sk-hero-border, rgba(255, 255, 255, 0.22));
+  box-shadow: 0 8px 18px var(--sk-glow, rgba(88, 204, 2, 0.22));
+}
+
+.pz-hero-glow {
+  position: absolute;
+  right: -35px;
+  top: -45px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pz-hero-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.pz-hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pz-hero-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.50px;
+}
+
+.pz-hero-sub {
+  margin-top: 4px;
+  font-size: 11.50px;
+  opacity: 0.9;
+}
+
+.pz-hero-seal {
+  flex-shrink: 0;
+  margin-left: 9px;
+  padding: 4px 10px;
+  border-radius: 499.50px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: baseline;
+}
+
+.pz-seal-num {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pz-seal-dim {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.pz-hero-stats {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 0.50px solid rgba(255, 255, 255, 0.22);
+}
+
+.pzs-item {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.pzs-divider {
+  width: 1px;
+  margin: 3px 0;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pzs-num {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pzs-dim {
+  font-size: 10.50px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.pzs-lab {
+  margin-top: 3px;
+  font-size: 10px;
+  opacity: 0.86;
+}
+
+.pz-hero-bar {
+  position: relative;
+  margin-top: 11px;
+  height: 8px;
+  border-radius: 499.50px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.pz-hero-fill {
+  height: 100%;
+  border-radius: 499.50px;
+  background: var(--sk-hero-text, #FFFFFF);
+  transition: width 0.5s ease;
+}
+
+.pz-hero-tip {
+  position: relative;
+  margin-top: 7px;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* ============================================================
+   章节拼图卡片
+   ============================================================ */
+.pz-list {
+  margin-top: 13px;
+}
+
+.pz-card {
+  margin-bottom: 13px;
+  padding: 13px 12px 12px;
+  border-radius: 17px;
+  background: var(--sk-card-grad, var(--sk-card, #FFFFFF));
+  border: 1px solid var(--sk-border, #E9EEF4);
+  box-shadow: 0 5px 13px rgba(24, 60, 105, 0.06);
+}
+
+.pz-card.done {
+  border-color: var(--sk-primary-soft, #CDE8B6);
+}
+
+.pz-card.focus {
+  box-shadow: 0 0 0 2.50px var(--sk-glow, rgba(88, 204, 2, 0.18)), 0 5px 13px rgba(24, 60, 105, 0.08);
+}
+
+.pz-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.pz-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2.50px var(--sk-primary-soft, rgba(88, 204, 2, 0.12));
+}
+
+.pz-head-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+}
+
+.pz-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pz-desc {
+  margin-top: 2.50px;
+  font-size: 10px;
+  color: var(--sk-muted, #9A9A9A);
+}
+
+.pz-badge {
+  flex-shrink: 0;
+  margin-left: 7px;
+  padding: 3px 9px;
+  border-radius: 499.50px;
+  background: var(--sk-primary-soft, #EEF9E3);
+  color: var(--sk-primary-dark, #3E8E1E);
+  font-size: 10.50px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 拼图板 */
+.pz-board-wrap {
+  position: relative;
+  margin-top: 10px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--sk-track, #EDF3F9);
+  overflow: hidden;
+}
+
+.pz-board {
+  width: 100%;
+  height: 198px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.pz-done-stamp {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  padding: 4px 10px;
+  border-radius: 499.50px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #2E8B1A;
+  font-size: 10.50px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(24, 60, 105, 0.16);
+}
+
+/* 进度条 */
+.pz-progress-row {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.pz-progress-bar {
+  flex: 1;
+  min-width: 0;
+  height: 7px;
+  border-radius: 499.50px;
+  background: var(--sk-track, #EEF3F8);
+  overflow: hidden;
+}
+
+.pz-progress-fill {
+  height: 100%;
+  border-radius: 499.50px;
+  transition: width 0.5s ease;
+}
+
+.pz-progress-text {
+  margin-left: 8px;
+  font-size: 10.50px;
+  font-weight: 800;
+  color: var(--sk-sub, #7A8A9A);
+  white-space: nowrap;
+}
+
+/* 关卡列：与拼图列一一对应 */
+.pz-cols {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+
+.pz-col {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.pz-col-icon {
+  width: 19px;
+  height: 19px;
+  line-height: 19px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--sk-track, #E9EEF4);
+  color: var(--sk-muted, #8A9AAA);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.pz-col.on .pz-col-icon {
+  color: #FFFFFF;
+}
+
+.pz-col.next .pz-col-icon {
+  box-shadow: 0 0 0 2.50px var(--sk-primary-soft, #EEF9E3);
+}
+
+.pz-col-name {
+  margin-top: 4px;
+  font-size: 9.50px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--sk-muted, #94A3B3);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.pz-col.on .pz-col-name {
+  color: var(--sk-text, #2E2E2E);
+}
+
+.pz-col-sub {
+  margin-top: 2px;
+  font-size: 8.50px;
+  color: var(--sk-muted, #A6B2C0);
+}
+
+.pz-col.on .pz-col-sub {
+  color: var(--sk-primary-dark, #4FA814);
+}
+
+/* 底部操作 */
+.pz-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 0.50px dashed var(--sk-border, #E7EEF5);
+}
+
+.pz-foot-note {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.50px;
+  color: var(--sk-muted, #8A9AAA);
+}
+
+.pz-btn {
+  flex-shrink: 0;
+  margin-left: 8px;
+  padding: 7px 13px;
+  border-radius: 499.50px;
+  font-size: 11.50px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 7px rgba(24, 60, 105, 0.12);
+}
+
+.pz-btn-hover {
+  opacity: 0.86;
+  transform: scale(0.97);
+}
+
+.pz-tip {
+  margin-top: 3px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--sk-muted, #9A9A9A);
+  text-align: center;
+}
+
+.pz-back {
+  margin: 13px auto 0;
+  width: 150px;
+  padding: 9px 0;
+  border-radius: 499.50px;
+  text-align: center;
+  font-size: 11.50px;
+  font-weight: 700;
+  color: var(--sk-sub, #7A8A9A);
+  background: var(--sk-card, #FFFFFF);
+  border: 1px solid var(--sk-border, #E9EEF4);
+}
+
+.pz-back-hover {
+  opacity: 0.85;
+}
+
+/* 深色皮肤微调 */
+.sk-dark .pz-card {
+  box-shadow: none;
+}
+
+.sk-dark .pz-done-stamp {
+  background: rgba(30, 36, 44, 0.94);
+  color: #9BE37A;
+}
+
+  .page { padding: 14px 16px 24px; background: #F7F7F9; min-height: 100%; }
+  .phone {
+    width: 375px; flex-shrink: 0; background: #F7F7F9;
+    border-radius: 26px; overflow: hidden; box-shadow: 0 14px 34px rgba(20, 30, 45, .18);
+  }
+  .fake-status { height: 26px; display: flex; justify-content: space-between; align-items: center;
+    padding: 0 18px; font-size: 10px; color: #333; background: #fff; }
+  .fake-nav { height: 42px; line-height: 42px; text-align: center; font-size: 14px; font-weight: 700;
+    color: #fff; background: linear-gradient(135deg, #58CC02, #37A000); }
+  .phone-cap { text-align: center; font-size: 12px; font-weight: 700; color: #35506A; margin: 8px 0 0; }
+  .side { width: 360px; flex-shrink: 0; }
+  .side h2 { font-size: 13px; color: #223; margin: 0 0 10px; }
+  .side-card { background: #F7F7F9; border-radius: 20px; padding: 14px 16px; box-shadow: 0 8px 22px rgba(20,30,45,.1); margin-bottom: 16px; }
+  .side-label { font-size: 11px; color: #7C8EA0; margin-bottom: 8px; font-weight: 700; }
+  .mini-entry { display:flex; align-items:center; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="phone">
+      <div class="fake-status"><span>9:41</span><span>●●●</span></div>
+      <div class="fake-nav">章节拼图</div>
+      <div class="page">
+        <div class="pz-hero">
+          <div class="pz-hero-glow"></div>
+          <div class="pz-hero-top">
+            <div class="pz-hero-main">
+              <div class="pz-hero-title">🧩 章节拼图</div>
+              <div class="pz-hero-sub">通关章节关卡收集碎片，拼出专属插画</div>
+            </div>
+            <div class="pz-hero-seal"><span class="pz-seal-num">1</span><span class="pz-seal-dim">/3</span></div>
+          </div>
+          <div class="pz-hero-stats">
+            <div class="pzs-item"><div class="pzs-num">14<span class="pzs-dim">/22</span></div><div class="pzs-lab">已收集碎片</div></div>
+            <div class="pzs-divider"></div>
+            <div class="pzs-item"><div class="pzs-num">64<span class="pzs-dim">%</span></div><div class="pzs-lab">总完成度</div></div>
+            <div class="pzs-divider"></div>
+            <div class="pzs-item"><div class="pzs-num">1<span class="pzs-dim">/3</span></div><div class="pzs-lab">已拼好拼图</div></div>
+          </div>
+          <div class="pz-hero-bar"><div class="pz-hero-fill" style="width:64%"></div></div>
+          <div class="pz-hero-tip">每通关 1 关解锁一列 2 块碎片，重复闯关不重复发放</div>
+        </div>
+        <div class="pz-list"><div class="pz-card"><div class="pz-head"><div class="pz-dot" style="background:#58CC02"></div><div class="pz-head-main"><div class="pz-name">第 1 章 · CH1-Python基础</div><div class="pz-desc">每通关一关，揭开一列拼图</div></div><div class="pz-badge" style="color:#58CC02">50%</div></div><div class="pz-board-wrap"><div class="pz-board" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSItMTYgLTE2IDY3MiA0MzIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icGEtc2t5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRDRGMkZGIi8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiNGMkZCRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkYzRDIiLz48L2xpbmVhckdyYWRpZW50PjxnIGlkPSJhcnQiPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI3BhLXNreSkiLz48Y2lyY2xlIGN4PSI1NDYiIGN5PSI3MiIgcj0iNjYiIGZpbGw9IiNGRkU1OEEiIG9wYWNpdHk9Ii4zMiIvPjxjaXJjbGUgY3g9IjU0NiIgY3k9IjcyIiByPSI0MiIgZmlsbD0iI0ZGRTA2NiIvPjxjaXJjbGUgY3g9IjUzNiIgY3k9IjYyIiByPSIxNCIgZmlsbD0iI0ZGRjNCMCIgb3BhY2l0eT0iLjc1Ii8+PGcgZmlsbD0iI0ZGRkZGRiI+PGVsbGlwc2UgY3g9IjEwOCIgY3k9IjcwIiByeD0iMzQiIHJ5PSIxNyIvPjxjaXJjbGUgY3g9IjkxIiBjeT0iNjIiIHI9IjE1Ii8+PGNpcmNsZSBjeD0iMTEyIiBjeT0iNTUiIHI9IjE5Ii8+PGNpcmNsZSBjeD0iMTMyIiBjeT0iNjQiIHI9IjEzIi8+PC9nPjxnIGZpbGw9IiNGRkZGRkYiPjxlbGxpcHNlIGN4PSIzNzIiIGN5PSI1NCIgcng9IjI4LjU2IiByeT0iMTQuMjgiLz48Y2lyY2xlIGN4PSIzNTcuNzIiIGN5PSI0Ny4yOCIgcj0iMTIuNiIvPjxjaXJjbGUgY3g9IjM3NS4zNiIgY3k9IjQxLjQiIHI9IjE1Ljk2Ii8+PGNpcmNsZSBjeD0iMzkyLjE2IiBjeT0iNDguOTYiIHI9IjEwLjkyIi8+PC9nPjxnIGZpbGw9IiNGRkZGRkYiPjxlbGxpcHNlIGN4PSI0ODYiIGN5PSIxNDAiIHJ4PSIyMS4wOCIgcnk9IjEwLjU0Ii8+PGNpcmNsZSBjeD0iNDc1LjQ2IiBjeT0iMTM1LjA0IiByPSI5LjMiLz48Y2lyY2xlIGN4PSI0ODguNDgiIGN5PSIxMzAuNyIgcj0iMTEuNzgiLz48Y2lyY2xlIGN4PSI1MDAuODgiIGN5PSIxMzYuMjgiIHI9IjguMDYiLz48L2c+PHBhdGggZD0iTTAgMjc0IFEgMTEwIDIwMCAyNTIgMjQ2IFQgNTIwIDIzNiBRIDU5MiAyMTYgNjQwIDI1MCBMNjQwIDQwMCBMMCA0MDAgWiIgZmlsbD0iI0I3RUI5QSIvPjxwYXRoIGQ9Ik0wIDMxOCBRIDE1MCAyODYgMzIyIDMxNiBUIDY0MCAzMDYgTDY0MCA0MDAgTDAgNDAwIFoiIGZpbGw9IiM4QkUwNkUiLz48cGF0aCBkPSJNMCAzNjIgUSAxODAgMzQyIDM2MCAzNjQgVCA2NDAgMzU2IEw2NDAgNDAwIEwwIDQwMCBaIiBmaWxsPSIjNkZEMzU2Ii8+PHJlY3QgeD0iNTcyIiB5PSIyNTIiIHdpZHRoPSIxNSIgaGVpZ2h0PSI2NiIgcng9IjciIGZpbGw9IiNBOTcxM0UiLz48Y2lyY2xlIGN4PSI1NzkiIGN5PSIyMzYiIHI9IjQ0IiBmaWxsPSIjNERCRTQ1Ii8+PGNpcmNsZSBjeD0iNTQ4IiBjeT0iMjU4IiByPSIyOSIgZmlsbD0iIzVGQ0U1NSIvPjxjaXJjbGUgY3g9IjYwOCIgY3k9IjI1OCIgcj0iMjciIGZpbGw9IiM1OEM3NEYiLz48Y2lyY2xlIGN4PSI1NjIiIGN5PSIyMjIiIHI9IjE4IiBmaWxsPSIjODJERTcyIiBvcGFjaXR5PSIuODIiLz48Y2lyY2xlIGN4PSI0MiIgY3k9IjM0NiIgcj0iMzEiIGZpbGw9IiM1OUM5NEUiLz48Y2lyY2xlIGN4PSI3NiIgY3k9IjM1OCIgcj0iMjQiIGZpbGw9IiM0REJFNDUiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjM2MCIgcj0iMjIiIGZpbGw9IiM2NkQ0NUEiLz48cmVjdCB4PSI0MiIgeT0iNDAiIHdpZHRoPSIxOTIiIGhlaWdodD0iMTIyIiByeD0iMTgiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii45NSIvPjxyZWN0IHg9IjQyIiB5PSI0MCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxMjIiIHJ4PSIxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQ0RFQkZGIiBzdHJva2Utd2lkdGg9IjMiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjU5IiByPSI1IiBmaWxsPSIjRkY3QTdBIi8+PGNpcmNsZSBjeD0iODAiIGN5PSI1OSIgcj0iNSIgZmlsbD0iI0ZGRDE2NiIvPjxjaXJjbGUgY3g9Ijk2IiBjeT0iNTkiIHI9IjUiIGZpbGw9IiM2RkUwOEEiLz48cmVjdCB4PSI2MCIgeT0iODAiIHdpZHRoPSI3OCIgaGVpZ2h0PSI5IiByeD0iNC41IiBmaWxsPSIjNThDQzAyIi8+PHJlY3QgeD0iNjAiIHk9Ijk3IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjkiIHJ4PSI0LjUiIGZpbGw9IiMxQ0IwRjYiLz48cmVjdCB4PSI3OCIgeT0iMTE0IiB3aWR0aD0iOTIiIGhlaWdodD0iOSIgcng9IjQuNSIgZmlsbD0iI0NFODJGRiIvPjxyZWN0IHg9IjYwIiB5PSIxMzEiIHdpZHRoPSIxMDQiIGhlaWdodD0iOSIgcng9IjQuNSIgZmlsbD0iI0ZGQjAyMCIvPjxlbGxpcHNlIGN4PSIzMzAiIGN5PSIzNDIiIHJ4PSIxNDQiIHJ5PSIyMSIgZmlsbD0iIzJFN0QzMiIgb3BhY2l0eT0iLjE2Ii8+PGVsbGlwc2UgY3g9IjMzMCIgY3k9IjMwNCIgcng9IjEyMCIgcnk9IjM0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzRUFFMzciIHN0cm9rZS13aWR0aD0iMzgiLz48ZWxsaXBzZSBjeD0iMzMwIiBjeT0iMzA0IiByeD0iMTIwIiByeT0iMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVGRDI1NCIgc3Ryb2tlLXdpZHRoPSIyNCIvPjxlbGxpcHNlIGN4PSIzMzAiIGN5PSIyNzIiIHJ4PSI4NSIgcnk9IjI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzRUFFMzciIHN0cm9rZS13aWR0aD0iMzgiLz48ZWxsaXBzZSBjeD0iMzMwIiBjeT0iMjcyIiByeD0iODUiIHJ5PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNkFEQjVFIiBzdHJva2Utd2lkdGg9IjI0Ii8+PGNpcmNsZSBjeD0iMjQwIiBjeT0iMjk4IiByPSI3IiBmaWxsPSIjMkY4RjJCIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9IjQxOSIgY3k9IjI5OCIgcj0iNyIgZmlsbD0iIzJGOEYyQiIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSIyNzgiIGN5PSIyNjgiIHI9IjYiIGZpbGw9IiMyRjhGMkIiIG9wYWNpdHk9Ii40NSIvPjxjaXJjbGUgY3g9IjM4MiIgY3k9IjI2OCIgcj0iNiIgZmlsbD0iIzJGOEYyQiIgb3BhY2l0eT0iLjQ1Ii8+PGVsbGlwc2UgY3g9IjMzMCIgY3k9IjIxOCIgcng9IjQ5IiByeT0iMzUiIGZpbGw9IiM0NUIzM0YiLz48ZWxsaXBzZSBjeD0iMzMwIiBjeT0iMjI2IiByeD0iNDEiIHJ5PSIyMyIgZmlsbD0iIzZBRDc1RSIgb3BhY2l0eT0iLjYiLz48ZWxsaXBzZSBjeD0iMjkyIiBjeT0iMjI2IiByeD0iOSIgcnk9IjUuNSIgZmlsbD0iI0ZGOUVCNSIgb3BhY2l0eT0iLjU1Ii8+PGVsbGlwc2UgY3g9IjM2OCIgY3k9IjIyNiIgcng9IjkiIHJ5PSI1LjUiIGZpbGw9IiNGRjlFQjUiIG9wYWNpdHk9Ii41NSIvPjxjaXJjbGUgY3g9IjMxMSIgY3k9IjIwOCIgcj0iMTEuNSIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjM0OSIgY3k9IjIwOCIgcj0iMTEuNSIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjMxMyIgY3k9IjIwOSIgcj0iNS42IiBmaWxsPSIjMTczRDFGIi8+PGNpcmNsZSBjeD0iMzQ3IiBjeT0iMjA5IiByPSI1LjYiIGZpbGw9IiMxNzNEMUYiLz48Y2lyY2xlIGN4PSIzMTUiIGN5PSIyMDYiIHI9IjIiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSIzNDkiIGN5PSIyMDYiIHI9IjIiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMzEyIDIyNyBRIDMzMCAyNDIgMzQ4IDIyNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUI1RTIwIiBzdHJva2Utd2lkdGg9IjQuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTMzMCAyNDEgTDMzMCAyNTcgTTMzMCAyNTcgTDMyMSAyNjggTTMzMCAyNTcgTDMzOSAyNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGNUM3QSIgc3Ryb2tlLXdpZHRoPSI0LjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjExOCIgY3k9IjM1NiIgcj0iNSIgZmlsbD0iI0ZGRDg0RCIvPjxjaXJjbGUgY3g9IjExOCIgY3k9IjM1NiIgcj0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRDg0RCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9IjEzNiIgY3k9IjM2NiIgcj0iNCIgZmlsbD0iI0ZGOEZBOCIvPjxjaXJjbGUgY3g9IjQ4NiIgY3k9IjM2OCIgcj0iNSIgZmlsbD0iI0ZGQjNDOCIvPjxjaXJjbGUgY3g9IjUwMyIgY3k9IjM1OCIgcj0iNCIgZmlsbD0iI0ZGRTA2NiIvPjxjaXJjbGUgY3g9IjYyIiBjeT0iMzA0IiByPSI0IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjE1NiIgY3k9IjMxNCIgcj0iMyIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjciLz48L2c+PGxpbmVhckdyYWRpZW50IGlkPSJwYS1mcm9zdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0VERjVGQiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M3REFFQSIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJwYS1jcDAtMCI+PHBhdGggZD0iTTAgMEwxNjAgMEwxNjAgNjMuMkMxNzYuNzIgNjMuMiAxODguODggNzIuMDMgMTg4Ljg4IDgzLjgxQzE5NS4yNiA5Mi42NCAxOTUuMjYgMTA3LjM2IDE4OC44OCAxMTYuMTlDMTg4Ljg4IDEyNy45NyAxNzYuNzIgMTM2LjggMTYwIDEzNi44TDE2MCAyMDBMMTE2LjggMjAwQzExNi44IDE4MS4zIDEwNy45NyAxNjcuNyA5Ni4xOSAxNjcuN0M4Ny4zNiAxNjAuNTYgNzIuNjQgMTYwLjU2IDYzLjgxIDE2Ny43QzUyLjAzIDE2Ny43IDQzLjIgMTgxLjMgNDMuMiAyMDBMMCAyMDBMMCAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDEtMCI+PHBhdGggZD0iTTE2MCAwTDMyMCAwTDMyMCA2My4yQzMwMy4yOCA2My4yIDI5MS4xMiA3Mi4wMyAyOTEuMTIgODMuODFDMjg0Ljc0IDkyLjY0IDI4NC43NCAxMDcuMzYgMjkxLjEyIDExNi4xOUMyOTEuMTIgMTI3Ljk3IDMwMy4yOCAxMzYuOCAzMjAgMTM2LjhMMzIwIDIwMEwyNzYuOCAyMDBDMjc2LjggMjE4LjcgMjY3Ljk3IDIzMi4zIDI1Ni4xOSAyMzIuM0MyNDcuMzYgMjM5LjQ0IDIzMi42NCAyMzkuNDQgMjIzLjgxIDIzMi4zQzIxMi4wMyAyMzIuMyAyMDMuMiAyMTguNyAyMDMuMiAyMDBMMTYwIDIwMEwxNjAgMTM2LjhDMTc2LjcyIDEzNi44IDE4OC44OCAxMjcuOTcgMTg4Ljg4IDExNi4xOUMxOTUuMjYgMTA3LjM2IDE5NS4yNiA5Mi42NCAxODguODggODMuODFDMTg4Ljg4IDcyLjAzIDE3Ni43MiA2My4yIDE2MCA2My4yTDE2MCAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDItMCI+PHBhdGggZD0iTTMyMCAwTDQ4MCAwTDQ4MCA2My4yQzQ5Ni43MiA2My4yIDUwOC44OCA3Mi4wMyA1MDguODggODMuODFDNTE1LjI2IDkyLjY0IDUxNS4yNiAxMDcuMzYgNTA4Ljg4IDExNi4xOUM1MDguODggMTI3Ljk3IDQ5Ni43MiAxMzYuOCA0ODAgMTM2LjhMNDgwIDIwMEw0MzYuOCAyMDBDNDM2LjggMTgxLjMgNDI3Ljk3IDE2Ny43IDQxNi4xOSAxNjcuN0M0MDcuMzYgMTYwLjU2IDM5Mi42NCAxNjAuNTYgMzgzLjgxIDE2Ny43QzM3Mi4wMyAxNjcuNyAzNjMuMiAxODEuMyAzNjMuMiAyMDBMMzIwIDIwMEwzMjAgMTM2LjhDMzAzLjI4IDEzNi44IDI5MS4xMiAxMjcuOTcgMjkxLjEyIDExNi4xOUMyODQuNzQgMTA3LjM2IDI4NC43NCA5Mi42NCAyOTEuMTIgODMuODFDMjkxLjEyIDcyLjAzIDMwMy4yOCA2My4yIDMyMCA2My4yTDMyMCAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDMtMCI+PHBhdGggZD0iTTQ4MCAwTDY0MCAwTDY0MCAyMDBMNTk2LjggMjAwQzU5Ni44IDIxOC43IDU4Ny45NyAyMzIuMyA1NzYuMTkgMjMyLjNDNTY3LjM2IDIzOS40NCA1NTIuNjQgMjM5LjQ0IDU0My44MSAyMzIuM0M1MzIuMDMgMjMyLjMgNTIzLjIgMjE4LjcgNTIzLjIgMjAwTDQ4MCAyMDBMNDgwIDEzNi44QzQ5Ni43MiAxMzYuOCA1MDguODggMTI3Ljk3IDUwOC44OCAxMTYuMTlDNTE1LjI2IDEwNy4zNiA1MTUuMjYgOTIuNjQgNTA4Ljg4IDgzLjgxQzUwOC44OCA3Mi4wMyA0OTYuNzIgNjMuMiA0ODAgNjMuMkw0ODAgMFoiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0icGEtY3AwLTEiPjxwYXRoIGQ9Ik0wIDIwMEw0My4yIDIwMEM0My4yIDE4MS4zIDUyLjAzIDE2Ny43IDYzLjgxIDE2Ny43QzcyLjY0IDE2MC41NiA4Ny4zNiAxNjAuNTYgOTYuMTkgMTY3LjdDMTA3Ljk3IDE2Ny43IDExNi44IDE4MS4zIDExNi44IDIwMEwxNjAgMjAwTDE2MCAyNjMuMkMxNDMuMjggMjYzLjIgMTMxLjEyIDI3Mi4wMyAxMzEuMTIgMjgzLjgxQzEyNC43NCAyOTIuNjQgMTI0Ljc0IDMwNy4zNiAxMzEuMTIgMzE2LjE5QzEzMS4xMiAzMjcuOTcgMTQzLjI4IDMzNi44IDE2MCAzMzYuOEwxNjAgNDAwTDAgNDAwTDAgMjAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDEtMSI+PHBhdGggZD0iTTE2MCAyMDBMMjAzLjIgMjAwQzIwMy4yIDIxOC43IDIxMi4wMyAyMzIuMyAyMjMuODEgMjMyLjNDMjMyLjY0IDIzOS40NCAyNDcuMzYgMjM5LjQ0IDI1Ni4xOSAyMzIuM0MyNjcuOTcgMjMyLjMgMjc2LjggMjE4LjcgMjc2LjggMjAwTDMyMCAyMDBMMzIwIDI2My4yQzMzNi43MiAyNjMuMiAzNDguODggMjcyLjAzIDM0OC44OCAyODMuODFDMzU1LjI2IDI5Mi42NCAzNTUuMjYgMzA3LjM2IDM0OC44OCAzMTYuMTlDMzQ4Ljg4IDMyNy45NyAzMzYuNzIgMzM2LjggMzIwIDMzNi44TDMyMCA0MDBMMTYwIDQwMEwxNjAgMzM2LjhDMTQzLjI4IDMzNi44IDEzMS4xMiAzMjcuOTcgMTMxLjEyIDMxNi4xOUMxMjQuNzQgMzA3LjM2IDEyNC43NCAyOTIuNjQgMTMxLjEyIDI4My44MUMxMzEuMTIgMjcyLjAzIDE0My4yOCAyNjMuMiAxNjAgMjYzLjJMMTYwIDIwMFoiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0icGEtY3AyLTEiPjxwYXRoIGQ9Ik0zMjAgMjAwTDM2My4yIDIwMEMzNjMuMiAxODEuMyAzNzIuMDMgMTY3LjcgMzgzLjgxIDE2Ny43QzM5Mi42NCAxNjAuNTYgNDA3LjM2IDE2MC41NiA0MTYuMTkgMTY3LjdDNDI3Ljk3IDE2Ny43IDQzNi44IDE4MS4zIDQzNi44IDIwMEw0ODAgMjAwTDQ4MCAyNjMuMkM0NjMuMjggMjYzLjIgNDUxLjEyIDI3Mi4wMyA0NTEuMTIgMjgzLjgxQzQ0NC43NCAyOTIuNjQgNDQ0Ljc0IDMwNy4zNiA0NTEuMTIgMzE2LjE5QzQ1MS4xMiAzMjcuOTcgNDYzLjI4IDMzNi44IDQ4MCAzMzYuOEw0ODAgNDAwTDMyMCA0MDBMMzIwIDMzNi44QzMzNi43MiAzMzYuOCAzNDguODggMzI3Ljk3IDM0OC44OCAzMTYuMTlDMzU1LjI2IDMwNy4zNiAzNTUuMjYgMjkyLjY0IDM0OC44OCAyODMuODFDMzQ4Ljg4IDI3Mi4wMyAzMzYuNzIgMjYzLjIgMzIwIDI2My4yTDMyMCAyMDBaIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9InBhLWNwMy0xIj48cGF0aCBkPSJNNDgwIDIwMEw1MjMuMiAyMDBDNTIzLjIgMjE4LjcgNTMyLjAzIDIzMi4zIDU0My44MSAyMzIuM0M1NTIuNjQgMjM5LjQ0IDU2Ny4zNiAyMzkuNDQgNTc2LjE5IDIzMi4zQzU4Ny45NyAyMzIuMyA1OTYuOCAyMTguNyA1OTYuOCAyMDBMNjQwIDIwMEw2NDAgNDAwTDQ4MCA0MDBMNDgwIDMzNi44QzQ2My4yOCAzMzYuOCA0NTEuMTIgMzI3Ljk3IDQ1MS4xMiAzMTYuMTlDNDQ0Ljc0IDMwNy4zNiA0NDQuNzQgMjkyLjY0IDQ1MS4xMiAyODMuODFDNDUxLjEyIDI3Mi4wMyA0NjMuMjggMjYzLjIgNDgwIDI2My4yTDQ4MCAyMDBaIi8+PC9jbGlwUGF0aD48L2RlZnM+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSI2NDAiIGhlaWdodD0iNDAwIiByeD0iMjgiIGZpbGw9IiMwRDJCNDgiIG9wYWNpdHk9Ii4yIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMi0wKSI+PHJlY3QgeD0iMjg5LjYiIHk9Ii0zNCIgd2lkdGg9IjIyMC44IiBoZWlnaHQ9IjI2OCIgZmlsbD0idXJsKCNwYS1mcm9zdCkiLz48dXNlIHhsaW5rOmhyZWY9IiNhcnQiIG9wYWNpdHk9Ii4xNiIvPjxyZWN0IHg9IjI4OS42IiB5PSItMzQiIHdpZHRoPSIyMjAuOCIgaGVpZ2h0PSIyNjgiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii4xOCIvPjwvZz48cGF0aCBkPSJNMzIwIDBMNDgwIDBMNDgwIDYzLjJDNDk2LjcyIDYzLjIgNTA4Ljg4IDcyLjAzIDUwOC44OCA4My44MUM1MTUuMjYgOTIuNjQgNTE1LjI2IDEwNy4zNiA1MDguODggMTE2LjE5QzUwOC44OCAxMjcuOTcgNDk2LjcyIDEzNi44IDQ4MCAxMzYuOEw0ODAgMjAwTDQzNi44IDIwMEM0MzYuOCAxODEuMyA0MjcuOTcgMTY3LjcgNDE2LjE5IDE2Ny43QzQwNy4zNiAxNjAuNTYgMzkyLjY0IDE2MC41NiAzODMuODEgMTY3LjdDMzcyLjAzIDE2Ny43IDM2My4yIDE4MS4zIDM2My4yIDIwMEwzMjAgMjAwTDMyMCAxMzYuOEMzMDMuMjggMTM2LjggMjkxLjEyIDEyNy45NyAyOTEuMTIgMTE2LjE5QzI4NC43NCAxMDcuMzYgMjg0Ljc0IDkyLjY0IDI5MS4xMiA4My44MUMyOTEuMTIgNzIuMDMgMzAzLjI4IDYzLjIgMzIwIDYzLjJMMzIwIDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjk2Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAwIDEwMCkgc2NhbGUoMSkiPjxyZWN0IHg9Ii0xMiIgeT0iLTQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxOCIgcng9IjUiIGZpbGw9IiM3RTk4QjIiLz48cGF0aCBkPSJNLTYuNSAtNCB2LTMuNSBhNi41IDYuNSAwIDAgMSAxMyAwIHYzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdFOThCMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjAiIGN5PSI1IiByPSIyLjgiIGZpbGw9IiNFOEYxRjgiLz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMy0wKSI+PHJlY3QgeD0iNDQ5LjYiIHk9Ii0zNCIgd2lkdGg9IjIyMC44IiBoZWlnaHQ9IjI2OCIgZmlsbD0idXJsKCNwYS1mcm9zdCkiLz48dXNlIHhsaW5rOmhyZWY9IiNhcnQiIG9wYWNpdHk9Ii4xNiIvPjxyZWN0IHg9IjQ0OS42IiB5PSItMzQiIHdpZHRoPSIyMjAuOCIgaGVpZ2h0PSIyNjgiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii4xOCIvPjwvZz48cGF0aCBkPSJNNDgwIDBMNjQwIDBMNjQwIDIwMEw1OTYuOCAyMDBDNTk2LjggMjE4LjcgNTg3Ljk3IDIzMi4zIDU3Ni4xOSAyMzIuM0M1NjcuMzYgMjM5LjQ0IDU1Mi42NCAyMzkuNDQgNTQzLjgxIDIzMi4zQzUzMi4wMyAyMzIuMyA1MjMuMiAyMTguNyA1MjMuMiAyMDBMNDgwIDIwMEw0ODAgMTM2LjhDNDk2LjcyIDEzNi44IDUwOC44OCAxMjcuOTcgNTA4Ljg4IDExNi4xOUM1MTUuMjYgMTA3LjM2IDUxNS4yNiA5Mi42NCA1MDguODggODMuODFDNTA4Ljg4IDcyLjAzIDQ5Ni43MiA2My4yIDQ4MCA2My4yTDQ4MCAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45NiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2MCAxMDApIHNjYWxlKDEpIj48cmVjdCB4PSItMTIiIHk9Ii00IiB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHJ4PSI1IiBmaWxsPSIjN0U5OEIyIi8+PHBhdGggZD0iTS02LjUgLTQgdi0zLjUgYTYuNSA2LjUgMCAwIDEgMTMgMCB2My41IiBmaWxsPSJub25lIiBzdHJva2U9IiM3RTk4QjIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIwIiBjeT0iNSIgcj0iMi44IiBmaWxsPSIjRThGMUY4Ii8+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDItMSkiPjxyZWN0IHg9IjI4OS42IiB5PSIxNjYiIHdpZHRoPSIyMjAuOCIgaGVpZ2h0PSIyNjgiIGZpbGw9InVybCgjcGEtZnJvc3QpIi8+PHVzZSB4bGluazpocmVmPSIjYXJ0IiBvcGFjaXR5PSIuMTYiLz48cmVjdCB4PSIyODkuNiIgeT0iMTY2IiB3aWR0aD0iMjIwLjgiIGhlaWdodD0iMjY4IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuMTgiLz48L2c+PHBhdGggZD0iTTMyMCAyMDBMMzYzLjIgMjAwQzM2My4yIDE4MS4zIDM3Mi4wMyAxNjcuNyAzODMuODEgMTY3LjdDMzkyLjY0IDE2MC41NiA0MDcuMzYgMTYwLjU2IDQxNi4xOSAxNjcuN0M0MjcuOTcgMTY3LjcgNDM2LjggMTgxLjMgNDM2LjggMjAwTDQ4MCAyMDBMNDgwIDI2My4yQzQ2My4yOCAyNjMuMiA0NTEuMTIgMjcyLjAzIDQ1MS4xMiAyODMuODFDNDQ0Ljc0IDI5Mi42NCA0NDQuNzQgMzA3LjM2IDQ1MS4xMiAzMTYuMTlDNDUxLjEyIDMyNy45NyA0NjMuMjggMzM2LjggNDgwIDMzNi44TDQ4MCA0MDBMMzIwIDQwMEwzMjAgMzM2LjhDMzM2LjcyIDMzNi44IDM0OC44OCAzMjcuOTcgMzQ4Ljg4IDMxNi4xOUMzNTUuMjYgMzA3LjM2IDM1NS4yNiAyOTIuNjQgMzQ4Ljg4IDI4My44MUMzNDguODggMjcyLjAzIDMzNi43MiAyNjMuMiAzMjAgMjYzLjJMMzIwIDIwMFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuOTYiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDAgMzAwKSBzY2FsZSgxKSI+PHJlY3QgeD0iLTEyIiB5PSItNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE4IiByeD0iNSIgZmlsbD0iIzdFOThCMiIvPjxwYXRoIGQ9Ik0tNi41IC00IHYtMy41IGE2LjUgNi41IDAgMCAxIDEzIDAgdjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0U5OEIyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMCIgY3k9IjUiIHI9IjIuOCIgZmlsbD0iI0U4RjFGOCIvPjwvZz48ZyBjbGlwLXBhdGg9InVybCgjcGEtY3AzLTEpIj48cmVjdCB4PSI0NDkuNiIgeT0iMTY2IiB3aWR0aD0iMjIwLjgiIGhlaWdodD0iMjY4IiBmaWxsPSJ1cmwoI3BhLWZyb3N0KSIvPjx1c2UgeGxpbms6aHJlZj0iI2FydCIgb3BhY2l0eT0iLjE2Ii8+PHJlY3QgeD0iNDQ5LjYiIHk9IjE2NiIgd2lkdGg9IjIyMC44IiBoZWlnaHQ9IjI2OCIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjE4Ii8+PC9nPjxwYXRoIGQ9Ik00ODAgMjAwTDUyMy4yIDIwMEM1MjMuMiAyMTguNyA1MzIuMDMgMjMyLjMgNTQzLjgxIDIzMi4zQzU1Mi42NCAyMzkuNDQgNTY3LjM2IDIzOS40NCA1NzYuMTkgMjMyLjNDNTg3Ljk3IDIzMi4zIDU5Ni44IDIxOC43IDU5Ni44IDIwMEw2NDAgMjAwTDY0MCA0MDBMNDgwIDQwMEw0ODAgMzM2LjhDNDYzLjI4IDMzNi44IDQ1MS4xMiAzMjcuOTcgNDUxLjEyIDMxNi4xOUM0NDQuNzQgMzA3LjM2IDQ0NC43NCAyOTIuNjQgNDUxLjEyIDI4My44MUM0NTEuMTIgMjcyLjAzIDQ2My4yOCAyNjMuMiA0ODAgMjYzLjJMNDgwIDIwMFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuOTYiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NjAgMzAwKSBzY2FsZSgxKSI+PHJlY3QgeD0iLTEyIiB5PSItNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE4IiByeD0iNSIgZmlsbD0iIzdFOThCMiIvPjxwYXRoIGQ9Ik0tNi41IC00IHYtMy41IGE2LjUgNi41IDAgMCAxIDEzIDAgdjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0U5OEIyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMCIgY3k9IjUiIHI9IjIuOCIgZmlsbD0iI0U4RjFGOCIvPjwvZz48ZyBjbGlwLXBhdGg9InVybCgjcGEtY3AwLTApIj48dXNlIHhsaW5rOmhyZWY9IiNhcnQiLz48L2c+PHBhdGggZD0iTTAgMEwxNjAgMEwxNjAgNjMuMkMxNzYuNzIgNjMuMiAxODguODggNzIuMDMgMTg4Ljg4IDgzLjgxQzE5NS4yNiA5Mi42NCAxOTUuMjYgMTA3LjM2IDE4OC44OCAxMTYuMTlDMTg4Ljg4IDEyNy45NyAxNzYuNzIgMTM2LjggMTYwIDEzNi44TDE2MCAyMDBMMTE2LjggMjAwQzExNi44IDE4MS4zIDEwNy45NyAxNjcuNyA5Ni4xOSAxNjcuN0M4Ny4zNiAxNjAuNTYgNzIuNjQgMTYwLjU2IDYzLjgxIDE2Ny43QzUyLjAzIDE2Ny43IDQzLjIgMTgxLjMgNDMuMiAyMDBMMCAyMDBMMCAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDEtMCkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNMTYwIDBMMzIwIDBMMzIwIDYzLjJDMzAzLjI4IDYzLjIgMjkxLjEyIDcyLjAzIDI5MS4xMiA4My44MUMyODQuNzQgOTIuNjQgMjg0Ljc0IDEwNy4zNiAyOTEuMTIgMTE2LjE5QzI5MS4xMiAxMjcuOTcgMzAzLjI4IDEzNi44IDMyMCAxMzYuOEwzMjAgMjAwTDI3Ni44IDIwMEMyNzYuOCAyMTguNyAyNjcuOTcgMjMyLjMgMjU2LjE5IDIzMi4zQzI0Ny4zNiAyMzkuNDQgMjMyLjY0IDIzOS40NCAyMjMuODEgMjMyLjNDMjEyLjAzIDIzMi4zIDIwMy4yIDIxOC43IDIwMy4yIDIwMEwxNjAgMjAwTDE2MCAxMzYuOEMxNzYuNzIgMTM2LjggMTg4Ljg4IDEyNy45NyAxODguODggMTE2LjE5QzE5NS4yNiAxMDcuMzYgMTk1LjI2IDkyLjY0IDE4OC44OCA4My44MUMxODguODggNzIuMDMgMTc2LjcyIDYzLjIgMTYwIDYzLjJMMTYwIDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjkyIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMC0xKSI+PHVzZSB4bGluazpocmVmPSIjYXJ0Ii8+PC9nPjxwYXRoIGQ9Ik0wIDIwMEw0My4yIDIwMEM0My4yIDE4MS4zIDUyLjAzIDE2Ny43IDYzLjgxIDE2Ny43QzcyLjY0IDE2MC41NiA4Ny4zNiAxNjAuNTYgOTYuMTkgMTY3LjdDMTA3Ljk3IDE2Ny43IDExNi44IDE4MS4zIDExNi44IDIwMEwxNjAgMjAwTDE2MCAyNjMuMkMxNDMuMjggMjYzLjIgMTMxLjEyIDI3Mi4wMyAxMzEuMTIgMjgzLjgxQzEyNC43NCAyOTIuNjQgMTI0Ljc0IDMwNy4zNiAxMzEuMTIgMzE2LjE5QzEzMS4xMiAzMjcuOTcgMTQzLjI4IDMzNi44IDE2MCAzMzYuOEwxNjAgNDAwTDAgNDAwTDAgMjAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDEtMSkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNMTYwIDIwMEwyMDMuMiAyMDBDMjAzLjIgMjE4LjcgMjEyLjAzIDIzMi4zIDIyMy44MSAyMzIuM0MyMzIuNjQgMjM5LjQ0IDI0Ny4zNiAyMzkuNDQgMjU2LjE5IDIzMi4zQzI2Ny45NyAyMzIuMyAyNzYuOCAyMTguNyAyNzYuOCAyMDBMMzIwIDIwMEwzMjAgMjYzLjJDMzM2LjcyIDI2My4yIDM0OC44OCAyNzIuMDMgMzQ4Ljg4IDI4My44MUMzNTUuMjYgMjkyLjY0IDM1NS4yNiAzMDcuMzYgMzQ4Ljg4IDMxNi4xOUMzNDguODggMzI3Ljk3IDMzNi43MiAzMzYuOCAzMjAgMzM2LjhMMzIwIDQwMEwxNjAgNDAwTDE2MCAzMzYuOEMxNDMuMjggMzM2LjggMTMxLjEyIDMyNy45NyAxMzEuMTIgMzE2LjE5QzEyNC43NCAzMDcuMzYgMTI0Ljc0IDI5Mi42NCAxMzEuMTIgMjgzLjgxQzEzMS4xMiAyNzIuMDMgMTQzLjI4IDI2My4yIDE2MCAyNjMuMkwxNjAgMjAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjwvc3ZnPg==')"></div></div><div class="pz-progress-row"><div class="pz-progress-bar"><div class="pz-progress-fill" style="width:50%;background:#58CC02"></div></div><span class="pz-progress-text">4/8 块</span></div><div class="pz-cols"><div class="pz-col on"><div class="pz-col-icon" style="background:#58CC02">✓</div><div class="pz-col-name">行与缩进</div><div class="pz-col-sub">+2 碎片</div></div><div class="pz-col on"><div class="pz-col-icon" style="background:#58CC02">✓</div><div class="pz-col-name">标识符与保留字</div><div class="pz-col-sub">+2 碎片</div></div><div class="pz-col next"><div class="pz-col-icon" style="">3</div><div class="pz-col-name">注释</div><div class="pz-col-sub">待解锁</div></div><div class="pz-col"><div class="pz-col-icon" style="">4</div><div class="pz-col-name">输入输出</div><div class="pz-col-sub">待解锁</div></div></div><div class="pz-foot"><div class="pz-foot-note">还差 4 块碎片</div><div class="pz-btn" style="background:#58CC02;color:#FFFFFF">去第 3 关 ›</div></div></div><div class="pz-card done"><div class="pz-head"><div class="pz-dot" style="background:#1CB0F6"></div><div class="pz-head-main"><div class="pz-name">第 2 章 · CH2-Python序列之列表</div><div class="pz-desc">专属拼图已集齐，完整插画已解锁</div></div><div class="pz-badge" style="">✓ 已拼好</div></div><div class="pz-board-wrap"><div class="pz-board" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSItMTYgLTE2IDY3MiA0MzIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icGEtc2t5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQkNFQkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjBGQ0ZGIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InBhLXNlYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzQzQkRGMiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMjQ5MEU2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTE2N0M4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InBhLXdoYWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNUNCOEZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMkU3QUQ4Ii8+PC9saW5lYXJHcmFkaWVudD48ZyBpZD0iYXJ0Ij48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNwYS1za3kpIi8+PGNpcmNsZSBjeD0iNTU2IiBjeT0iNjYiIHI9IjU4IiBmaWxsPSIjRkZGMkE4IiBvcGFjaXR5PSIuMzgiLz48Y2lyY2xlIGN4PSI1NTYiIGN5PSI2NiIgcj0iMzYiIGZpbGw9IiNGRkYwQTAiLz48ZyBmaWxsPSIjRkZGRkZGIj48ZWxsaXBzZSBjeD0iOTgiIGN5PSI2MiIgcng9IjMxLjk2IiByeT0iMTUuOTgiLz48Y2lyY2xlIGN4PSI4Mi4wMiIgY3k9IjU0LjQ4IiByPSIxNC4xIi8+PGNpcmNsZSBjeD0iMTAxLjc2IiBjeT0iNDcuOSIgcj0iMTcuODYiLz48Y2lyY2xlIGN4PSIxMjAuNTYiIGN5PSI1Ni4zNiIgcj0iMTIuMjIiLz48L2c+PGcgZmlsbD0iI0ZGRkZGRiI+PGVsbGlwc2UgY3g9IjMyMCIgY3k9IjQ2IiByeD0iMjUuNSIgcnk9IjEyLjc1Ii8+PGNpcmNsZSBjeD0iMzA3LjI1IiBjeT0iNDAiIHI9IjExLjI1Ii8+PGNpcmNsZSBjeD0iMzIzIiBjeT0iMzQuNzUiIHI9IjE0LjI1Ii8+PGNpcmNsZSBjeD0iMzM4IiBjeT0iNDEuNSIgcj0iOS43NSIvPjwvZz48ZyBmaWxsPSIjRkZGRkZGIj48ZWxsaXBzZSBjeD0iMjQ4IiBjeT0iMTMyIiByeD0iMTkuNzIiIHJ5PSI5Ljg2Ii8+PGNpcmNsZSBjeD0iMjM4LjE0IiBjeT0iMTI3LjM2IiByPSI4LjciLz48Y2lyY2xlIGN4PSIyNTAuMzIiIGN5PSIxMjMuMyIgcj0iMTEuMDIiLz48Y2lyY2xlIGN4PSIyNjEuOTIiIGN5PSIxMjguNTIiIHI9IjcuNTQiLz48L2c+PHBhdGggZD0iTTAgMjQ2IFEgODAgMjMyIDE2MCAyNDYgVCAzMjAgMjQ2IFQgNDgwIDI0NiBUIDY0MCAyNDYgTDY0MCA0MDAgTDAgNDAwIFoiIGZpbGw9InVybCgjcGEtc2VhKSIvPjxwYXRoIGQ9Ik0wIDI4MiBRIDkwIDI2OCAxODAgMjgyIFQgMzYwIDI4MiBUIDU0MCAyODIgVCA3MjAgMjgyIEw3MjAgNDAwIEwwIDQwMCBaIiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuMDciLz48cGF0aCBkPSJNMzYgMzIyIHEgMTggLTExIDM2IDAgcSAxOCAxMSAzNiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4zMiIvPjxwYXRoIGQ9Ik0yMTQgMzU2IHEgMTggLTExIDM2IDAgcSAxOCAxMSAzNiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4yOCIvPjxwYXRoIGQ9Ik00ODAgMzQyIHEgMTggLTExIDM2IDAgcSAxOCAxMSAzNiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4zIi8+PHBhdGggZD0iTTU0OCAzNzAgcSAxNiAtMTAgMzIgMCBxIDE2IDEwIDMyIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4yNCIvPjxwYXRoIGQ9Ik0xMjAgMjY4IHEgMTggLTExIDM2IDAgcSAxOCAxMSAzNiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4zNSIvPjxwYXRoIGQ9Ik0xNDAgMjc4IEMxMTAgMjc0IDg0IDI1MiA2MCAyMjggQzgwIDI1MiA5MCAyNjggODQgMjgyIEM3MiAyOTQgNTUgMzAwIDQwIDMwMyBDNzAgMzE1IDExMCAzMjAgMTQ2IDMxMCBaIiBmaWxsPSIjMkM3NEQyIi8+PHBhdGggZD0iTTEzMiAyODYgQzE0MCAyNDAgMTk2IDIxMCAyNjYgMjE0IEMzMzQgMjE4IDM4NCAyNDYgNDAwIDI4NiBDMzU2IDMyNCAyMjYgMzM4IDE2MCAzMTggQzE0NCAzMTIgMTMyIDMwMCAxMzIgMjg2IFoiIGZpbGw9InVybCgjcGEtd2hhbGUpIi8+PHBhdGggZD0iTTE3MCAzMDIgQzIyOCAzMjggMzI2IDMyMCAzODYgMjg0IEMzNzIgMzEwIDMyMCAzMzAgMjYyIDMzNCBDMjIwIDMzNiAxODYgMzI0IDE3MCAzMDIgWiIgZmlsbD0iI0NERUJGRiIgb3BhY2l0eT0iLjkiLz48cGF0aCBkPSJNMjU4IDMwMiBDMjY4IDMyNiAyOTQgMzQ0IDMyOCAzNDQgQzMwNiAzMjQgMzAwIDMxMiAzMDIgMjk0IFoiIGZpbGw9IiMyQjcwQ0UiLz48Y2lyY2xlIGN4PSIzMzkiIGN5PSIyNjEiIHI9IjExIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMzQyIiBjeT0iMjYyIiByPSI1LjgiIGZpbGw9IiMxMjNDNjkiLz48Y2lyY2xlIGN4PSIzNDQiIGN5PSIyNTkiIHI9IjIiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMzUyIDI5MSBRIDM3MyAzMDEgMzk0IDI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTY0NTc5IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjMxNiIgY3k9IjI4OCIgcng9IjEwIiByeT0iNiIgZmlsbD0iI0ZGOUVCNSIgb3BhY2l0eT0iLjQ1Ii8+PHBhdGggZD0iTTMwMCAyMTIgQzI5NiAxOTIgMjg0IDE4MSAyNjQgMTc2IiBmaWxsPSJub25lIiBzdHJva2U9IiNCREVCRkYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTMwMCAyMTIgQzMwNCAxOTAgMzE2IDE4MCAzMzYgMTc1IiBmaWxsPSJub25lIiBzdHJva2U9IiNCREVCRkYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjYwIiBjeT0iMTcwIiByPSI2LjUiIGZpbGw9IiNBOUU0RkYiLz48Y2lyY2xlIGN4PSIzNDIiIGN5PSIxNjgiIHI9IjYuNSIgZmlsbD0iI0E5RTRGRiIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE1NiIgcj0iOCIgZmlsbD0iI0JERUJGRiIvPjxjaXJjbGUgY3g9IjI4MCIgY3k9IjE5NiIgcj0iNC41IiBmaWxsPSIjQTlFNEZGIiBvcGFjaXR5PSIuODUiLz48Y2lyY2xlIGN4PSIzMjIiIGN5PSIxOTQiIHI9IjQuNSIgZmlsbD0iI0E5RTRGRiIgb3BhY2l0eT0iLjg1Ii8+PHJlY3QgeD0iMzk4IiB5PSIyMDYiIHdpZHRoPSI3MiIgaGVpZ2h0PSI3MiIgcng9IjE4IiBmaWxsPSIjMEIzRjc4IiBvcGFjaXR5PSIuMiIvPjxyZWN0IHg9IjM5OCIgeT0iMjAwIiB3aWR0aD0iNzIiIGhlaWdodD0iNzIiIHJ4PSIxOCIgZmlsbD0iI0ZGQjAyMCIvPjxyZWN0IHg9IjQwNCIgeT0iMjA2IiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIuMiIgb3BhY2l0eT0iLjMyIi8+PHRleHQgeD0iNDM0IiB5PSIyNDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGRkZGRkYiPjE8L3RleHQ+PHJlY3QgeD0iNDc0IiB5PSIyNDIiIHdpZHRoPSI2OCIgaGVpZ2h0PSI2OCIgcng9IjE4IiBmaWxsPSIjMEIzRjc4IiBvcGFjaXR5PSIuMiIvPjxyZWN0IHg9IjQ3NCIgeT0iMjM2IiB3aWR0aD0iNjgiIGhlaWdodD0iNjgiIHJ4PSIxOCIgZmlsbD0iI0ZGNkI2QiIvPjxyZWN0IHg9IjQ4MCIgeT0iMjQyIiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIuMiIgb3BhY2l0eT0iLjMyIi8+PHRleHQgeD0iNTA4IiB5PSIyODMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGRkZGRkYiPjI8L3RleHQ+PHJlY3QgeD0iNTQ4IiB5PSIyMTIiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE3IiBmaWxsPSIjMEIzRjc4IiBvcGFjaXR5PSIuMiIvPjxyZWN0IHg9IjU0OCIgeT0iMjA2IiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNyIgZmlsbD0iIzdDNUNGRiIvPjxyZWN0IHg9IjU1NCIgeT0iMjEyIiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSIxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIuMiIgb3BhY2l0eT0iLjMyIi8+PHRleHQgeD0iNTgwIiB5PSIyNTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGRkZGRkYiPjM8L3RleHQ+PHBhdGggZD0iTTM5NiAyODAgcSAzNiAxNiA3MiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz48cGF0aCBkPSJNNDcyIDMxMCBxIDM0IDE1IDY4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41Ii8+PHBhdGggZD0iTTU0NiAyNzYgcSAzMiAxNCA2NCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9Ijk2IiBjeT0iMzQ2IiByPSI3IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSIxMTQiIGN5PSIzMjgiIHI9IjQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIuNSIgb3BhY2l0eT0iLjQ1Ii8+PGNpcmNsZSBjeD0iNTYwIiBjeT0iMzUyIiByPSI1IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMi41IiBvcGFjaXR5PSIuNDUiLz48L2c+PGxpbmVhckdyYWRpZW50IGlkPSJwYS1mcm9zdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0VERjVGQiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M3REFFQSIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJwYS1jcDAtMCI+PHBhdGggZD0iTTAgMEwxNjAgMEwxNjAgNjMuMkMxNzYuNzIgNjMuMiAxODguODggNzIuMDMgMTg4Ljg4IDgzLjgxQzE5NS4yNiA5Mi42NCAxOTUuMjYgMTA3LjM2IDE4OC44OCAxMTYuMTlDMTg4Ljg4IDEyNy45NyAxNzYuNzIgMTM2LjggMTYwIDEzNi44TDE2MCAyMDBMMTE2LjggMjAwQzExNi44IDE4MS4zIDEwNy45NyAxNjcuNyA5Ni4xOSAxNjcuN0M4Ny4zNiAxNjAuNTYgNzIuNjQgMTYwLjU2IDYzLjgxIDE2Ny43QzUyLjAzIDE2Ny43IDQzLjIgMTgxLjMgNDMuMiAyMDBMMCAyMDBMMCAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDEtMCI+PHBhdGggZD0iTTE2MCAwTDMyMCAwTDMyMCA2My4yQzMwMy4yOCA2My4yIDI5MS4xMiA3Mi4wMyAyOTEuMTIgODMuODFDMjg0Ljc0IDkyLjY0IDI4NC43NCAxMDcuMzYgMjkxLjEyIDExNi4xOUMyOTEuMTIgMTI3Ljk3IDMwMy4yOCAxMzYuOCAzMjAgMTM2LjhMMzIwIDIwMEwyNzYuOCAyMDBDMjc2LjggMjE4LjcgMjY3Ljk3IDIzMi4zIDI1Ni4xOSAyMzIuM0MyNDcuMzYgMjM5LjQ0IDIzMi42NCAyMzkuNDQgMjIzLjgxIDIzMi4zQzIxMi4wMyAyMzIuMyAyMDMuMiAyMTguNyAyMDMuMiAyMDBMMTYwIDIwMEwxNjAgMTM2LjhDMTc2LjcyIDEzNi44IDE4OC44OCAxMjcuOTcgMTg4Ljg4IDExNi4xOUMxOTUuMjYgMTA3LjM2IDE5NS4yNiA5Mi42NCAxODguODggODMuODFDMTg4Ljg4IDcyLjAzIDE3Ni43MiA2My4yIDE2MCA2My4yTDE2MCAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDItMCI+PHBhdGggZD0iTTMyMCAwTDQ4MCAwTDQ4MCA2My4yQzQ5Ni43MiA2My4yIDUwOC44OCA3Mi4wMyA1MDguODggODMuODFDNTE1LjI2IDkyLjY0IDUxNS4yNiAxMDcuMzYgNTA4Ljg4IDExNi4xOUM1MDguODggMTI3Ljk3IDQ5Ni43MiAxMzYuOCA0ODAgMTM2LjhMNDgwIDIwMEw0MzYuOCAyMDBDNDM2LjggMTgxLjMgNDI3Ljk3IDE2Ny43IDQxNi4xOSAxNjcuN0M0MDcuMzYgMTYwLjU2IDM5Mi42NCAxNjAuNTYgMzgzLjgxIDE2Ny43QzM3Mi4wMyAxNjcuNyAzNjMuMiAxODEuMyAzNjMuMiAyMDBMMzIwIDIwMEwzMjAgMTM2LjhDMzAzLjI4IDEzNi44IDI5MS4xMiAxMjcuOTcgMjkxLjEyIDExNi4xOUMyODQuNzQgMTA3LjM2IDI4NC43NCA5Mi42NCAyOTEuMTIgODMuODFDMjkxLjEyIDcyLjAzIDMwMy4yOCA2My4yIDMyMCA2My4yTDMyMCAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDMtMCI+PHBhdGggZD0iTTQ4MCAwTDY0MCAwTDY0MCAyMDBMNTk2LjggMjAwQzU5Ni44IDIxOC43IDU4Ny45NyAyMzIuMyA1NzYuMTkgMjMyLjNDNTY3LjM2IDIzOS40NCA1NTIuNjQgMjM5LjQ0IDU0My44MSAyMzIuM0M1MzIuMDMgMjMyLjMgNTIzLjIgMjE4LjcgNTIzLjIgMjAwTDQ4MCAyMDBMNDgwIDEzNi44QzQ5Ni43MiAxMzYuOCA1MDguODggMTI3Ljk3IDUwOC44OCAxMTYuMTlDNTE1LjI2IDEwNy4zNiA1MTUuMjYgOTIuNjQgNTA4Ljg4IDgzLjgxQzUwOC44OCA3Mi4wMyA0OTYuNzIgNjMuMiA0ODAgNjMuMkw0ODAgMFoiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0icGEtY3AwLTEiPjxwYXRoIGQ9Ik0wIDIwMEw0My4yIDIwMEM0My4yIDE4MS4zIDUyLjAzIDE2Ny43IDYzLjgxIDE2Ny43QzcyLjY0IDE2MC41NiA4Ny4zNiAxNjAuNTYgOTYuMTkgMTY3LjdDMTA3Ljk3IDE2Ny43IDExNi44IDE4MS4zIDExNi44IDIwMEwxNjAgMjAwTDE2MCAyNjMuMkMxNDMuMjggMjYzLjIgMTMxLjEyIDI3Mi4wMyAxMzEuMTIgMjgzLjgxQzEyNC43NCAyOTIuNjQgMTI0Ljc0IDMwNy4zNiAxMzEuMTIgMzE2LjE5QzEzMS4xMiAzMjcuOTcgMTQzLjI4IDMzNi44IDE2MCAzMzYuOEwxNjAgNDAwTDAgNDAwTDAgMjAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDEtMSI+PHBhdGggZD0iTTE2MCAyMDBMMjAzLjIgMjAwQzIwMy4yIDIxOC43IDIxMi4wMyAyMzIuMyAyMjMuODEgMjMyLjNDMjMyLjY0IDIzOS40NCAyNDcuMzYgMjM5LjQ0IDI1Ni4xOSAyMzIuM0MyNjcuOTcgMjMyLjMgMjc2LjggMjE4LjcgMjc2LjggMjAwTDMyMCAyMDBMMzIwIDI2My4yQzMzNi43MiAyNjMuMiAzNDguODggMjcyLjAzIDM0OC44OCAyODMuODFDMzU1LjI2IDI5Mi42NCAzNTUuMjYgMzA3LjM2IDM0OC44OCAzMTYuMTlDMzQ4Ljg4IDMyNy45NyAzMzYuNzIgMzM2LjggMzIwIDMzNi44TDMyMCA0MDBMMTYwIDQwMEwxNjAgMzM2LjhDMTQzLjI4IDMzNi44IDEzMS4xMiAzMjcuOTcgMTMxLjEyIDMxNi4xOUMxMjQuNzQgMzA3LjM2IDEyNC43NCAyOTIuNjQgMTMxLjEyIDI4My44MUMxMzEuMTIgMjcyLjAzIDE0My4yOCAyNjMuMiAxNjAgMjYzLjJMMTYwIDIwMFoiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0icGEtY3AyLTEiPjxwYXRoIGQ9Ik0zMjAgMjAwTDM2My4yIDIwMEMzNjMuMiAxODEuMyAzNzIuMDMgMTY3LjcgMzgzLjgxIDE2Ny43QzM5Mi42NCAxNjAuNTYgNDA3LjM2IDE2MC41NiA0MTYuMTkgMTY3LjdDNDI3Ljk3IDE2Ny43IDQzNi44IDE4MS4zIDQzNi44IDIwMEw0ODAgMjAwTDQ4MCAyNjMuMkM0NjMuMjggMjYzLjIgNDUxLjEyIDI3Mi4wMyA0NTEuMTIgMjgzLjgxQzQ0NC43NCAyOTIuNjQgNDQ0Ljc0IDMwNy4zNiA0NTEuMTIgMzE2LjE5QzQ1MS4xMiAzMjcuOTcgNDYzLjI4IDMzNi44IDQ4MCAzMzYuOEw0ODAgNDAwTDMyMCA0MDBMMzIwIDMzNi44QzMzNi43MiAzMzYuOCAzNDguODggMzI3Ljk3IDM0OC44OCAzMTYuMTlDMzU1LjI2IDMwNy4zNiAzNTUuMjYgMjkyLjY0IDM0OC44OCAyODMuODFDMzQ4Ljg4IDI3Mi4wMyAzMzYuNzIgMjYzLjIgMzIwIDI2My4yTDMyMCAyMDBaIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9InBhLWNwMy0xIj48cGF0aCBkPSJNNDgwIDIwMEw1MjMuMiAyMDBDNTIzLjIgMjE4LjcgNTMyLjAzIDIzMi4zIDU0My44MSAyMzIuM0M1NTIuNjQgMjM5LjQ0IDU2Ny4zNiAyMzkuNDQgNTc2LjE5IDIzMi4zQzU4Ny45NyAyMzIuMyA1OTYuOCAyMTguNyA1OTYuOCAyMDBMNjQwIDIwMEw2NDAgNDAwTDQ4MCA0MDBMNDgwIDMzNi44QzQ2My4yOCAzMzYuOCA0NTEuMTIgMzI3Ljk3IDQ1MS4xMiAzMTYuMTlDNDQ0Ljc0IDMwNy4zNiA0NDQuNzQgMjkyLjY0IDQ1MS4xMiAyODMuODFDNDUxLjEyIDI3Mi4wMyA0NjMuMjggMjYzLjIgNDgwIDI2My4yTDQ4MCAyMDBaIi8+PC9jbGlwUGF0aD48L2RlZnM+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSI2NDAiIGhlaWdodD0iNDAwIiByeD0iMjgiIGZpbGw9IiMwRDJCNDgiIG9wYWNpdHk9Ii4yIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMC0wKSI+PHVzZSB4bGluazpocmVmPSIjYXJ0Ii8+PC9nPjxwYXRoIGQ9Ik0wIDBMMTYwIDBMMTYwIDYzLjJDMTc2LjcyIDYzLjIgMTg4Ljg4IDcyLjAzIDE4OC44OCA4My44MUMxOTUuMjYgOTIuNjQgMTk1LjI2IDEwNy4zNiAxODguODggMTE2LjE5QzE4OC44OCAxMjcuOTcgMTc2LjcyIDEzNi44IDE2MCAxMzYuOEwxNjAgMjAwTDExNi44IDIwMEMxMTYuOCAxODEuMyAxMDcuOTcgMTY3LjcgOTYuMTkgMTY3LjdDODcuMzYgMTYwLjU2IDcyLjY0IDE2MC41NiA2My44MSAxNjcuN0M1Mi4wMyAxNjcuNyA0My4yIDE4MS4zIDQzLjIgMjAwTDAgMjAwTDAgMFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuOTIiLz48ZyBjbGlwLXBhdGg9InVybCgjcGEtY3AxLTApIj48dXNlIHhsaW5rOmhyZWY9IiNhcnQiLz48L2c+PHBhdGggZD0iTTE2MCAwTDMyMCAwTDMyMCA2My4yQzMwMy4yOCA2My4yIDI5MS4xMiA3Mi4wMyAyOTEuMTIgODMuODFDMjg0Ljc0IDkyLjY0IDI4NC43NCAxMDcuMzYgMjkxLjEyIDExNi4xOUMyOTEuMTIgMTI3Ljk3IDMwMy4yOCAxMzYuOCAzMjAgMTM2LjhMMzIwIDIwMEwyNzYuOCAyMDBDMjc2LjggMjE4LjcgMjY3Ljk3IDIzMi4zIDI1Ni4xOSAyMzIuM0MyNDcuMzYgMjM5LjQ0IDIzMi42NCAyMzkuNDQgMjIzLjgxIDIzMi4zQzIxMi4wMyAyMzIuMyAyMDMuMiAyMTguNyAyMDMuMiAyMDBMMTYwIDIwMEwxNjAgMTM2LjhDMTc2LjcyIDEzNi44IDE4OC44OCAxMjcuOTcgMTg4Ljg4IDExNi4xOUMxOTUuMjYgMTA3LjM2IDE5NS4yNiA5Mi42NCAxODguODggODMuODFDMTg4Ljg4IDcyLjAzIDE3Ni43MiA2My4yIDE2MCA2My4yTDE2MCAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDItMCkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNMzIwIDBMNDgwIDBMNDgwIDYzLjJDNDk2LjcyIDYzLjIgNTA4Ljg4IDcyLjAzIDUwOC44OCA4My44MUM1MTUuMjYgOTIuNjQgNTE1LjI2IDEwNy4zNiA1MDguODggMTE2LjE5QzUwOC44OCAxMjcuOTcgNDk2LjcyIDEzNi44IDQ4MCAxMzYuOEw0ODAgMjAwTDQzNi44IDIwMEM0MzYuOCAxODEuMyA0MjcuOTcgMTY3LjcgNDE2LjE5IDE2Ny43QzQwNy4zNiAxNjAuNTYgMzkyLjY0IDE2MC41NiAzODMuODEgMTY3LjdDMzcyLjAzIDE2Ny43IDM2My4yIDE4MS4zIDM2My4yIDIwMEwzMjAgMjAwTDMyMCAxMzYuOEMzMDMuMjggMTM2LjggMjkxLjEyIDEyNy45NyAyOTEuMTIgMTE2LjE5QzI4NC43NCAxMDcuMzYgMjg0Ljc0IDkyLjY0IDI5MS4xMiA4My44MUMyOTEuMTIgNzIuMDMgMzAzLjI4IDYzLjIgMzIwIDYzLjJMMzIwIDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjkyIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMy0wKSI+PHVzZSB4bGluazpocmVmPSIjYXJ0Ii8+PC9nPjxwYXRoIGQ9Ik00ODAgMEw2NDAgMEw2NDAgMjAwTDU5Ni44IDIwMEM1OTYuOCAyMTguNyA1ODcuOTcgMjMyLjMgNTc2LjE5IDIzMi4zQzU2Ny4zNiAyMzkuNDQgNTUyLjY0IDIzOS40NCA1NDMuODEgMjMyLjNDNTMyLjAzIDIzMi4zIDUyMy4yIDIxOC43IDUyMy4yIDIwMEw0ODAgMjAwTDQ4MCAxMzYuOEM0OTYuNzIgMTM2LjggNTA4Ljg4IDEyNy45NyA1MDguODggMTE2LjE5QzUxNS4yNiAxMDcuMzYgNTE1LjI2IDkyLjY0IDUwOC44OCA4My44MUM1MDguODggNzIuMDMgNDk2LjcyIDYzLjIgNDgwIDYzLjJMNDgwIDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjkyIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMC0xKSI+PHVzZSB4bGluazpocmVmPSIjYXJ0Ii8+PC9nPjxwYXRoIGQ9Ik0wIDIwMEw0My4yIDIwMEM0My4yIDE4MS4zIDUyLjAzIDE2Ny43IDYzLjgxIDE2Ny43QzcyLjY0IDE2MC41NiA4Ny4zNiAxNjAuNTYgOTYuMTkgMTY3LjdDMTA3Ljk3IDE2Ny43IDExNi44IDE4MS4zIDExNi44IDIwMEwxNjAgMjAwTDE2MCAyNjMuMkMxNDMuMjggMjYzLjIgMTMxLjEyIDI3Mi4wMyAxMzEuMTIgMjgzLjgxQzEyNC43NCAyOTIuNjQgMTI0Ljc0IDMwNy4zNiAxMzEuMTIgMzE2LjE5QzEzMS4xMiAzMjcuOTcgMTQzLjI4IDMzNi44IDE2MCAzMzYuOEwxNjAgNDAwTDAgNDAwTDAgMjAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDEtMSkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNMTYwIDIwMEwyMDMuMiAyMDBDMjAzLjIgMjE4LjcgMjEyLjAzIDIzMi4zIDIyMy44MSAyMzIuM0MyMzIuNjQgMjM5LjQ0IDI0Ny4zNiAyMzkuNDQgMjU2LjE5IDIzMi4zQzI2Ny45NyAyMzIuMyAyNzYuOCAyMTguNyAyNzYuOCAyMDBMMzIwIDIwMEwzMjAgMjYzLjJDMzM2LjcyIDI2My4yIDM0OC44OCAyNzIuMDMgMzQ4Ljg4IDI4My44MUMzNTUuMjYgMjkyLjY0IDM1NS4yNiAzMDcuMzYgMzQ4Ljg4IDMxNi4xOUMzNDguODggMzI3Ljk3IDMzNi43MiAzMzYuOCAzMjAgMzM2LjhMMzIwIDQwMEwxNjAgNDAwTDE2MCAzMzYuOEMxNDMuMjggMzM2LjggMTMxLjEyIDMyNy45NyAxMzEuMTIgMzE2LjE5QzEyNC43NCAzMDcuMzYgMTI0Ljc0IDI5Mi42NCAxMzEuMTIgMjgzLjgxQzEzMS4xMiAyNzIuMDMgMTQzLjI4IDI2My4yIDE2MCAyNjMuMkwxNjAgMjAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDItMSkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNMzIwIDIwMEwzNjMuMiAyMDBDMzYzLjIgMTgxLjMgMzcyLjAzIDE2Ny43IDM4My44MSAxNjcuN0MzOTIuNjQgMTYwLjU2IDQwNy4zNiAxNjAuNTYgNDE2LjE5IDE2Ny43QzQyNy45NyAxNjcuNyA0MzYuOCAxODEuMyA0MzYuOCAyMDBMNDgwIDIwMEw0ODAgMjYzLjJDNDYzLjI4IDI2My4yIDQ1MS4xMiAyNzIuMDMgNDUxLjEyIDI4My44MUM0NDQuNzQgMjkyLjY0IDQ0NC43NCAzMDcuMzYgNDUxLjEyIDMxNi4xOUM0NTEuMTIgMzI3Ljk3IDQ2My4yOCAzMzYuOCA0ODAgMzM2LjhMNDgwIDQwMEwzMjAgNDAwTDMyMCAzMzYuOEMzMzYuNzIgMzM2LjggMzQ4Ljg4IDMyNy45NyAzNDguODggMzE2LjE5QzM1NS4yNiAzMDcuMzYgMzU1LjI2IDI5Mi42NCAzNDguODggMjgzLjgxQzM0OC44OCAyNzIuMDMgMzM2LjcyIDI2My4yIDMyMCAyNjMuMkwzMjAgMjAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDMtMSkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNNDgwIDIwMEw1MjMuMiAyMDBDNTIzLjIgMjE4LjcgNTMyLjAzIDIzMi4zIDU0My44MSAyMzIuM0M1NTIuNjQgMjM5LjQ0IDU2Ny4zNiAyMzkuNDQgNTc2LjE5IDIzMi4zQzU4Ny45NyAyMzIuMyA1OTYuOCAyMTguNyA1OTYuOCAyMDBMNjQwIDIwMEw2NDAgNDAwTDQ4MCA0MDBMNDgwIDMzNi44QzQ2My4yOCAzMzYuOCA0NTEuMTIgMzI3Ljk3IDQ1MS4xMiAzMTYuMTlDNDQ0Ljc0IDMwNy4zNiA0NDQuNzQgMjkyLjY0IDQ1MS4xMiAyODMuODFDNDUxLjEyIDI3Mi4wMyA0NjMuMjggMjYzLjIgNDgwIDI2My4yTDQ4MCAyMDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjkyIi8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjYzNCIgaGVpZ2h0PSIzOTQiIHJ4PSIyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZEODREIiBzdHJva2Utd2lkdGg9IjYiIG9wYWNpdHk9Ii45NSIvPjxwYXRoIGQ9Ik0xOCA2IFEgMTggMTggMzAgMTggUSAxOCAxOCAxOCAzMCBRIDE4IDE4IDYgMTggUSAxOCAxOCAxOCA2IFoiIGZpbGw9IiNGRkUwNjYiLz48cGF0aCBkPSJNNjIyIDYgUSA2MjIgMTggNjM0IDE4IFEgNjIyIDE4IDYyMiAzMCBRIDYyMiAxOCA2MTAgMTggUSA2MjIgMTggNjIyIDYgWiIgZmlsbD0iI0ZGRTA2NiIvPjxwYXRoIGQ9Ik0xOCAzNzAgUSAxOCAzODIgMzAgMzgyIFEgMTggMzgyIDE4IDM5NCBRIDE4IDM4MiA2IDM4MiBRIDE4IDM4MiAxOCAzNzAgWiIgZmlsbD0iI0ZGRTA2NiIvPjxwYXRoIGQ9Ik02MjIgMzcwIFEgNjIyIDM4MiA2MzQgMzgyIFEgNjIyIDM4MiA2MjIgMzk0IFEgNjIyIDM4MiA2MTAgMzgyIFEgNjIyIDM4MiA2MjIgMzcwIFoiIGZpbGw9IiNGRkUwNjYiLz48L3N2Zz4=')"></div><div class="pz-done-stamp">🎉 拼图完成</div></div><div class="pz-progress-row"><div class="pz-progress-bar"><div class="pz-progress-fill" style="width:100%;background:#1CB0F6"></div></div><span class="pz-progress-text">8/8 块</span></div><div class="pz-cols"><div class="pz-col on"><div class="pz-col-icon" style="background:#1CB0F6">✓</div><div class="pz-col-name">列表元素的增删改</div><div class="pz-col-sub">+2 碎片</div></div><div class="pz-col on"><div class="pz-col-icon" style="background:#1CB0F6">✓</div><div class="pz-col-name">列表元素的排序</div><div class="pz-col-sub">+2 碎片</div></div><div class="pz-col on"><div class="pz-col-icon" style="background:#1CB0F6">✓</div><div class="pz-col-name">数值列表：用数字说话</div><div class="pz-col-sub">+2 碎片</div></div><div class="pz-col on"><div class="pz-col-icon" style="background:#1CB0F6">✓</div><div class="pz-col-name">列表切片</div><div class="pz-col-sub">+2 碎片</div></div></div><div class="pz-foot"><div class="pz-foot-note">已集齐全部 8 块碎片</div><div class="pz-btn" style="background: var(--sk-primary-soft, #EEF9E3);color: var(--sk-primary-dark, #3E8E1E);box-shadow:none">回本章复习 ›</div></div></div><div class="pz-card"><div class="pz-head"><div class="pz-dot" style="background:#CE82FF"></div><div class="pz-head-main"><div class="pz-name">第 3 章 · CH4-Python控制结构与字符串</div><div class="pz-desc">每通关一关，揭开一列拼图</div></div><div class="pz-badge" style="color:#CE82FF">33%</div></div><div class="pz-board-wrap"><div class="pz-board" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSItMTYgLTE2IDY3MiA0MzIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icGEtbmlnaHQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNTE2NTYiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzRCMzU5RiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhBNjJENiIvPjwvbGluZWFyR3JhZGllbnQ+PGcgaWQ9ImFydCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjcGEtbmlnaHQpIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0OCIgcj0iMi40IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuNzIiLz48Y2lyY2xlIGN4PSI5NiIgY3k9IjExMCIgcj0iMS44IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuNzIiLz48Y2lyY2xlIGN4PSIxNTYiIGN5PSIzNCIgcj0iMiIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iMjIyIiBjeT0iODIiIHI9IjEuNiIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iMjg2IiBjeT0iMzQiIHI9IjIuMiIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iMzU0IiBjeT0iNjYiIHI9IjEuNyIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iNDE4IiBjeT0iMzYiIHI9IjIuMSIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iNDcwIiBjeT0iMTI4IiByPSIxLjciIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii43MiIvPjxjaXJjbGUgY3g9IjYwMCIgY3k9IjQyIiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii43MiIvPjxjaXJjbGUgY3g9IjYxNiIgY3k9IjE0OCIgcj0iMS44IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuNzIiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjE3NiIgcj0iMS42IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuNzIiLz48Y2lyY2xlIGN4PSIxNDIiIGN5PSIxNDgiIHI9IjEuOSIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iMzYwIiBjeT0iMTI4IiByPSIxLjQiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii43MiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjE1OCIgcj0iMS41IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuNzIiLz48Y2lyY2xlIGN4PSI1ODYiIGN5PSIyMzIiIHI9IjEuOCIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyNDQiIHI9IjEuNiIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjcyIi8+PGNpcmNsZSBjeD0iNTYwIiBjeT0iNzAiIHI9IjU2IiBmaWxsPSIjRkZGMEI4IiBvcGFjaXR5PSIuMTgiLz48Y2lyY2xlIGN4PSI1NjAiIGN5PSI3MCIgcj0iMzQiIGZpbGw9IiNGRkYwQjgiLz48Y2lyY2xlIGN4PSI1NDgiIGN5PSI2MCIgcj0iNyIgZmlsbD0iI0YyREY5QyIgb3BhY2l0eT0iLjciLz48Y2lyY2xlIGN4PSI1NzAiIGN5PSI4MiIgcj0iNSIgZmlsbD0iI0YyREY5QyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTIxMCAzNSBRIDIxMCA0NCAyMTkgNDQgUSAyMTAgNDQgMjEwIDUzIFEgMjEwIDQ0IDIwMSA0NCBRIDIxMCA0NCAyMTAgMzUgWiIgZmlsbD0iI0ZGRjNDNCIgb3BhY2l0eT0iLjkiLz48cGF0aCBkPSJNNDMwIDkyIFEgNDMwIDEwMCA0MzggMTAwIFEgNDMwIDEwMCA0MzAgMTA4IFEgNDMwIDEwMCA0MjIgMTAwIFEgNDMwIDEwMCA0MzAgOTIgWiIgZmlsbD0iI0ZGRjNDNCIgb3BhY2l0eT0iLjkiLz48cGF0aCBkPSJNNzYgMTMxIFEgNzYgMTM4IDgzIDEzOCBRIDc2IDEzOCA3NiAxNDUgUSA3NiAxMzggNjkgMTM4IFEgNzYgMTM4IDc2IDEzMSBaIiBmaWxsPSIjRkZGM0M0IiBvcGFjaXR5PSIuOSIvPjxwYXRoIGQ9Ik01NDAgMTYwIFEgNTQwIDE2OCA1NDggMTY4IFEgNTQwIDE2OCA1NDAgMTc2IFEgNTQwIDE2OCA1MzIgMTY4IFEgNTQwIDE2OCA1NDAgMTYwIFoiIGZpbGw9IiNGRkYzQzQiIG9wYWNpdHk9Ii45Ii8+PHBhdGggZD0iTTI5NiA5NiBRIDI5NiAxMDIgMzAyIDEwMiBRIDI5NiAxMDIgMjk2IDEwOCBRIDI5NiAxMDIgMjkwIDEwMiBRIDI5NiAxMDIgMjk2IDk2IFoiIGZpbGw9IiNGRkYzQzQiIG9wYWNpdHk9Ii45Ii8+PHBhdGggZD0iTTAgMzAwIFEgMTA0IDI0MiAyMjIgMjg2IFQgNDQ0IDI4MCBRIDU1MiAyNDYgNjQwIDI5NCBMNjQwIDQwMCBMMCA0MDAgWiIgZmlsbD0iIzM1MjY4MSIvPjxwYXRoIGQ9Ik0wIDM0MCBRIDE2MCAzMDAgMzMwIDMzMiBUIDY0MCAzMjIgTDY0MCA0MDAgTDAgNDAwIFoiIGZpbGw9IiM0QzM4QTQiLz48cGF0aCBkPSJNNzAgODggUSAzMjAgMjUwIDU3MCA4OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZFMDdBIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOTUiLz48bGluZSB4MT0iMTExLjY3IiB5MT0iMTEyLjc1IiB4Mj0iMTExLjY3IiB5Mj0iMTI5Ljc1IiBzdHJva2U9IiNGRkUwN0EiIHN0cm9rZS13aWR0aD0iMy41IiBvcGFjaXR5PSIuOSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExMS42NyAxNTguNzUpIj48cmVjdCB4PSItMjkiIHk9Ii0yNCIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiByeD0iMTUiIGZpbGw9IiMxQjEwNDYiIG9wYWNpdHk9Ii4zNSIvPjxyZWN0IHg9Ii0yOSIgeT0iLTI5IiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHJ4PSIxNSIgZmlsbD0iI0ZGNkI4QiIvPjxyZWN0IHg9Ii0yMyIgeT0iLTIzIiB3aWR0aD0iNDYiIGhlaWdodD0iNDYiIHJ4PSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii4zIi8+PHRleHQgeD0iMCIgeT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGRkZGRkYiPlA8L3RleHQ+PC9nPjxsaW5lIHgxPSIxOTUiIHkxPSIxNDguNzUiIHgyPSIxOTUiIHkyPSIxNjUuNzUiIHN0cm9rZT0iI0ZGRTA3QSIgc3Ryb2tlLXdpZHRoPSIzLjUiIG9wYWNpdHk9Ii45Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTk1IDE5NC43NSkiPjxyZWN0IHg9Ii0yOSIgeT0iLTI0IiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHJ4PSIxNSIgZmlsbD0iIzFCMTA0NiIgb3BhY2l0eT0iLjM1Ii8+PHJlY3QgeD0iLTI5IiB5PSItMjkiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSIjRkZBNjNEIi8+PHJlY3QgeD0iLTIzIiB5PSItMjMiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgcng9IjEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjMiLz48dGV4dCB4PSIwIiB5PSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlZlcmRhbmEsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+WTwvdGV4dD48L2c+PGxpbmUgeDE9IjI3OC4zMyIgeTE9IjE2Ni43NSIgeDI9IjI3OC4zMyIgeTI9IjE4My43NSIgc3Ryb2tlPSIjRkZFMDdBIiBzdHJva2Utd2lkdGg9IjMuNSIgb3BhY2l0eT0iLjkiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNzguMzMgMjEyLjc1KSI+PHJlY3QgeD0iLTI5IiB5PSItMjQiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSIjMUIxMDQ2IiBvcGFjaXR5PSIuMzUiLz48cmVjdCB4PSItMjkiIHk9Ii0yOSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiByeD0iMTUiIGZpbGw9IiNGRkUwNUMiLz48cmVjdCB4PSItMjMiIHk9Ii0yMyIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuMyIvPjx0ZXh0IHg9IjAiIHk9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVmVyZGFuYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjMxIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjRkZGRkZGIj5UPC90ZXh0PjwvZz48bGluZSB4MT0iMzYxLjY3IiB5MT0iMTY2Ljc1IiB4Mj0iMzYxLjY3IiB5Mj0iMTgzLjc1IiBzdHJva2U9IiNGRkUwN0EiIHN0cm9rZS13aWR0aD0iMy41IiBvcGFjaXR5PSIuOSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2MS42NyAyMTIuNzUpIj48cmVjdCB4PSItMjkiIHk9Ii0yNCIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiByeD0iMTUiIGZpbGw9IiMxQjEwNDYiIG9wYWNpdHk9Ii4zNSIvPjxyZWN0IHg9Ii0yOSIgeT0iLTI5IiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHJ4PSIxNSIgZmlsbD0iIzVCRTNBMCIvPjxyZWN0IHg9Ii0yMyIgeT0iLTIzIiB3aWR0aD0iNDYiIGhlaWdodD0iNDYiIHJ4PSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii4zIi8+PHRleHQgeD0iMCIgeT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGRkZGRkYiPkg8L3RleHQ+PC9nPjxsaW5lIHgxPSI0NDUiIHkxPSIxNDguNzUiIHgyPSI0NDUiIHkyPSIxNjUuNzUiIHN0cm9rZT0iI0ZGRTA3QSIgc3Ryb2tlLXdpZHRoPSIzLjUiIG9wYWNpdHk9Ii45Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDQ1IDE5NC43NSkiPjxyZWN0IHg9Ii0yOSIgeT0iLTI0IiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHJ4PSIxNSIgZmlsbD0iIzFCMTA0NiIgb3BhY2l0eT0iLjM1Ii8+PHJlY3QgeD0iLTI5IiB5PSItMjkiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSIjNERDM0ZGIi8+PHJlY3QgeD0iLTIzIiB5PSItMjMiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgcng9IjEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjMiLz48dGV4dCB4PSIwIiB5PSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlZlcmRhbmEsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+TzwvdGV4dD48L2c+PGxpbmUgeDE9IjUyOC4zMyIgeTE9IjExMi43NSIgeDI9IjUyOC4zMyIgeTI9IjEyOS43NSIgc3Ryb2tlPSIjRkZFMDdBIiBzdHJva2Utd2lkdGg9IjMuNSIgb3BhY2l0eT0iLjkiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MjguMzMgMTU4Ljc1KSI+PHJlY3QgeD0iLTI5IiB5PSItMjQiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSIjMUIxMDQ2IiBvcGFjaXR5PSIuMzUiLz48cmVjdCB4PSItMjkiIHk9Ii0yOSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiByeD0iMTUiIGZpbGw9IiNCNDhCRkYiLz48cmVjdCB4PSItMjMiIHk9Ii0yMyIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuMyIvPjx0ZXh0IHg9IjAiIHk9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVmVyZGFuYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjMxIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjRkZGRkZGIj5OPC90ZXh0PjwvZz48cGF0aCBkPSJNMzIwIDM5NiBDMzIwIDM3MiAzMTggMzU0IDMwMCAzMzYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRDk2NiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzAwIDMzNiBDMjcyIDMxOCAyMzYgMzE0IDE5OCAzMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRDk2NiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzAwIDMzNiBDMzM4IDMxOCAzODAgMzEyIDQzMiAyOTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdGRTNGRiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIzMzYiIHI9IjEwIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMzM2IiByPSI1IiBmaWxsPSIjRkZEOTY2Ii8+PGNpcmNsZSBjeD0iMTk4IiBjeT0iMzAyIiByPSI4IiBmaWxsPSIjRkZGM0M0Ii8+PGNpcmNsZSBjeD0iNDMyIiBjeT0iMjk2IiByPSI4IiBmaWxsPSIjRDhGN0ZGIi8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iMzk2IiByPSI4IiBmaWxsPSIjRkZGM0M0Ii8+PHBhdGggZD0iTTE5NiAyOTIgTDE3NiAyOTggTDE5MiAzMTQgWiIgZmlsbD0iI0ZGRDk2NiIvPjxwYXRoIGQ9Ik00NDAgMjg2IEw0NjIgMjk2IEw0NDIgMzA4IFoiIGZpbGw9IiM3RkUzRkYiLz48dGV4dCB4PSIxMjgiIHk9IjI4OCIgZm9udC1mYW1pbHk9IlZlcmRhbmEsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRTA3QSI+aWY8L3RleHQ+PHRleHQgeD0iNDY2IiB5PSIyODYiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNBOUVGRkYiPmVsc2U8L3RleHQ+PGNpcmNsZSBjeD0iODYiIGN5PSIzNjYiIHI9IjQiIGZpbGw9IiNGRkUwN0EiIG9wYWNpdHk9Ii44Ii8+PGNpcmNsZSBjeD0iMTUwIiBjeT0iMzc4IiByPSIzIiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuNyIvPjxjaXJjbGUgY3g9IjUyNCIgY3k9IjM2MiIgcj0iNCIgZmlsbD0iI0E5RUZGRiIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI1NzgiIGN5PSIzNzgiIHI9IjMiIGZpbGw9IiNGRkUwN0EiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTkyIDM1MiBxIDYgLTE4IDEyIDAgTSAxMTAgMzU2IHEgNSAtMTQgMTAgMCBNIDUzMiAzNDYgcSA2IC0xNyAxMiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM3Q0UwQzAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNjUiLz48L2c+PGxpbmVhckdyYWRpZW50IGlkPSJwYS1mcm9zdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0VERjVGQiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M3REFFQSIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJwYS1jcDAtMCI+PHBhdGggZD0iTTAgMEwyMTMuMzMgMEwyMTMuMzMgNTRDMjMyLjAzIDU0IDI0NS42MyA2NS4wNCAyNDUuNjMgNzkuNzZDMjUyLjc3IDkwLjggMjUyLjc3IDEwOS4yIDI0NS42MyAxMjAuMjRDMjQ1LjYzIDEzNC45NiAyMzIuMDMgMTQ2IDIxMy4zMyAxNDZMMjEzLjMzIDIwMEwxNTIuNjcgMjAwQzE1Mi42NyAxODEuMyAxNDEuNjMgMTY3LjcgMTI2LjkxIDE2Ny43QzExNS44NyAxNjAuNTYgOTcuNDcgMTYwLjU2IDg2LjQzIDE2Ny43QzcxLjcxIDE2Ny43IDYwLjY3IDE4MS4zIDYwLjY3IDIwMEwwIDIwMEwwIDBaIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9InBhLWNwMS0wIj48cGF0aCBkPSJNMjEzLjMzIDBMNDI2LjY3IDBMNDI2LjY3IDU0QzQwNy45NyA1NCAzOTQuMzcgNjUuMDQgMzk0LjM3IDc5Ljc2QzM4Ny4yMyA5MC44IDM4Ny4yMyAxMDkuMiAzOTQuMzcgMTIwLjI0QzM5NC4zNyAxMzQuOTYgNDA3Ljk3IDE0NiA0MjYuNjcgMTQ2TDQyNi42NyAyMDBMMzY2IDIwMEMzNjYgMjE4LjcgMzU0Ljk2IDIzMi4zIDM0MC4yNCAyMzIuM0MzMjkuMiAyMzkuNDQgMzEwLjggMjM5LjQ0IDI5OS43NiAyMzIuM0MyODUuMDQgMjMyLjMgMjc0IDIxOC43IDI3NCAyMDBMMjEzLjMzIDIwMEwyMTMuMzMgMTQ2QzIzMi4wMyAxNDYgMjQ1LjYzIDEzNC45NiAyNDUuNjMgMTIwLjI0QzI1Mi43NyAxMDkuMiAyNTIuNzcgOTAuOCAyNDUuNjMgNzkuNzZDMjQ1LjYzIDY1LjA0IDIzMi4wMyA1NCAyMTMuMzMgNTRMMjEzLjMzIDBaIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9InBhLWNwMi0wIj48cGF0aCBkPSJNNDI2LjY3IDBMNjQwIDBMNjQwIDIwMEw1NzkuMzMgMjAwQzU3OS4zMyAxODEuMyA1NjguMjkgMTY3LjcgNTUzLjU3IDE2Ny43QzU0Mi41MyAxNjAuNTYgNTI0LjEzIDE2MC41NiA1MTMuMDkgMTY3LjdDNDk4LjM3IDE2Ny43IDQ4Ny4zMyAxODEuMyA0ODcuMzMgMjAwTDQyNi42NyAyMDBMNDI2LjY3IDE0NkM0MDcuOTcgMTQ2IDM5NC4zNyAxMzQuOTYgMzk0LjM3IDEyMC4yNEMzODcuMjMgMTA5LjIgMzg3LjIzIDkwLjggMzk0LjM3IDc5Ljc2QzM5NC4zNyA2NS4wNCA0MDcuOTcgNTQgNDI2LjY3IDU0TDQyNi42NyAwWiIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwYS1jcDAtMSI+PHBhdGggZD0iTTAgMjAwTDYwLjY3IDIwMEM2MC42NyAxODEuMyA3MS43MSAxNjcuNyA4Ni40MyAxNjcuN0M5Ny40NyAxNjAuNTYgMTE1Ljg3IDE2MC41NiAxMjYuOTEgMTY3LjdDMTQxLjYzIDE2Ny43IDE1Mi42NyAxODEuMyAxNTIuNjcgMjAwTDIxMy4zMyAyMDBMMjEzLjMzIDI1NEMxOTQuNjMgMjU0IDE4MS4wMyAyNjUuMDQgMTgxLjAzIDI3OS43NkMxNzMuODkgMjkwLjggMTczLjg5IDMwOS4yIDE4MS4wMyAzMjAuMjRDMTgxLjAzIDMzNC45NiAxOTQuNjMgMzQ2IDIxMy4zMyAzNDZMMjEzLjMzIDQwMEwwIDQwMEwwIDIwMFoiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0icGEtY3AxLTEiPjxwYXRoIGQ9Ik0yMTMuMzMgMjAwTDI3NCAyMDBDMjc0IDIxOC43IDI4NS4wNCAyMzIuMyAyOTkuNzYgMjMyLjNDMzEwLjggMjM5LjQ0IDMyOS4yIDIzOS40NCAzNDAuMjQgMjMyLjNDMzU0Ljk2IDIzMi4zIDM2NiAyMTguNyAzNjYgMjAwTDQyNi42NyAyMDBMNDI2LjY3IDI1NEM0NDUuMzcgMjU0IDQ1OC45NyAyNjUuMDQgNDU4Ljk3IDI3OS43NkM0NjYuMTEgMjkwLjggNDY2LjExIDMwOS4yIDQ1OC45NyAzMjAuMjRDNDU4Ljk3IDMzNC45NiA0NDUuMzcgMzQ2IDQyNi42NyAzNDZMNDI2LjY3IDQwMEwyMTMuMzMgNDAwTDIxMy4zMyAzNDZDMTk0LjYzIDM0NiAxODEuMDMgMzM0Ljk2IDE4MS4wMyAzMjAuMjRDMTczLjg5IDMwOS4yIDE3My44OSAyOTAuOCAxODEuMDMgMjc5Ljc2QzE4MS4wMyAyNjUuMDQgMTk0LjYzIDI1NCAyMTMuMzMgMjU0TDIxMy4zMyAyMDBaIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9InBhLWNwMi0xIj48cGF0aCBkPSJNNDI2LjY3IDIwMEw0ODcuMzMgMjAwQzQ4Ny4zMyAxODEuMyA0OTguMzcgMTY3LjcgNTEzLjA5IDE2Ny43QzUyNC4xMyAxNjAuNTYgNTQyLjUzIDE2MC41NiA1NTMuNTcgMTY3LjdDNTY4LjI5IDE2Ny43IDU3OS4zMyAxODEuMyA1NzkuMzMgMjAwTDY0MCAyMDBMNjQwIDQwMEw0MjYuNjcgNDAwTDQyNi42NyAzNDZDNDQ1LjM3IDM0NiA0NTguOTcgMzM0Ljk2IDQ1OC45NyAzMjAuMjRDNDY2LjExIDMwOS4yIDQ2Ni4xMSAyOTAuOCA0NTguOTcgMjc5Ljc2QzQ1OC45NyAyNjUuMDQgNDQ1LjM3IDI1NCA0MjYuNjcgMjU0TDQyNi42NyAyMDBaIi8+PC9jbGlwUGF0aD48L2RlZnM+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSI2NDAiIGhlaWdodD0iNDAwIiByeD0iMjgiIGZpbGw9IiMwRDJCNDgiIG9wYWNpdHk9Ii4yIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMS0wKSI+PHJlY3QgeD0iMTc5LjMzIiB5PSItMzQiIHdpZHRoPSIyODEuMzMiIGhlaWdodD0iMjY4IiBmaWxsPSJ1cmwoI3BhLWZyb3N0KSIvPjx1c2UgeGxpbms6aHJlZj0iI2FydCIgb3BhY2l0eT0iLjE2Ii8+PHJlY3QgeD0iMTc5LjMzIiB5PSItMzQiIHdpZHRoPSIyODEuMzMiIGhlaWdodD0iMjY4IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuMTgiLz48L2c+PHBhdGggZD0iTTIxMy4zMyAwTDQyNi42NyAwTDQyNi42NyA1NEM0MDcuOTcgNTQgMzk0LjM3IDY1LjA0IDM5NC4zNyA3OS43NkMzODcuMjMgOTAuOCAzODcuMjMgMTA5LjIgMzk0LjM3IDEyMC4yNEMzOTQuMzcgMTM0Ljk2IDQwNy45NyAxNDYgNDI2LjY3IDE0Nkw0MjYuNjcgMjAwTDM2NiAyMDBDMzY2IDIxOC43IDM1NC45NiAyMzIuMyAzNDAuMjQgMjMyLjNDMzI5LjIgMjM5LjQ0IDMxMC44IDIzOS40NCAyOTkuNzYgMjMyLjNDMjg1LjA0IDIzMi4zIDI3NCAyMTguNyAyNzQgMjAwTDIxMy4zMyAyMDBMMjEzLjMzIDE0NkMyMzIuMDMgMTQ2IDI0NS42MyAxMzQuOTYgMjQ1LjYzIDEyMC4yNEMyNTIuNzcgMTA5LjIgMjUyLjc3IDkwLjggMjQ1LjYzIDc5Ljc2QzI0NS42MyA2NS4wNCAyMzIuMDMgNTQgMjEzLjMzIDU0TDIxMy4zMyAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45NiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyMCAxMDApIHNjYWxlKDEpIj48cmVjdCB4PSItMTIiIHk9Ii00IiB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHJ4PSI1IiBmaWxsPSIjN0U5OEIyIi8+PHBhdGggZD0iTS02LjUgLTQgdi0zLjUgYTYuNSA2LjUgMCAwIDEgMTMgMCB2My41IiBmaWxsPSJub25lIiBzdHJva2U9IiM3RTk4QjIiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIwIiBjeT0iNSIgcj0iMi44IiBmaWxsPSIjRThGMUY4Ii8+PC9nPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDItMCkiPjxyZWN0IHg9IjM5Mi42NyIgeT0iLTM0IiB3aWR0aD0iMjgxLjMzIiBoZWlnaHQ9IjI2OCIgZmlsbD0idXJsKCNwYS1mcm9zdCkiLz48dXNlIHhsaW5rOmhyZWY9IiNhcnQiIG9wYWNpdHk9Ii4xNiIvPjxyZWN0IHg9IjM5Mi42NyIgeT0iLTM0IiB3aWR0aD0iMjgxLjMzIiBoZWlnaHQ9IjI2OCIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iLjE4Ii8+PC9nPjxwYXRoIGQ9Ik00MjYuNjcgMEw2NDAgMEw2NDAgMjAwTDU3OS4zMyAyMDBDNTc5LjMzIDE4MS4zIDU2OC4yOSAxNjcuNyA1NTMuNTcgMTY3LjdDNTQyLjUzIDE2MC41NiA1MjQuMTMgMTYwLjU2IDUxMy4wOSAxNjcuN0M0OTguMzcgMTY3LjcgNDg3LjMzIDE4MS4zIDQ4Ny4zMyAyMDBMNDI2LjY3IDIwMEw0MjYuNjcgMTQ2QzQwNy45NyAxNDYgMzk0LjM3IDEzNC45NiAzOTQuMzcgMTIwLjI0QzM4Ny4yMyAxMDkuMiAzODcuMjMgOTAuOCAzOTQuMzcgNzkuNzZDMzk0LjM3IDY1LjA0IDQwNy45NyA1NCA0MjYuNjcgNTRMNDI2LjY3IDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjk2Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTMzLjMzIDEwMCkgc2NhbGUoMSkiPjxyZWN0IHg9Ii0xMiIgeT0iLTQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxOCIgcng9IjUiIGZpbGw9IiM3RTk4QjIiLz48cGF0aCBkPSJNLTYuNSAtNCB2LTMuNSBhNi41IDYuNSAwIDAgMSAxMyAwIHYzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdFOThCMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjAiIGN5PSI1IiByPSIyLjgiIGZpbGw9IiNFOEYxRjgiLz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMS0xKSI+PHJlY3QgeD0iMTc5LjMzIiB5PSIxNjYiIHdpZHRoPSIyODEuMzMiIGhlaWdodD0iMjY4IiBmaWxsPSJ1cmwoI3BhLWZyb3N0KSIvPjx1c2UgeGxpbms6aHJlZj0iI2FydCIgb3BhY2l0eT0iLjE2Ii8+PHJlY3QgeD0iMTc5LjMzIiB5PSIxNjYiIHdpZHRoPSIyODEuMzMiIGhlaWdodD0iMjY4IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIuMTgiLz48L2c+PHBhdGggZD0iTTIxMy4zMyAyMDBMMjc0IDIwMEMyNzQgMjE4LjcgMjg1LjA0IDIzMi4zIDI5OS43NiAyMzIuM0MzMTAuOCAyMzkuNDQgMzI5LjIgMjM5LjQ0IDM0MC4yNCAyMzIuM0MzNTQuOTYgMjMyLjMgMzY2IDIxOC43IDM2NiAyMDBMNDI2LjY3IDIwMEw0MjYuNjcgMjU0QzQ0NS4zNyAyNTQgNDU4Ljk3IDI2NS4wNCA0NTguOTcgMjc5Ljc2QzQ2Ni4xMSAyOTAuOCA0NjYuMTEgMzA5LjIgNDU4Ljk3IDMyMC4yNEM0NTguOTcgMzM0Ljk2IDQ0NS4zNyAzNDYgNDI2LjY3IDM0Nkw0MjYuNjcgNDAwTDIxMy4zMyA0MDBMMjEzLjMzIDM0NkMxOTQuNjMgMzQ2IDE4MS4wMyAzMzQuOTYgMTgxLjAzIDMyMC4yNEMxNzMuODkgMzA5LjIgMTczLjg5IDI5MC44IDE4MS4wMyAyNzkuNzZDMTgxLjAzIDI2NS4wNCAxOTQuNjMgMjU0IDIxMy4zMyAyNTRMMjEzLjMzIDIwMFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuOTYiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMjAgMzAwKSBzY2FsZSgxKSI+PHJlY3QgeD0iLTEyIiB5PSItNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE4IiByeD0iNSIgZmlsbD0iIzdFOThCMiIvPjxwYXRoIGQ9Ik0tNi41IC00IHYtMy41IGE2LjUgNi41IDAgMCAxIDEzIDAgdjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0U5OEIyIiBzdHJva2Utd2lkdGg9IjMuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMCIgY3k9IjUiIHI9IjIuOCIgZmlsbD0iI0U4RjFGOCIvPjwvZz48ZyBjbGlwLXBhdGg9InVybCgjcGEtY3AyLTEpIj48cmVjdCB4PSIzOTIuNjciIHk9IjE2NiIgd2lkdGg9IjI4MS4zMyIgaGVpZ2h0PSIyNjgiIGZpbGw9InVybCgjcGEtZnJvc3QpIi8+PHVzZSB4bGluazpocmVmPSIjYXJ0IiBvcGFjaXR5PSIuMTYiLz48cmVjdCB4PSIzOTIuNjciIHk9IjE2NiIgd2lkdGg9IjI4MS4zMyIgaGVpZ2h0PSIyNjgiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9Ii4xOCIvPjwvZz48cGF0aCBkPSJNNDI2LjY3IDIwMEw0ODcuMzMgMjAwQzQ4Ny4zMyAxODEuMyA0OTguMzcgMTY3LjcgNTEzLjA5IDE2Ny43QzUyNC4xMyAxNjAuNTYgNTQyLjUzIDE2MC41NiA1NTMuNTcgMTY3LjdDNTY4LjI5IDE2Ny43IDU3OS4zMyAxODEuMyA1NzkuMzMgMjAwTDY0MCAyMDBMNjQwIDQwMEw0MjYuNjcgNDAwTDQyNi42NyAzNDZDNDQ1LjM3IDM0NiA0NTguOTcgMzM0Ljk2IDQ1OC45NyAzMjAuMjRDNDY2LjExIDMwOS4yIDQ2Ni4xMSAyOTAuOCA0NTguOTcgMjc5Ljc2QzQ1OC45NyAyNjUuMDQgNDQ1LjM3IDI1NCA0MjYuNjcgMjU0TDQyNi42NyAyMDBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjk2Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTMzLjMzIDMwMCkgc2NhbGUoMSkiPjxyZWN0IHg9Ii0xMiIgeT0iLTQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxOCIgcng9IjUiIGZpbGw9IiM3RTk4QjIiLz48cGF0aCBkPSJNLTYuNSAtNCB2LTMuNSBhNi41IDYuNSAwIDAgMSAxMyAwIHYzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdFOThCMiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjAiIGN5PSI1IiByPSIyLjgiIGZpbGw9IiNFOEYxRjgiLz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoI3BhLWNwMC0wKSI+PHVzZSB4bGluazpocmVmPSIjYXJ0Ii8+PC9nPjxwYXRoIGQ9Ik0wIDBMMjEzLjMzIDBMMjEzLjMzIDU0QzIzMi4wMyA1NCAyNDUuNjMgNjUuMDQgMjQ1LjYzIDc5Ljc2QzI1Mi43NyA5MC44IDI1Mi43NyAxMDkuMiAyNDUuNjMgMTIwLjI0QzI0NS42MyAxMzQuOTYgMjMyLjAzIDE0NiAyMTMuMzMgMTQ2TDIxMy4zMyAyMDBMMTUyLjY3IDIwMEMxNTIuNjcgMTgxLjMgMTQxLjYzIDE2Ny43IDEyNi45MSAxNjcuN0MxMTUuODcgMTYwLjU2IDk3LjQ3IDE2MC41NiA4Ni40MyAxNjcuN0M3MS43MSAxNjcuNyA2MC42NyAxODEuMyA2MC42NyAyMDBMMCAyMDBMMCAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjxnIGNsaXAtcGF0aD0idXJsKCNwYS1jcDAtMSkiPjx1c2UgeGxpbms6aHJlZj0iI2FydCIvPjwvZz48cGF0aCBkPSJNMCAyMDBMNjAuNjcgMjAwQzYwLjY3IDE4MS4zIDcxLjcxIDE2Ny43IDg2LjQzIDE2Ny43Qzk3LjQ3IDE2MC41NiAxMTUuODcgMTYwLjU2IDEyNi45MSAxNjcuN0MxNDEuNjMgMTY3LjcgMTUyLjY3IDE4MS4zIDE1Mi42NyAyMDBMMjEzLjMzIDIwMEwyMTMuMzMgMjU0QzE5NC42MyAyNTQgMTgxLjAzIDI2NS4wNCAxODEuMDMgMjc5Ljc2QzE3My44OSAyOTAuOCAxNzMuODkgMzA5LjIgMTgxLjAzIDMyMC4yNEMxODEuMDMgMzM0Ljk2IDE5NC42MyAzNDYgMjEzLjMzIDM0NkwyMTMuMzMgNDAwTDAgNDAwTDAgMjAwWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiIvPjwvc3ZnPg==')"></div></div><div class="pz-progress-row"><div class="pz-progress-bar"><div class="pz-progress-fill" style="width:33%;background:#CE82FF"></div></div><span class="pz-progress-text">2/6 块</span></div><div class="pz-cols"><div class="pz-col on"><div class="pz-col-icon" style="background:#CE82FF">✓</div><div class="pz-col-name">字符串的拼接：名字的组成</div><div class="pz-col-sub">+2 碎片</div></div><div class="pz-col next"><div class="pz-col-icon" style="">2</div><div class="pz-col-name">字符转换</div><div class="pz-col-sub">待解锁</div></div><div class="pz-col"><div class="pz-col-icon" style="">3</div><div class="pz-col-name">字符串查找与替换</div><div class="pz-col-sub">待解锁</div></div></div><div class="pz-foot"><div class="pz-foot-note">还差 4 块碎片</div><div class="pz-btn" style="background:#CE82FF;color:#FFFFFF">去第 2 关 ›</div></div></div></div>
+        <div class="pz-tip">拼图碎片跟着章节关卡走：首次通关本章每一关，对应列的拼图碎片自动到账。</div>
+        <div class="pz-back">返回学习首页</div>
+      </div>
+    </div>
+    <div class="phone-cap">拼图页：按章节展示专属拼图，未解锁蒙薄雾</div>
+  </div>
+
+  <div class="side">
+    <h2>其他入口预览</h2>
+    <div class="side-card">
+      <div class="side-label">我的页 · 拼图入口</div>
+      <div class="pze-card" style="margin-top:0">
+        <div class="pze-icon">🧩</div>
+        <div class="pze-main">
+          <div class="pze-title">章节拼图</div>
+          <div class="pze-sub">已集齐 14/22 块碎片 · 1/3 幅已拼好</div>
+        </div>
+        <div class="pze-btn">去拼图 ›</div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="side-label">结算页 · 首次通关奖励</div>
+      <div class="puzzle-gain" style="animation:none;margin-top:0">
+        <span class="pg-emoji">🧩</span>
+        <div class="pg-main">
+          <div class="pg-line"><span class="pg-plus">+2</span><span class="pg-label">拼图碎片</span></div>
+          <div class="pg-note">CH1-Python基础 · 已收集 4/8 块碎片</div>
+        </div>
+        <div class="pg-go">去拼图 ›</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
