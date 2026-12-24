@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "notes": "CSV 待支持清单对应的新题库可视化代码；stem 为 seed_programming_b 的原始题干。",
+  "entries": [
+    {
+      "csv_id": "223",
+      "stem": "补全代码，把键 '算' 的值设为 'suan'：\ndic[______] = 'suan'",
+      "code": "dic = {'加': 'jia'}\ndic['算'] = 'suan'\nprint(dic)\nprint(dic['算'])",
+      "executable": true,
+      "expected_output": "{'加': 'jia', '算': 'suan'}\nsuan",
+      "priority": "P0",
+      "need": "字典字面量/下标读写/方法",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "227",
+      "stem": "补全代码，安全地取出键 name 的值：\ninfo = {'name': '小明'}\nprint(info.___('name'))",
+      "code": "info = {'name': '小明'}\nprint(info.get('name'))\nprint(info.get('age'))",
+      "executable": true,
+      "expected_output": "小明\nNone",
+      "priority": "P0",
+      "need": "字典字面量/下标读写/方法",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "228",
+      "stem": "阅读代码，输出是 ______：\nd = {'a': 1}\nd['b'] = 2\nprint(len(d))",
+      "code": "d = {'a': 1}\nd['b'] = 2\nprint(len(d))",
+      "executable": true,
+      "expected_output": "2",
+      "priority": "P0",
+      "need": "字典字面量/下标读写/方法",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "229",
+      "stem": "for name, college in student_dict.items() 中，items() 每次返回 ______ 和值组成的键值对。",
+      "code": "student_dict = {'小明': '计算机', '小红': '软件'}\nfor name, college in student_dict.items():\n    print(name, college)",
+      "executable": true,
+      "expected_output": "小明 计算机\n小红 软件",
+      "priority": "P0",
+      "need": "字典字面量/下标读写/方法",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "233",
+      "stem": "grades = {'张三': [98, 87, 94]}，取张三的第一门成绩应写？",
+      "code": "grades = {'张三': [98, 87, 94]}\nprint(grades['张三'][0])",
+      "executable": true,
+      "expected_output": "98",
+      "priority": "P0",
+      "need": "字典字面量/下标读写/方法",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "237",
+      "stem": "阅读代码，输出是 ______：\ngrades = {'张三': [90, 80]}\nprint(sum(grades['张三']) / 2)",
+      "code": "grades = {'张三': [90, 80]}\nprint(sum(grades['张三']) / 2)",
+      "executable": true,
+      "expected_output": "85.0",
+      "priority": "P0",
+      "need": "字典字面量/下标读写/方法",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "231",
+      "stem": "补全代码，用集合统计字典中不重复的值：\nprint(set(student_dict.______()))",
+      "code": "student_dict = {'小明': 90, '小红': 90, '小刚': 85}\nprint(len(set(student_dict.values())))",
+      "executable": true,
+      "expected_output": "2",
+      "priority": "P0",
+      "need": "集合 set",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "240",
+      "stem": "set([0, 1, 2, 3, 0, 1, 2, 3, 7, 8]) 的结果是？",
+      "code": "print(set([0, 1, 2, 3, 0, 1, 2, 3, 7, 8]))",
+      "executable": true,
+      "expected_output": "{0, 1, 2, 3, 7, 8}",
+      "priority": "P0",
+      "need": "集合 set",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "247",
+      "stem": "阅读代码，输出是 ______：\nprint(len(set([1, 2, 2, 3])))",
+      "code": "print(len(set([1, 2, 2, 3])))",
+      "executable": true,
+      "expected_output": "3",
+      "priority": "P0",
+      "need": "集合 set",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "181",
+      "stem": "补全代码，定义只包含一个元素 3 的元组：\na = (3___)",
+      "code": "a = (3,)\nprint(a)\nprint(len(a))",
+      "executable": true,
+      "expected_output": "(3,)\n1",
+      "priority": "P0",
+      "need": "元组与多变量赋值",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "117",
+      "stem": "执行 x, y, z = 1, 2, 3 后，x + z 等于多少？",
+      "code": "x, y, z = 1, 2, 3\nprint(x + z)",
+      "executable": true,
+      "expected_output": "4",
+      "priority": "P0",
+      "need": "元组与多变量赋值",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "118",
+      "stem": "执行 x, y = 1, 2, 3 会引发 ValueError，因为变量个数与值的个数不一致。",
+      "code": "x, y = 1, 2\nprint('数量一致:', x, y)\n# x, y = 1, 2, 3 会抛 ValueError: too many values to unpack",
+      "executable": true,
+      "expected_output": "数量一致: 1 2",
+      "priority": "P0",
+      "need": "元组与多变量赋值",
+      "question_type": "true_false"
+    },
+    {
+      "csv_id": "185",
+      "stem": "zip(a, b) 的作用是？",
+      "code": "a = [1, 2, 3]\nb = [4, 5, 6]\nprint(list(zip(a, b)))",
+      "executable": true,
+      "expected_output": "[(1, 4), (2, 5), (3, 6)]",
+      "priority": "P0",
+      "need": "zip / enumerate",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "186",
+      "stem": "enumerate(['a', 'b']) 每次迭代得到的是 ______ 和元素组成的元组。",
+      "code": "for i, x in enumerate(['a', 'b']):\n    print(i, x)",
+      "executable": true,
+      "expected_output": "0 a\n1 b",
+      "priority": "P0",
+      "need": "zip / enumerate",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "226",
+      "stem": "使用 dict(zip(keys, values)) 可以把两个列表按 ______ 关系组成字典。",
+      "code": "keys = ['name', 'age']\nvalues = ['小明', 18]\nprint(dict(zip(keys, values)))",
+      "executable": true,
+      "expected_output": "{'name': '小明', 'age': 18}",
+      "priority": "P0",
+      "need": "zip / enumerate",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "195",
+      "stem": "fruits = ['Apple', 'Banana', 'Cherry']，'Banana' in fruits 与 'Orange' in fruits 的结果是？",
+      "code": "fruits = ['Apple', 'Banana', 'Cherry']\nprint('Banana' in fruits, 'Orange' in fruits)",
+      "executable": true,
+      "expected_output": "True False",
+      "priority": "P0",
+      "need": "in 运算符 / 三元表达式",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "192",
+      "stem": "a = 10、b = 20，表达式 a if a > b else b 的结果是？",
+      "code": "a = 10\nb = 20\nresult = a if a > b else b\nprint(result)",
+      "executable": true,
+      "expected_output": "20",
+      "priority": "P0",
+      "need": "in 运算符 / 三元表达式",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "167",
+      "stem": "补全代码，用列表推导式生成 [1, 4, 9]：\nprint([x ** 2 for x in range(1, ______)])",
+      "code": "print([x ** 2 for x in range(1, 4)])",
+      "executable": true,
+      "expected_output": "[1, 4, 9]",
+      "priority": "P1",
+      "need": "列表/字典推导式",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "204",
+      "stem": "列表推导式 [x ** 2 for x in range(1, 5)] 的结果是？",
+      "code": "print([x ** 2 for x in range(1, 5)])",
+      "executable": true,
+      "expected_output": "[1, 4, 9, 16]",
+      "priority": "P1",
+      "need": "列表/字典推导式",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "208",
+      "stem": "带 if 的推导式 [i for i in range(1, 11) if i % 2 == 0] 结果是？",
+      "code": "print([i for i in range(1, 11) if i % 2 == 0])",
+      "executable": true,
+      "expected_output": "[2, 4, 6, 8, 10]",
+      "priority": "P1",
+      "need": "列表/字典推导式",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "271",
+      "stem": "下列哪个表达式与 [x ** 2 for x in range(1, 11)] 等价？",
+      "code": "squares = [x ** 2 for x in range(1, 11)]\nmapped = list(map(lambda x: x ** 2, range(1, 11)))\nprint(squares)\nprint(squares == mapped)",
+      "executable": true,
+      "expected_output": "[1, 4, 9, 16, 25, 36, 49, 64, 81, 100]\nTrue",
+      "priority": "P1",
+      "need": "列表/字典推导式",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "234",
+      "stem": "字典解析 {number: name for name, number in month.items()} 的作用是？",
+      "code": "month = {'Jan': 1, 'Feb': 2, 'Mar': 3}\nswapped = {number: name for name, number in month.items()}\nprint(swapped)",
+      "executable": true,
+      "expected_output": "{1: 'Jan', 2: 'Feb', 3: 'Mar'}",
+      "priority": "P1",
+      "need": "列表/字典推导式",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "250",
+      "stem": "def greet_user(username): 中，username 是？",
+      "code": "# username 是形参；调用时的 'Alice' 是实参\ndef greet_user(username):\n    print('Hello,', username)\n\ngreet_user('Alice')",
+      "executable": true,
+      "expected_output": "Hello, Alice",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "257",
+      "stem": "阅读代码，输出是 ______：\ndef add(a, b=2):\n    return a + b\nprint(add(3))",
+      "code": "def add(a, b=2):\n    return a + b\n\nprint(add(3))",
+      "executable": true,
+      "expected_output": "5",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "260",
+      "stem": "定义 def describe_pet(name, atype='鹦鹉') 后，describe_pet('好客') 的结果是？",
+      "code": "def describe_pet(name, atype='鹦鹉'):\n    print(name, atype)\n\ndescribe_pet('好客')",
+      "executable": true,
+      "expected_output": "好客 鹦鹉",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "263",
+      "stem": "def describe_pet(*atype): 中，atype 在函数内是 ______。",
+      "code": "def describe_pet(*atype):\n    print(atype)\n    print(len(atype))\n\ndescribe_pet('鹦鹉', '小狗')",
+      "executable": true,
+      "expected_output": "('鹦鹉', '小狗')\n2",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "264",
+      "stem": "def describe_pet(**animals): 中，animals 在函数内是？",
+      "code": "def describe_pet(**animals):\n    print(animals)\n\ndescribe_pet(name='鹦鹉', atype='好客')",
+      "executable": true,
+      "expected_output": "{'name': '鹦鹉', 'atype': '好客'}",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "266",
+      "stem": "补全代码，让参数 b 的默认值为 2：\ndef add(a, ______):\n    return a + b",
+      "code": "def add(a, b=2):\n    return a + b\n\nprint(add(3))\nprint(add(3, 4))",
+      "executable": true,
+      "expected_output": "5\n7",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "289",
+      "stem": "def add_licheng(self, addn): self.licheng += addn 的作用是？",
+      "code": "class Car:\n    def __init__(self):\n        self.licheng = 100\n\n    def add_licheng(self, addn):\n        self.licheng += addn\n\ncar = Car()\ncar.add_licheng(50)\nprint(car.licheng)",
+      "executable": true,
+      "expected_output": "150",
+      "priority": "P1",
+      "need": "def / return / 参数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "267",
+      "stem": "lambda 表达式用来定义 ______ 函数。",
+      "code": "square = lambda x: x * x\nprint(square(4))",
+      "executable": true,
+      "expected_output": "16",
+      "priority": "P1",
+      "need": "lambda / 高阶函数",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "268",
+      "stem": "add = lambda a, b: a + b，add(1, 2) 的结果是？",
+      "code": "add = lambda a, b: a + b\nprint(add(1, 2))",
+      "executable": true,
+      "expected_output": "3",
+      "priority": "P1",
+      "need": "lambda / 高阶函数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "269",
+      "stem": "map(lambda x: x ** 2, range(1, 6)) 转成列表后是？",
+      "code": "print(list(map(lambda x: x ** 2, range(1, 6))))",
+      "executable": true,
+      "expected_output": "[1, 4, 9, 16, 25]",
+      "priority": "P1",
+      "need": "lambda / 高阶函数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "270",
+      "stem": "filter(lambda x: x % 2 != 0, range(1, 11)) 转成列表后是？",
+      "code": "print(list(filter(lambda x: x % 2 != 0, range(1, 11))))",
+      "executable": true,
+      "expected_output": "[1, 3, 5, 7, 9]",
+      "priority": "P1",
+      "need": "lambda / 高阶函数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "276",
+      "stem": "阅读代码，sorted 的结果是什么？\nprint(sorted(['bb', 'a', 'ccc'], key=lambda s: len(s)))",
+      "code": "print(sorted(['bb', 'a', 'ccc'], key=lambda s: len(s)))",
+      "executable": true,
+      "expected_output": "['a', 'bb', 'ccc']",
+      "priority": "P1",
+      "need": "lambda / 高阶函数",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "151",
+      "stem": "补全代码，只导入 sqrt 并直接调用：\nfrom math import ___\nprint(sqrt(9))",
+      "code": "from math import sqrt\nprint(sqrt(9))",
+      "executable": true,
+      "expected_output": "3.0",
+      "priority": "P1",
+      "need": "import 扩展",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "152",
+      "stem": "random.randint(1, 6) 的含义是？",
+      "code": "import random\n\nrandom.seed(1)\nroll = random.randint(1, 6)\nprint(roll)\nprint(roll >= 1 and roll <= 6)",
+      "executable": true,
+      "expected_output": "2\nTrue",
+      "priority": "P1",
+      "need": "import 扩展",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "273",
+      "stem": "from pets import describe_pet as dp 中，as 的作用是给导入对象起 ______。",
+      "code": "from math import sqrt as dp\nprint(dp(9))",
+      "executable": true,
+      "expected_output": "3.0",
+      "priority": "P1",
+      "need": "import 扩展",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "303",
+      "stem": "import car 之后创建对象，正确写法是？",
+      "code": "import random\n\nrng = random.Random(1)  # 类比 car.Car('比亚迪')：模块名.类名(...)\nprint(rng.randint(1, 6))",
+      "executable": true,
+      "expected_output": "2",
+      "priority": "P1",
+      "need": "import 扩展",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "285",
+      "stem": "补全代码，用 Car 类初始化品牌属性：\nclass Car:\n    def ___(self, brand):\n        self.brand = brand",
+      "code": "class Car:\n    def __init__(self, brand):\n        self.brand = brand\n        print('初始化完成')\n\nc = Car('比亚迪')\nprint(c.brand)",
+      "executable": true,
+      "expected_output": "初始化完成\n比亚迪",
+      "priority": "P2",
+      "need": "类与继承",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "286",
+      "stem": "阅读代码，输出是什么？\nclass Car:\n    def __init__(self, brand):\n        self.brand = brand\nc = Car('比亚迪')\nprint(c.brand)",
+      "code": "class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\nc = Car('比亚迪')\nprint(c.brand)",
+      "executable": true,
+      "expected_output": "比亚迪",
+      "priority": "P2",
+      "need": "类与继承",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "296",
+      "stem": "阅读代码，输出是什么？\nclass A:\n    price = 100\n    def __init__(self):\n        self.price = 200\na = A()\nprint(a.price, A.price)",
+      "code": "class A:\n    price = 100\n    def __init__(self):\n        self.price = 200\n\na = A()\nprint(a.price, A.price)",
+      "executable": true,
+      "expected_output": "200 100",
+      "priority": "P2",
+      "need": "类与继承",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "297",
+      "stem": "class ElectricCar(Car): 表示 ElectricCar 继承 ______ 类。",
+      "code": "class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\nclass ElectricCar(Car):\n    pass\n\ne = ElectricCar('比亚迪')\nprint(e.brand)",
+      "executable": true,
+      "expected_output": "比亚迪",
+      "priority": "P2",
+      "need": "类与继承",
+      "question_type": "fill_blank"
+    },
+    {
+      "csv_id": "298",
+      "stem": "补全代码，在子类中调用父类初始化：\nclass ElectricCar(Car):\n    def __init__(self, brand):\n        ______.__init__(brand)",
+      "code": "class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\nclass ElectricCar(Car):\n    def __init__(self, brand):\n        super().__init__(brand)\n\ne = ElectricCar('比亚迪')\nprint(e.brand)",
+      "executable": true,
+      "expected_output": "比亚迪",
+      "priority": "P2",
+      "need": "类与继承",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "306",
+      "stem": "阅读代码，输出顺序是什么？\nclass Car:\n    def run(self):\n        print('car')\nclass E(Car):\n    def run(self):\n        super().run()\n        print('ev')\nE().run()",
+      "code": "class Car:\n    def run(self):\n        print('car')\n\nclass E(Car):\n    def run(self):\n        super().run()\n        print('ev')\n\nE().run()",
+      "executable": true,
+      "expected_output": "car\nev",
+      "priority": "P2",
+      "need": "类与继承",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "333",
+      "stem": "读取数据后建议先 df_raw = pd.read_csv(...)，再 df = df_raw.copy()，原因是？",
+      "code": "# @visual-readonly\nimport pandas as pd\n\ndf_raw = pd.DataFrame({'name': ['小明', '小红'], 'score': [90, 85]})\ndf = df_raw.copy()\ndf.loc[0, 'score'] = 100\nprint(df_raw.loc[0, 'score'], df.loc[0, 'score'])",
+      "executable": false,
+      "expected_output": "90 100",
+      "priority": "P3",
+      "need": "pandas",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "334",
+      "stem": "补全代码，读取 CSV 并查看前 5 行：\nimport pandas as pd\ndf = pd.___('data.csv')\nprint(df.head())",
+      "code": "# @visual-readonly\nimport pandas as pd\nfrom io import StringIO\n\ncsv_text = \"name,score\\n小明,90\\n小红,85\\n小刚,78\\n小美,92\\n小强,88\"\ndf = pd.read_csv(StringIO(csv_text))\nprint(df.head())",
+      "executable": false,
+      "expected_output": "  name  score\n0   小明     90\n1   小红     85\n2   小刚     78\n3   小美     92\n4   小强     88",
+      "priority": "P3",
+      "need": "pandas",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "335",
+      "stem": "阅读代码，df.shape 的输出是什么？\nimport pandas as pd\ndf = pd.DataFrame({'a': [1, 2]})\nprint(df.shape)",
+      "code": "# @visual-readonly\nimport pandas as pd\n\ndf = pd.DataFrame({'a': [1, 2]})\nprint(df.shape)",
+      "executable": false,
+      "expected_output": "(2, 1)",
+      "priority": "P3",
+      "need": "pandas",
+      "question_type": "single_choice"
+    },
+    {
+      "csv_id": "340",
+      "stem": "补全代码，把 Gender 转成独热编码：\npd.______(df, columns=['Gender'])",
+      "code": "# @visual-readonly\nimport pandas as pd\n\ndf = pd.DataFrame({'Gender': ['M', 'F', 'M']})\nencoded = pd.get_dummies(df, columns=['Gender'], dtype=int)\nprint(encoded)",
+      "executable": false,
+      "expected_output": "   Gender_F  Gender_M\n0         0         1\n1         1         0\n2         0         1",
+      "priority": "P3",
+      "need": "pandas",
+      "question_type": "code_fill"
+    },
+    {
+      "csv_id": "344",
+      "stem": "补全代码，用 0 填充缺失值：\ndf = df.___(0)",
+      "code": "# @visual-readonly\nimport pandas as pd\n\ndf = pd.DataFrame({'score': [90, None, 80]})\ndf = df.fillna(0)\nprint(df)",
+      "executable": false,
+      "expected_output": "   score\n0   90.0\n1    0.0\n2   80.0",
+      "priority": "P3",
+      "need": "pandas",
+      "question_type": "code_fill"
+    }
+  ]
+}

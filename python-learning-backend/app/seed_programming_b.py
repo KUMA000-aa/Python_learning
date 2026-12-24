@@ -13,9 +13,9 @@
 1. 章节结构固定为课件九章，不新增章节；
 2. 幂等：按「课程标题 → 单元标题 → 关卡标题 → 题干」逐层补齐，重复执行不重复插入；
 3. 题型沿用现有约定：single_choice / true_false / fill_blank / code_fill；
-4. 带 code 的题目可在小程序内逐行演示；只使用前端本地解释器支持的语法
-   （变量、判断、循环、列表、字符串、内置函数），不写 def/class/字典/集合，
-   避免动画课堂报“不支持的语法”。
+4. 带 code 的题目可在小程序内逐行演示；代码需使用前端本地解释器支持的语法。
+   新题库的可视化代码由 app.program_visual_codes 在 seed 末尾补齐
+   （旧题库 64 题 + CSV 待支持清单 49 题，pandas 题只读展示）。
 
 运行：python -m app.seed_programming_b
 """
@@ -28,6 +28,7 @@ from app.models.course import Course, Level, Unit
 from app.models.progress import UserProgress
 from app.models.puzzle import UserPuzzle, UserPuzzlePiece
 from app.models.question import Question
+from app.program_visual_codes import apply_program_visual_codes
 from app.seed import COURSE as EDUCODER_COURSE, UNITS as EDUCODER_UNITS
 
 COURSE_TITLE = "程序设计基础B · 课程同步题库"
@@ -2833,6 +2834,7 @@ def seed(rebuild=False):
         db.flush()
         merged = _merge_educoder(db, course)
         removed = _drop_educoder_course(db)
+        visuals = apply_program_visual_codes(db)
 
         db.commit()
         total_q = db.query(Question).join(Level).join(Unit).filter(Unit.course_id == course.id).count()
@@ -2849,7 +2851,15 @@ def seed(rebuild=False):
                     title=EDUCODER_COURSE["title"], **removed
                 )
             )
-        if any(stats.values()) or merged or removed:
+        if visuals["updated"]:
+            print(
+                "可视化代码补齐：{updated} 题（CSV {from_csv} / 旧题库 {from_old} / 只读 {readonly}）".format(
+                    **visuals
+                )
+            )
+        if visuals["missing"]:
+            print(f"仍缺少可视化代码：{visuals['missing']} 题")
+        if any(stats.values()) or merged or removed or visuals["updated"]:
             print(
                 f"本次新增：单元 {stats['unit']}、关卡 {stats['level']}、题目 {stats['question']}"
             )

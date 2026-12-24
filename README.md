@@ -17,25 +17,29 @@
 - 升级旧库执行 `python -m app.seed_programming_b --rebuild`：该课程题目会重建，答题记录随之清空，关卡 id 与闯关进度保留；执行前建议先备份 `app.db`。
 
 
-## 本次基于共享仓库的更新
+## 本次更新 · 九章题库与可视化同步
 
-共享仓库原版已有闯关海图、章节拼图、金币/商店、任务、徽章、称号等；本次在此基础上保留这些功能，并新增以下内容。
+共享仓库 1.5.0 已更新为 9 章 26 关 327 题。本次保留原版的闯关海图、章节拼图、金币商店、任务、徽章、称号等功能，并把可视化同步到新题库。
 
-### 全题库代码可视化
-- 原有头歌课程 **3 章 11 关 69 题**全部补齐逐行演示代码；加上新手村 **1 个单元 14 关 28 题**，当前题库共 **25 关 97 题，全部带 `code`**。
-- 每道题都有本地代码实验室：支持单步、播放、重置；同步显示当前行、变量值、变量颜色与变化轨迹、循环轮次、分支条件和 `print` 输出。执行全程在小程序本地完成，不依赖远端 Python，也不使用 `eval`。
-- 每题附「小P课堂」三条提示，并可在代码面板右上角打开极简全屏「小P动画课堂」，由小P机器人把变量、循环和分支变化演示出来。
-- 选择题的答案区悬浮在屏幕底部，作答时不需要把代码和动画滚出视野；选项可拖进答案槽，也可直接点选。填空题同样使用底部悬浮答案区；多选和代码补全仍在页面内作答。
+### 题库与可视化覆盖
+- 九章题库 327 题中，157 题带逐行演示代码：新题库原有 44 道自带代码的题目、旧版 69 题中仍被新题库保留的 64 道题（按题干恢复旧代码）、以及《程序设计基础B-解释器待支持清单.csv》列出的 49 道题（已补齐）。
+- 5 道 pandas 题使用只读展示（代码首行 `# @visual-readonly`，只展示不执行）；其余 170 道纯概念题不显示代码面板。
+- 新手村 1 个单元 14 关 28 题全部带代码。当前全库共 2 门课程 40 关 355 题，其中 185 题带代码。
+- 每道带代码的题仍有本地代码实验室：单步、播放、重置；当前行、变量值、变量颜色与变化轨迹、循环轮次、分支条件和 `print` 输出。执行全程在小程序本地完成，不依赖远端 Python，也不使用 `eval`。
+- **运行输出默认折叠**：作答前不会直接显示 `print` 结果；点击「运行输出」区域可展开查看，print 步骤的“屏幕输出”提示也在展开后才显示。
+- 选择题、判断题、填空题的答案区悬浮在屏幕底部，作答时不需要把代码和动画滚出视野；选项可拖进答案槽，也可直接点选。多选和代码补全仍在页面内作答。
+- 每题附「小P课堂」提示，并可打开极简全屏「小P动画课堂」，由小P机器人演示变量、循环和分支。
 
-### 题库与数据
-- **新手村**整合为 1 个单元「新手村」：变量和输出 / 运算与更新 / for 循环 / while 条件 / 分支与跳出，以及 5 个动画后进阶关：比较大小 / 字符串会说话 / 列表小火车 / 累加小能手 / 逻辑大挑战，再加 4 个循环综合关：列表筛选 / while 累加 / 循环嵌套 / 中途退出。
-- 原有 3 章 11 关 69 题保留不动；新手村是新追加的单元，原有题目、关卡 id 和答题进度不重排。
-- 后端新增 `Question.code` 字段与自动迁移；新增 `app/visual_codes.py` 为原 69 题提供演示代码、`app/seed_visual_codes.py` 幂等补齐旧库；`app/seed_beginner.py` 幂等新增/迁移新手村。升级旧库执行 `python -m app.seed_beginner` 与 `python -m app.seed_visual_codes` 即可。
-- 新增前端本地解释器与演示模块：`utils/pyviz.js`、`utils/code-view.js`、`utils/story-view.js`、`utils/lab-tutorials.js`，以及答题页的 `pages/level/lab.wxss`。
+### 实现与迁移
+- 解释器升级到 1.2.0：新增字典/集合/元组、解包赋值、`in`/`not in`、三元表达式、推导式、函数/递归、lambda/高阶函数、类/继承、`math`/`random`/`keyword` 导入与 `as` 等，以支撑新题库代码。
+- 新增 `app/program_visual_codes.py` 和新题库代码映射 `app/program_visual_codes_entries.json`；`app/seed_programming_b.py` 导入 327 题后会自动补齐可视化，只补 `code` 为空的题。
+- 升级已有库执行 `python -m app.seed_programming_b --rebuild`（会重建九章题库并自动补齐可视化，建议先备份 `app.db`）；新手村用 `python -m app.seed_beginner`。
+- 旧版 `app/visual_codes.py`、`app/seed_visual_codes.py` 继续保留给旧 3 章题库使用。
+- 新增前端检查脚本：`scripts/test-program-bank.js`（新题库 49 条 CSV 代码验收）和 `scripts/test-pyviz-features.js`（解释器能力回归）。
 
 ### 兼容与验证
-- 共享仓库原版的章节拼图、拼图奖励、金币、商店、任务、排行榜等功能均保留；只新增代码可视化相关功能和必要数据迁移。
-- 前端 Node 测试全部通过（代码可视化、拖拽答题、悬浮答案区、动画课堂提示、拼图、皮肤、任务等）；后端新库建表、种子数据、题目接口均通过验证，合计 25 关 97 题且 97 题带演示代码。
+- 共享仓库原版的章节拼图、拼图奖励、金币、商店、任务、排行榜等功能均保留。
+- 前端 Node 测试（代码可视化、拖拽、悬浮答案区、动画课堂、解释器能力、新题库代码、拼图、皮肤、任务等）通过；数据库迁移后为 2 门课程、40 关、355 题，185 条 `code` 中 180 条可执行代码全部无报错，5 条 pandas 只读跳过。
 
 ---
 
@@ -50,7 +54,7 @@ Python-learning/
 │   ├── utils/                 # request / auth / config / skin / audio / combo-copy / summary / island-map / level-trail / level-chain / puzzle-art
 │   │                          # + code-view / pyviz / story-view / lab-tutorials（逐行执行与动画课堂）
 │   ├── assets/audio/          # 答题音效（连击音高递增）
-│   ├── scripts/               # Node 冒烟测试与预览页生成（check-wxss / test-island-map / test-puzzle / test-tasks-page …）
+│   ├── scripts/               # Node 测试与预览页生成（check-wxss / test-code-view / test-pyviz-features / test-program-bank / test-lab-drag / test-lab-dock …）
 │   ├── island-preview.html    # 闯关海图预览（scripts/build-island-preview.js 产出）
 │   └── puzzle-preview.html    # 章节拼图预览（scripts/build-puzzle-preview.js 产出）
 │
@@ -62,10 +66,13 @@ Python-learning/
     │   ├── routers/           # auth / courses / levels / answers / progress / profile / leaderboard / shop / tasks / achievements / titles / puzzles
     │   ├── schemas/           # Pydantic 出入参
     │   ├── init_db.py         # 建表 + 轻量迁移（幂等）
-    │   ├── seed.py            # 题库数据（CH1/CH2/CH4，共 69 题；写入后自动补齐代码演示）
+    │   ├── seed.py            # 旧版 3 章题库（69 题），供合并与兼容旧库
+    │   ├── seed_programming_b.py # 九章 327 题题库（含合并旧题与自动补齐可视化）
     │   ├── seed_beginner.py   # 零基础代码实验室（新手村 1 单元 14 关 28 题，只追加不覆盖）
-    │   ├── visual_codes.py    # 原 69 题的可视化演示代码映射
-    │   ├── seed_visual_codes.py # 给已有库幂等补齐主课程 code（不清空进度）
+    │   ├── visual_codes.py    # 旧版 69 题的可视化演示代码映射
+    │   ├── program_visual_codes.py # 新题库可视化映射：49 道 CSV 题 + 恢复旧题代码 + pandas 只读
+    │   ├── program_visual_codes_entries.json # 新题库 49 道题的可视化源码
+    │   ├── seed_visual_codes.py # 给旧版主课程幂等补齐 code（不清空进度）
     │   └── seed_leaderboard.py# 排行榜演示同学
     ├── scripts/               # seed_group_demo / check_* 校验 / build_*_preview 预览生成
     ├── requirements.txt
@@ -81,7 +88,7 @@ Python-learning/
 - **答题**：逐题作答，立即判分并展示解析；支持单选、判断、填空、代码补全（多空）四种题型
 - **章节拼图**：每一章一幅专属插画拼图（`snake` 青蛇草地 / `ocean` 鲸鱼列表 / `strings` 星夜字符串），**每幅拼图最多 16 块**：关卡少时一关发多块（1 关 → 2×2 = 4 块、2 关 → 4×2 = 8 块、3 关 → 3×3 = 9 块、4 关 → 4×3 = 12 块、5~8 关 → 每关 2 块），关卡多时（≥9 关）封顶 16 块、**完成多关才攒 1 块**（9 关 → 3×3、10~11 关 → 5×2、12~14 关 → 4×3、15 关 → 5×3、16 关及以上 → 4×4；如新手村 14 关 → 12 块，其中 2 关本次 +0 块）；**每关首次通关随机攒不重复碎片**（从还没拥有的编号里抽）；碎片集齐后进入拼图玩法页**用拖动把打乱的碎片放回原位**，拼好才能领奖；已拼好的拼图可以点「再拼一次」重新打乱重温（不重复发奖）
 - **拼图奖励**：每章完成拼图发一次 **金币 + 专属外观**（按章节顺序循环）——第 1 章 +60 金币 + 专属头像框「拼图新星」（`f16`）、第 2 章 +100 金币 + 专属皮肤「拼图·深海蓝」（`puzzle_ocean`）、第 3 章 +150 金币 + 专属称号「拼图大师」（`puzzleking`），第 4 章起循环回头像框；奖励型外观不在商店出售、不看等级，只能拼图拿到
-- **全题库代码可视化**：原 3 章 11 关 69 题和新手村 14 关 28 题都已附带可逐行执行的代码，逐行高亮并同步展示变量颜色、值轨迹、循环轮次、分支条件和运行输出；每道题都有「小P课堂」课前提示，并可打开极简全屏「小P动画课堂」看小P机器人演示变量、循环和分支；选择题选项可**拖进答案槽**，也可以直接点选；代码题的答案区悬浮在屏幕底部，作答时不会把代码和动画滚出视野；多选和代码补全在页面内作答
+- **全题库代码可视化**：九章 327 题中 157 题、新手村 28 题都附带逐行代码（共 185 题，含 5 道 pandas 只读题）；逐行高亮并同步展示变量颜色、值轨迹、循环轮次、分支条件和折叠的运行输出；每道带代码的题有「小P课堂」提示，并可打开极简全屏「小P动画课堂」；选择题/判断题/填空题选项可拖进底部答案槽，也可以直接点选；多选和代码补全在页面内作答
 - **结算**：得分、星级、正确率、逐题回顾；答完全部题目才能触发首次闯关奖励，首次通关结算页会提示「+N 拼图碎片」与本章累计进度（关卡多的章节某关可能本次 +0 块，此时只显示累计进度不显示「+0」）并可直达拼图页
 
 ### 成长体系
@@ -105,24 +112,20 @@ Python-learning/
 
 ### 题库内容
 
-原有头歌课程 **3 章 11 关 69 题**，另加零基础代码实验室 **新手村 1 个单元 14 关 28 题**，合计 **25 关 97 题**：
+当前共 **2 门课程、40 关、355 题**；其中 **185 题带代码**（5 道 pandas 只读）。
 
-- **零基础 · 代码实验室**（新手村 1 单元 14 关 28 题）：变量和输出 / 运算与更新 / for 循环 / while 条件 / 分支与跳出；比较大小 / 字符串会说话 / 列表小火车 / 累加小能手 / 逻辑大挑战；列表筛选 / while 累加 / 循环嵌套 / 中途退出（含单选与填空），每道题都带可逐行执行的代码
-- **CH1-Python基础**（4 关）：行与缩进 / 标识符与保留字 / 注释 / 输入输出
-- **CH2-Python序列之列表**（4 关）：增删改 / 排序 / 数值列表 / 切片
-- **CH4-Python控制结构与字符串**（3 关）：字符串拼接 / 字符转换 / 查找替换
-
-以上原有 11 关 69 题也已全部补齐代码演示和小P课堂提示，不再只有新手村可以看动画。
+- **程序设计基础B · 课程同步题库**：9 章 26 关 327 题；按《程序设计基础B》课件整理，头歌课程 69 题按知识点并入。327 题中 157 题带逐行代码（新题库原有 44 + 恢复旧版 64 + CSV 待支持清单补齐 49），5 道 pandas 只读，其余 170 道纯概念题暂不显示代码面板。
+- **零基础 · 代码实验室（新手村）**：1 个单元 14 关 28 题，全部带代码；覆盖变量与输出、运算与更新、`for`/`while`、分支与跳出、比较大小、字符串、列表、累加、逻辑挑战、列表筛选、循环嵌套、中途退出。
 
 ### 代码实验室怎么玩
 
-1. 打开任意一门课，进入任意关卡（原课程和新手村都带代码面板）。
-2. 代码面板会逐步执行：当前行高亮，右侧同步显示变量值、最近几次变化、循环第几轮、条件是否成立和 `print` 输出；点代码面板右上角「看动画」可进入全屏的小P动画课堂，跟着机器人看变量变值、循环轮次和分支步骤。
+1. 打开带代码面板的题目（九章题库 157 题 + 新手村 28 题）。
+2. 代码面板会逐步执行：当前行高亮，右侧同步显示变量值、最近几次变化、循环第几轮、条件是否成立；运行输出默认折叠，点击「运行输出」才展开。点代码面板右上角「看动画」可进入全屏的小P动画课堂。
 3. 用 `‹` / `›` 单步，或点「播放」自动走完；「重置」回到第一行。
-4. 答案是选择题时，把选项卡拖到虚线答案槽；不想拖也可以直接点选项，两种方式都会立即判分。每道实验题下方的「小P课堂」会给出本关的 3 条关键提示。
-5. 选择题的代码面板不做文本输入，避免微信原生输入框盖住拖拽幽灵；填空/代码补全仍用原有输入方式。
+4. 答案是选择题时，把选项卡拖到虚线答案槽；不想拖也可以直接点选项，两种方式都会立即判分。判断题、填空题同样使用底部悬浮答案区。每道实验题下方的「小P课堂」会给出本关的 3 条关键提示。
+5. 选择题的代码面板不做文本输入，避免微信原生输入框盖住拖拽幽灵；代码补全仍在页面内用原有输入方式。
 
-代码执行完全在小程序本地完成，不依赖远端 Python；实验室只追加新课程，不删除、不重排原有 11 关和 69 题，也不改旧关卡进度 id。原 69 题的演示代码通过 `python -m app.seed_visual_codes` 或 `python -m app.seed` 幂等补齐，不会清空已有进度。
+代码执行完全在小程序本地完成，不依赖远端 Python。升级九章题库使用 `python -m app.seed_programming_b --rebuild`（会重建九章题库并自动补齐 157 题可视化；执行前先备份 `app.db`），新手村使用 `python -m app.seed_beginner`。新版题库不再使用 `python -m app.seed` 更新；旧 3 章题库的 `app.seed_visual_codes` 保留兼容。
 
 ---
 
@@ -150,9 +153,11 @@ WX_APPID=
 WX_SECRET=
 "@ | Out-File -Encoding utf8 .env
 
-# 建表 + 导入课程数据 + 导入排行榜演示同学
+# 建表 + 导入课程数据（含九章 327 题题库与新手村） + 排行榜演示同学
 python -m app.init_db
 python -m app.seed
+python -m app.seed_programming_b
+python -m app.seed_beginner
 python -m app.seed_leaderboard
 
 # 可选：小程序登录过一次后，跑 python scripts/seed_group_demo.py 生成小组任务演示数据
@@ -162,7 +167,7 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 
 看到 `Uvicorn running on http://0.0.0.0:8001` 即成功。浏览器访问 `http://127.0.0.1:8001/docs` 可在线调试所有接口。
 
-> 已有旧版数据库时，启动会自动建新表（`user_items` / `user_achievements` / `daily_claims`）并补齐新字段，不用删库。新增的代码可视化数据需运行 `python -m app.seed_beginner`（补齐/合并新手村，不改旧关卡 id 和进度）和 `python -m app.seed_visual_codes`（给主课程幂等补 `code`，不清空进度）；全新导入可用 `python -m app.seed`（会重建原题库，并自动补齐全部代码）。
+> 已有旧版数据库时，启动会自动建新表（`user_items` / `user_achievements` / `daily_claims` 等）并补齐新字段，不用删库。九章题库更新运行 `python -m app.seed_programming_b --rebuild`（会重建该课程题目并自动补齐可视化，建议先备份 `app.db`）；新手村用 `python -m app.seed_beginner`。旧版 3 章题库的 `python -m app.seed_visual_codes` 仅作兼容保留；全新导入依次运行 `init_db`、`seed`、`seed_programming_b`、`seed_beginner`。
 
 ### 2. 启动前端（微信小程序）
 
@@ -195,8 +200,10 @@ cd python-learning-backend
 venv\Scripts\activate
 pip install -r requirements.txt
 
-# 3. 更新题库（九章 327 题，会重建该课程题目）
+# 3. 更新题库（九章 327 题，会重建该课程题目并自动补齐可视化）
 python -m app.seed_programming_b --rebuild
+# 同步新手村（已有旧库时幂等）
+python -m app.seed_beginner
 
 # 4. 重启后端
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
@@ -206,12 +213,12 @@ python scripts/seed_group_demo.py
 ```
 
 - **不用删库**：启动时 `ensure_schema()` 会自动建 `user_items` / `user_achievements` / `daily_claims` 三张新表，并给 `users` 补上 `coins / title / checkin_streak / last_checkin_date`、给 `user_progress` 补上 `coins_awarded` 等列；老进度按「已发过经验 = 金币也领过」对齐一次标记，不会重复刷币，等级也不会掉。
-- **题库增强**：原课程仍为 3 章 11 关 69 题，新增代码实验室新手村 1 单元 14 关 28 题，合计 25 关 97 题，全部带逐行代码演示。升级后运行 `python -m app.seed_beginner` 和 `python -m app.seed_visual_codes` 即可补齐（幂等，不改旧关卡 id 和答题记录）；全新导入仍可用 `python -m app.seed`。
-- **1.5.0 题库整合**：按课件重建为 9 章 26 关 327 题，头歌 69 题并入第 2、3 章，原「Python 程序设计（头歌）」课程会被移除（含该课程的答题记录）。执行 `python -m app.seed_programming_b --rebuild`，建议先备份 `app.db`；脚本幂等，重复执行不会重复插入。
+- **题库增强**：九章题库 327 题中 157 题带代码（5 道 pandas 只读），新手村 1 单元 14 关 28 题全部带代码；升级后运行 `python -m app.seed_programming_b --rebuild` 会自动补齐，新手村用 `python -m app.seed_beginner`（幂等，不改旧关卡 id 和已有进度）。`app.seed_programming_b` 会自动调用新的 `app.program_visual_codes`，旧版 3 章题库的 `app.seed_visual_codes` 仅作兼容保留。
+- **1.5.0 题库整合**：按课件重建为 9 章 26 关 327 题，头歌 69 题并入第 2、3 章，原「Python 程序设计（头歌）」课程会被移除（含该课程的答题记录）。执行 `python -m app.seed_programming_b --rebuild`，建议先备份 `app.db`；脚本幂等，重复执行不会重复插入。本次会同时补齐可视化代码。
 - **不再使用 `python -m app.seed` 更新题库**：该命令会清空课程/关卡/题目后按旧结构重建，1.5.0 之后请以 `seed_programming_b` 为准。
 - **1.4.0 章节拼图玩法升级**：启动时 `ensure_schema()` 会自动建 `user_puzzle_pieces`（已收集碎片，user_id + unit_id + piece_no 唯一）与 `user_puzzles`（拼图完成与领奖记录）两张新表，**不用删库**；老用户已通关的关卡会在首次进入拼图页时自动补成随机不重复碎片；新增拼图玩法页 `pages/puzzle-play` 与 `POST /puzzles/{unit_id}/complete`；同时上线 3 个奖励型外观（头像框 `f16`、皮肤 `puzzle_ocean`、称号 `puzzleking`），它们不在商店出售。改完后**重启后端**（加载新表新路由）+ 小程序重新「编译」即可。
 - `.env`、`venv`、`app.db` 都在 `.gitignore` 里，更新不会覆盖。
-- 想清空旧进度重新开始：删除 `app.db` 后依次执行 `python -m app.init_db`、`python -m app.seed`、`python -m app.seed_leaderboard`。
+- 想清空旧进度重新开始：删除 `app.db` 后依次执行 `python -m app.init_db`、`python -m app.seed`、`python -m app.seed_programming_b`、`python -m app.seed_beginner`、`python -m app.seed_leaderboard`。
 - **小程序端重新「编译」即可**（新增了商店 / 任务 / 徽章 / 称号页面），`utils/config.js` 的 `BASE_URL` 保持你自己的地址。
 
 ---
@@ -220,7 +227,7 @@ python scripts/seed_group_demo.py
 
 1. **首次启动** → `app.js` 自动调 `/auth/wx-login` 登录（未配密钥时自动 mock）
 2. **学习页** → 拉课程树 + 各关进度 + 个人统计，渲染章节海岛图（一章一座岛 / 虚线航线）与段位经验条
-3. **点章节岛 → 章节页** → 看本章进度，沿关卡路线挑一关逐题作答，立即判分；每题会先显示可逐行执行的代码面板，可看动画、拖动/点击选项作答，答对累计连击并播放对应音高的音效，答错可用复活卡重答一次
+3. **点章节岛 → 章节页** → 看本章进度，沿关卡路线挑一关逐题作答，立即判分；带代码的题会显示可逐行执行的代码面板，可看动画、拖动/点击选项作答，答对累计连击并播放对应音高的音效，答错可用复活卡重答一次
 4. **答完全部题目** → 结算：分数逐格加分、星级弹出、经验与金币入账、升级/晋级提示、首次通关再加「+N 拼图碎片」提示（可点「去拼图 ›」）、错题回顾
 5. **我的 / 章节页 → 拼图** → 每一章一幅专属拼图：已收集的碎片露出插画、未收集的块蒙雾带锁；碎片集齐后点「开始拼图」进入玩法页，按住打乱的碎片拖动到拼图板对应格子（已放好的也能拖走互换，过程中不提示对错；全部拼对才提示完成），完成后领金币与专属头像框 / 皮肤 / 称号；已拼好的拼图在完成页可点「再拼一次」重新打乱重温（只给完成提示，不重复发奖）
 6. **我的 → 任务 / 徽章 / 称号 / 商店 / 皮肤** → 每日任务领奖与里程碑、徽章自动点亮、称号佩戴、金币兑换道具与外观
@@ -303,7 +310,7 @@ A: 在后端目录执行 `python -m app.seed_leaderboard` 生成 12 位演示同
 A: 正常——小组任务要求组内**每个成员**当天都完成 3 项每日任务。演示时可以跑 `python scripts/seed_group_demo.py`，脚本会把测试号拉进「变量小分队」并给队友补上当天记录；第二天想再看效果需要重跑一次。
 
 **Q: 怎么导入新的课程/题目？**
-A: 原课程题干改 `python-learning-backend/app/seed.py`，原题代码演示改 `app/visual_codes.py`，新手村改 `app/seed_beginner.py`；改完重新运行 `python -m app.seed` 即可（只想补已有库的代码时用 `python -m app.seed_visual_codes`，只想补新手村时用 `python -m app.seed_beginner`）。
+A: 九章题库的题目和关卡在 `python-learning-backend/app/seed_programming_b.py`；新题库的代码演示在 `app/program_visual_codes.py` 与 `app/program_visual_codes_entries.json`。修改后执行 `python -m app.seed_programming_b --rebuild` 会自动补齐可视化；新手村在 `app/seed_beginner.py`，用 `python -m app.seed_beginner` 追加/合并。旧版 3 章题库仍可用 `app/seed.py`、`app/visual_codes.py` 与 `python -m app.seed_visual_codes` 维护。
 
 ---
 

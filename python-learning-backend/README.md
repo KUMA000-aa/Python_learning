@@ -2,7 +2,7 @@
 
 Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 
-已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜、九章 327 题课件题库**（当前版本 1.5.0）。
+已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜、九章 327 题课件题库（其中 157 题带代码可视化）**（当前版本 1.5.0）。
 
 ## 技术栈
 
@@ -18,10 +18,13 @@ python-learning-backend/
 ├── app/
 │   ├── main.py              # FastAPI 入口（include 所有路由；启动时跑 ensure_schema）
 │   ├── init_db.py           # 建表 + 轻量迁移（幂等，老库自动补表补列）
-│   ├── seed.py              # 题库数据（CH1/CH2/CH4，3 章 11 关 69 题；写入后自动补代码）
+│   ├── seed.py              # 旧版题库数据（CH1/CH2/CH4，3 章 11 关 69 题，供合并兼容）
+│   ├── seed_programming_b.py # 九章 327 题题库（合并旧题并自动补齐可视化）
 │   ├── seed_beginner.py     # 零基础代码实验室（新手村 1 单元 14 关 28 题）
-│   ├── visual_codes.py      # 原 69 题的可视化演示代码映射
-│   ├── seed_visual_codes.py # 幂等给已有库补主课程 code，不清空进度
+│   ├── visual_codes.py      # 旧版 69 题的可视化演示代码映射
+│   ├── program_visual_codes.py # 新题库可视化映射（CSV 49 题 + 恢复旧题 + pandas 只读）
+│   ├── program_visual_codes_entries.json # 新题库 49 道题的可视化源码
+│   ├── seed_visual_codes.py # 旧版主课程幂等补 code，不清空进度
 │   ├── seed_leaderboard.py  # 排行榜演示同学（12 人）
 │   ├── core/
 │   │   ├── config.py        # 配置（读 .env）
@@ -108,9 +111,11 @@ WX_APPID=
 WX_SECRET=
 "@ | Out-File -Encoding utf8 .env
 
-# 5. 建表 + 导入题库数据（含代码演示；可选：排行榜演示同学 / 小组任务演示）
+# 5. 建表 + 导入题库数据（含九章 327 题与代码可视化；可选：排行榜演示同学 / 小组任务演示）
 python -m app.init_db
 python -m app.seed
+python -m app.seed_programming_b
+python -m app.seed_beginner
 python -m app.seed_leaderboard
 # 小程序登录过一次后再跑：python scripts/seed_group_demo.py
 
@@ -118,7 +123,7 @@ python -m app.seed_leaderboard
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-> `python -m app.seed` 会重建原有 3 章 11 关 69 题，追加零基础代码实验室新手村 1 单元 14 关 28 题（合计 25 关 97 题），并给全部 97 题补齐代码演示。如果只想给已有旧库补实验室，**不要重跑 seed**，运行 `python -m app.seed_beginner`（按标题幂等补齐并合并旧代码实验室单元，不改 id 和进度）；如果旧库已有主课程但缺少代码演示，运行 `python -m app.seed_visual_codes`，它只按关卡标题补 `code`，不会清空任何学习进度。
+> `python -m app.seed` 会重建旧版 3 章 11 关 69 题并追加新手村 1 单元 14 关 28 题；随后必须运行 `python -m app.seed_programming_b` 才会得到九章 327 题题库并自动补齐新题库的可视化代码（327 题中 157 题带代码，5 道 pandas 只读；新手村 28 题全部带代码）。如果只想给已有库补新手村，运行 `python -m app.seed_beginner`；旧版 3 章题库仍可用 `python -m app.seed_visual_codes`。旧 3 章 69 题中仍被新题库保留的 64 道题的代码由新映射恢复。
 
 ### macOS / Linux（bash / zsh）
 
@@ -138,6 +143,8 @@ EOF
 
 python -m app.init_db
 python -m app.seed
+python -m app.seed_programming_b
+python -m app.seed_beginner
 python -m app.seed_leaderboard
 # 小程序登录过一次后再跑：python scripts/seed_group_demo.py
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
@@ -212,7 +219,7 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 1. POST /auth/wx-login        body: {"code": "anything"}
    → 复制返回的 token → 点 Authorize 粘贴
 
-2. GET  /courses              → 记下某个 level 的 id（题库共 25 关：原课程 3 章 11 关 + 代码实验室新手村 14 关）
+2. GET  /courses              → 记下某个 level 的 id（题库共 40 关：九章题库 26 关 + 代码实验室新手村 14 关）
 
 3. GET  /levels/{id}/questions → 看题目（单选/判断/填空/代码补全）
 
@@ -347,11 +354,10 @@ New-NetFirewallRule -DisplayName "Python Learning API" -Direction Inbound -Proto
 ```
 
 **Q: 想清空数据重新 seed？**
-A: 直接删 `app.db`，再跑 `python -m app.init_db` + `python -m app.seed`。
-或者 seed 脚本本身就会先清空旧数据。
+A: 直接删 `app.db`，再依次跑 `python -m app.init_db`、`python -m app.seed`、`python -m app.seed_programming_b`、`python -m app.seed_beginner`、`python -m app.seed_leaderboard`。注意 `seed` 本身会先清空旧版题库/课程数据，新版题库由 `seed_programming_b` 创建。
 
 **Q: 想加新的课程/关卡/题目？**
-A: 旧课程题干改 `seed.py`，原题代码演示改 `visual_codes.py`，零基础代码实验室改 `seed_beginner.py`；跑 `python -m app.seed` 会重建旧题库、追加实验室并补齐全部代码，跑 `python -m app.seed_beginner` 只追加/合并实验室，跑 `python -m app.seed_visual_codes` 只给已有主课程补代码。
+A: 九章题库改 `seed_programming_b.py`，新题库的代码演示改 `program_visual_codes.py` / `program_visual_codes_entries.json`，再跑 `python -m app.seed_programming_b --rebuild`（会自动补齐可视化）；新手村改 `seed_beginner.py`，跑 `python -m app.seed_beginner`。旧版 3 章题库仍在 `seed.py`、`visual_codes.py`、`seed_visual_codes.py` 中维护。
 生产环境建议建个管理后台直接操作数据库。
 
 **Q: 从 1.1.x 升级会不会丢进度？**

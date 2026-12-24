@@ -808,7 +808,7 @@ requestLog.length = 0
   // 玩法页接线
   const ppWxml = fs.readFileSync(path.join(ROOT, 'pages/puzzle-play/puzzle-play.wxml'), 'utf8')
   const ppJs = fs.readFileSync(path.join(ROOT, 'pages/puzzle-play/puzzle-play.js'), 'utf8')
-  const ppWxss = fs.readFileSync(path.join(ROOT, 'pages/puzzle-play/puzzle-play.wxss'), 'utf8')
+  const ppWxss = fs.readFileSync(path.join(ROOT, 'pages/puzzle-play/puzzle-play.wxss'), 'utf8').replace(/\r\n/g, '\n')
   assert(
     ppWxml.indexOf('onPieceTouchStart') > 0 &&
       ppWxml.indexOf('onPieceTouchMove') > 0 &&

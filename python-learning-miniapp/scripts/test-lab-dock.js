@@ -77,12 +77,47 @@ check('multi_choice', 'x = 5\nprint(x)', false, 'code multi choice stays in flow
 check('code_fill', 'x = 5\nprint(x)', false, 'code_fill stays in flow')
 check('single_choice', '', false, 'plain choice stays in flow')
 
+const foldPage = loadPage()
+foldPage.data.questions = [{
+  id: 2,
+  question_type: 'single_choice',
+  stem: '输出是什么？',
+  code: 'x = 5\nprint(x)',
+  options: ['1', '2'],
+  correct_answer: 'A',
+  explanation: '',
+}]
+foldPage.buildView(0)
+assert(foldPage.data.labOutputOpen === false, 'run output starts folded')
+foldPage.onLabToggleOutput()
+assert(foldPage.data.labOutputOpen === true, 'run output can be expanded')
+foldPage.onLabToggleOutput()
+assert(foldPage.data.labOutputOpen === false, 'run output can be folded again')
+
+const readonlyPage = loadPage()
+readonlyPage.data.questions = [{
+  id: 3,
+  question_type: 'single_choice',
+  stem: '阅读代码',
+  code: '# @visual-readonly\nimport pandas as pd\ndf = pd.DataFrame({"a": [1, 2]})\nprint(df.shape)',
+  options: ['(2, 1)', '(1, 2)'],
+  correct_answer: 'A',
+  explanation: '',
+}]
+readonlyPage.buildView(0)
+assert(readonlyPage.data.labReadonly === true, 'pandas demo enters read-only mode')
+assert(readonlyPage.data.labFrame === null, 'read-only code renders no animation frames')
+assert(readonlyPage.data.codeLines.length === 3, 'read-only code still renders source lines')
+
 const wxml = fs.readFileSync(path.join(ROOT, 'pages/level/level.wxml'), 'utf8')
 assert(wxml.includes('class="lab-dock"'), 'WXML renders the floating dock')
 assert(wxml.includes('wx:if="{{isChoice && (!labDock || answered)}}"'), 'in-flow options are hidden only while the dock is active')
 assert(wxml.includes('wx:if="{{isFill && (!labDock || answered)}}"'), 'in-flow fill input is hidden only while the dock is active')
 assert(wxml.includes('(!labDock || answered)'), 'fixed footer is hidden until the lab answer is submitted')
 assert((wxml.match(/id="lab-slot"/g) || []).length === 2, 'lab-slot exists in flow and dock variants')
+assert(wxml.includes('bindtap="onLabToggleOutput"'), 'WXML has a tap target for folding output')
+assert(wxml.includes('!labFrame.output || labOutputOpen'), 'WXML ties output visibility to labOutputOpen')
+assert(wxml.includes('lab-readonly-note'), 'WXML renders the read-only explanation')
 
 console.log('FAILED=' + failed)
 process.exit(failed ? 1 : 0)

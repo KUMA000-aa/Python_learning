@@ -11,17 +11,18 @@ Python 学习小程序 —— **微信原生小程序前端**（当前版本 1.5
 
 ## 代码实验室与动画课堂（全题库）
 
-现在全部 **97 道题**（原课程 3 章 11 关 69 题 + 首页第一门课「零基础 · 代码实验室」的新手村 1 单元 14 关 28 题）都附带对应的逐行代码，**全部 25 关**都有「小P课堂」提示和「小P动画课堂」。它会把 Python 代码逐行执行，并在同一屏同步展示：
+九章题库 327 题中 **157 题**带代码（5 道 pandas 只读），首页第一门课「零基础 · 代码实验室」的新手村 1 单元 14 关 28 题全部带代码，合计 **185 题**；其余 170 道纯概念题不显示代码面板。全部 40 关都有「小P课堂」提示（新九章题库的关卡使用通用提示），并可打开「小P动画课堂」。它会把 Python 代码逐行执行，并在同一屏同步展示：
 
 - 当前执行行 / 已执行行、变量名与稳定配色、最近几次值变化（如 `0 → 1 → 2`）
 - `for` 轮次、`while` 判断次数、循环体执行次数、条件是否成立
-- 每次 `print` 的累积输出
+- 每次 `print` 的累积输出**默认折叠**，点击「运行输出」才展开，避免作答前直接暴露答案；print 步骤的“屏幕输出”提示同样只在展开后显示
+- `# @visual-readonly` 开头的 pandas 代码（5 题）进入只读展示：显示代码、不执行、不生成帧
 - 选择题可把选项拖进虚线答案槽，也可直接点击；拖动由 `touchstart/move/end` + 固定幽灵层实现，不使用 `movable-view`，避免跳出容器就被裁掉
 - 代码实验题（单选、判断、填空）的答案区会悬浮在屏幕底部，选项/输入框不会随页面滚走，作答时仍能看到代码和动画；多选和代码补全暂保持页面内作答
 - 代码面板右上角「看动画」打开极简全屏「小P动画课堂」：小P机器人、对话气泡、代码条、变量卡、循环步骤、分支和输出同步演出，支持暂停/上一步/下一步/重播
 - 每题下方「小P课堂」给出 3 条课前提示（比较、字符串、列表、循环等）
 
-「新手村」14 关依次是：变量和输出、运算与更新、for 循环、while 条件、分支与跳出、比较大小、字符串会说话、列表小火车、累加小能手、逻辑大挑战、列表筛选、while 累加、循环嵌套、中途退出；后四关包含单选题和填空题。原课程 CH1/CH2/CH4 的 11 关 69 题也各自配有与题目对应的演示代码，覆盖列表方法、切片、字符串方法、输入输出、`print(sep/end)`、`%` 格式化等；对应代码映射在后端 `app/visual_codes.py`，已有数据库可用 `python -m app.seed_visual_codes` 幂等补齐。
+「新手村」14 关依次是：变量和输出、运算与更新、for 循环、while 条件、分支与跳出、比较大小、字符串会说话、列表小火车、累加小能手、逻辑大挑战、列表筛选、while 累加、循环嵌套、中途退出；后四关包含单选题和填空题。九章题库的代码题覆盖字典/集合/元组、推导式、函数与递归、类与继承、`math`/`random` 导入等；解释器已升级到 1.2.0。新题库的映射在后端 `app/program_visual_codes.py` 与 `app/program_visual_codes_entries.json`，`python -m app.seed_programming_b --rebuild` 会自动补齐；旧版 3 章题库的 `app/visual_codes.py` 保留兼容。
 
 实现位置：`utils/pyviz.js` 负责离线解释并产出 trace，`utils/code-view.js` 转成页面视图，`utils/story-view.js` 负责动画台词/舞台步骤，`utils/lab-tutorials.js` 负责每关课前提示，`pages/level` 负责逐帧播放、自动演出和判分；`pages/level/lab.wxss` 包含代码实验室和动画课堂专用样式。解释器只覆盖题目用到的 Python 子集，不执行远端代码。
 
@@ -391,10 +392,12 @@ const MOCK_CODE = 'dev_demo_user_001'  // 改成你自己的固定标识
 ```bash
 node scripts/check-wxss.js       # WXSS 重复选择器 / 布局约束
 node scripts/test-code-view.js   # 解释器 → 代码行/变量/循环/分支
-node scripts/test-main-visual.js # 原课程 69 段代码 + 切片/方法/f-string 回归
+node scripts/test-pyviz-features.js # 解释器 1.2.0 新语法/内置/类/导入回归
+node scripts/test-main-visual.js # 旧版 69 段代码 + 切片/方法/f-string 回归
+node scripts/test-program-bank.js # 新题库 49 条 CSV 代码（44 可执行 + 5 只读）
 node scripts/test-lab-drag.js    # 拖拽命中、幽灵层、纯点击不拦截
-node scripts/test-lab-dock.js    # 代码题底部悬浮答案区与页面内分支切换
-node scripts/test-story-view.js  # 动画课堂台词/场景 + 全部 25 关课前提示
+node scripts/test-lab-dock.js    # 代码题底部悬浮答案区、输出折叠与只读分支
+node scripts/test-story-view.js  # 动画课堂台词/场景 + 25 组关卡课前提示
 node scripts/test-skin.js        # 皮肤令牌与深色皮肤
 ```
 

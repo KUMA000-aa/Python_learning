@@ -88,6 +88,10 @@ Page({
     labLine: 0,
     labFrame: null,
     labPlaying: false,
+    // 运行输出默认折叠，避免计算题一开始就把答案露出来
+    labOutputOpen: false,
+    // 仅展示源码、不参与解释器执行（例如 pandas 代码）
+    labReadonly: false,
     // 小P动画课堂：游戏化的全屏演出层
     labStory: false,
     labStoryEnd: false,
@@ -229,14 +233,23 @@ Page({
     this._slotRect = null
     this._dragMoved = false
     this._suppressTapUntil = 0
-    const isLab = !!(question.code && String(question.code).trim())
+    const rawCode = question.code ? String(question.code) : ''
+    // 以 # @visual-readonly 开头的代码只展示、不执行，给 pandas 等依赖外部环境的示例用
+    const readonlyMatch = rawCode.match(/^\s*#\s*@visual-readonly\b[^\n]*(?:\n|$)/)
+    const visualCode = readonlyMatch ? rawCode.slice(readonlyMatch[0].length) : rawCode
+    const isLab = !!(visualCode && visualCode.trim())
     const labDock = isLab && (isFill || (isChoice && !isMulti))
     let codeLines = []
     let labError = ''
     let labTotal = 0
     let labFrame = null
-    if (isLab) {
-      const view = codeView.buildTraceView(question.code)
+    let labReadonly = false
+    if (isLab && readonlyMatch) {
+      labReadonly = true
+      codeLines = codeView.buildCodeLines(visualCode, {})
+      this._labCodeLines = codeLines
+    } else if (isLab) {
+      const view = codeView.buildTraceView(visualCode)
       codeLines = view.codeLines
       this._labCodeLines = codeLines
       this._labFrames = view.frames || []
@@ -303,6 +316,8 @@ Page({
       labLine: labFrame ? labFrame.line : 0,
       labFrame,
       labPlaying: false,
+      labOutputOpen: false,
+      labReadonly,
       labStory: false,
       labStoryEnd: false,
       labStoryPercent: labTotal ? Math.round(100 / labTotal) : 0,
@@ -377,6 +392,11 @@ Page({
     this.stopLabPlay()
     this.setData({ labPlaying: false })
     this.setLabFrame(0)
+  },
+
+  // 折叠输出：计算题先隐藏打印结果，需要时再点开
+  onLabToggleOutput() {
+    this.setData({ labOutputOpen: !this.data.labOutputOpen })
   },
 
   // 动画课堂的播放节奏更慢，给舞台和讲解留时间

@@ -133,6 +133,16 @@
   line-height: 1.6;
 }
 
+.lab-readonly-note {
+  margin-top: 16rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 14rpx;
+  background: #F3F6F0;
+  color: #617061;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
 /* ---------- 播放控制 ---------- */
 .lab-controls {
   display: flex;
@@ -461,6 +471,22 @@
   color: #839485;
   font-size: 18rpx;
   letter-spacing: 1rpx;
+}
+
+.lab-output-toggle {
+  padding: 4rpx 14rpx;
+  border: 1rpx solid #3D4B40;
+  border-radius: 999rpx;
+  color: #C7D6C8;
+  font-size: 18rpx;
+  font-weight: 700;
+}
+
+.lab-output-folded {
+  margin-top: 8rpx;
+  color: #7F9182;
+  font-size: 20rpx;
+  line-height: 1.5;
 }
 
 .lab-output-text {

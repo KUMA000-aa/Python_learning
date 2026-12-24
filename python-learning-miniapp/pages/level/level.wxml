@@ -53,7 +53,7 @@
         </view>
         <view class="lab-head-side">
           <view class="lab-watch" bindtap="onLabStoryOpen" wx:if="{{labFrame}}">看动画</view>
-          <view class="lab-head-pill">逐行执行</view>
+          <view class="lab-head-pill">{{labReadonly ? '只读展示' : '逐行执行'}}</view>
         </view>
       </view>
 
@@ -69,6 +69,7 @@
       </view>
 
       <view class="lab-error" wx:if="{{labError}}">{{labError}}</view>
+      <view class="lab-readonly-note" wx:if="{{labReadonly}}">这段代码需要 pandas 等运行环境，当前只读展示，暂不执行。</view>
 
       <block wx:if="{{labFrame}}">
         <view class="lab-controls">
@@ -79,7 +80,8 @@
           <view class="lab-reset" bindtap="onLabReset">重置</view>
         </view>
 
-        <view class="lab-caption">{{labFrame.description}}</view>
+        <view class="lab-caption" wx:if="{{labFrame.kind === 'print' && !labOutputOpen}}">这一步有输出，已折叠在下方运行输出里</view>
+        <view class="lab-caption" wx:else>{{labFrame.description}}</view>
 
         <view class="lab-loop" wx:if="{{labFrame.loop}}">
           <view class="lab-loop-top">
@@ -130,12 +132,14 @@
         </view>
         <view class="lab-vars-empty" wx:else>这一步还没有变量，继续点下一步。</view>
 
-        <view class="lab-output">
-          <view class="lab-output-head">
+        <view class="lab-output {{labOutputOpen ? 'is-open' : ''}}">
+          <view class="lab-output-head" bindtap="onLabToggleOutput">
             <text>运行输出</text>
-            <text>{{labFrame.output ? '已打印' : '暂无输出'}}</text>
+            <text class="lab-output-toggle" wx:if="{{labFrame.output}}">{{labOutputOpen ? '收起' : '展开'}}</text>
+            <text wx:else>{{labFrame.output ? '已打印' : '暂无输出'}}</text>
           </view>
-          <text class="lab-output-text">{{labFrame.output || 'print 的内容会出现在这里。'}}</text>
+          <text class="lab-output-text" wx:if="{{!labFrame.output || labOutputOpen}}">{{labFrame.output || 'print 的内容会出现在这里。'}}</text>
+          <view class="lab-output-folded" wx:else>已折叠，点上方“运行输出”展开查看</view>
         </view>
       </block>
     </view>
