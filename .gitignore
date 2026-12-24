@@ -18,3 +18,10 @@ python-learning-miniapp/project.private.config.json
 
 # 终端截图
 mintty.*.png
+
+# 数据库备份（本地迁移前备份，不入库）
+python-learning-backend/app.db.bak_*
+
+# 题库导出产物（本地生成，可随时用脚本重新导出）
+程序设计基础B-题库-*.xlsx
+程序设计基础B-题库-*.csv
