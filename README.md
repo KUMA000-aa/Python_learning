@@ -4,9 +4,18 @@
 
 > 本仓库包含**前端（微信小程序）**和**后端（FastAPI）**两个独立项目，按子目录组织。
 >
-> 当前版本：**1.4.0**
+> 当前版本：**1.5.0**
 
 ---
+
+## 1.5.0 · 九章题库整合
+
+- 按《程序设计基础B》课件整理 **9 章 26 关 327 题**；原头歌课程 69 题按知识点并入第 2、3 章，题库由三门课合并为两门（新手村 28 题 + 九章题库 327 题）。
+- 题型结构：单选 172 / 填空 72 / 代码补全 34 / 判断 49。读代码说输出的题保留单选，避免在手机键盘上输入列表、引号和大段字符串。
+- 每关按「基础 → 中等 → 中上」排序；第 1、2 章不设难题，第 6、7、9 章压轴为中上难度。
+- 新增题库源文件 `app/seed_programming_b.py` 与导出脚本 `scripts/export_question_bank.py`（可导出 Excel / CSV 供审阅）。
+- 升级旧库执行 `python -m app.seed_programming_b --rebuild`：该课程题目会重建，答题记录随之清空，关卡 id 与闯关进度保留；执行前建议先备份 `app.db`。
+
 
 ## 本次基于共享仓库的更新
 
@@ -174,7 +183,7 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 
 ---
 
-## 已有旧版本？更新到 1.4.0
+## 已有旧版本？更新到 1.5.0
 
 ```powershell
 # 1. 拉取最新代码（有本地改动先 git stash）
@@ -186,9 +195,8 @@ cd python-learning-backend
 venv\Scripts\activate
 pip install -r requirements.txt
 
-# 3. 补代码可视化数据（不覆盖已有答题记录）
-python -m app.seed_beginner
-python -m app.seed_visual_codes
+# 3. 更新题库（九章 327 题，会重建该课程题目）
+python -m app.seed_programming_b --rebuild
 
 # 4. 重启后端
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
@@ -199,6 +207,8 @@ python scripts/seed_group_demo.py
 
 - **不用删库**：启动时 `ensure_schema()` 会自动建 `user_items` / `user_achievements` / `daily_claims` 三张新表，并给 `users` 补上 `coins / title / checkin_streak / last_checkin_date`、给 `user_progress` 补上 `coins_awarded` 等列；老进度按「已发过经验 = 金币也领过」对齐一次标记，不会重复刷币，等级也不会掉。
 - **题库增强**：原课程仍为 3 章 11 关 69 题，新增代码实验室新手村 1 单元 14 关 28 题，合计 25 关 97 题，全部带逐行代码演示。升级后运行 `python -m app.seed_beginner` 和 `python -m app.seed_visual_codes` 即可补齐（幂等，不改旧关卡 id 和答题记录）；全新导入仍可用 `python -m app.seed`。
+- **1.5.0 题库整合**：按课件重建为 9 章 26 关 327 题，头歌 69 题并入第 2、3 章，原「Python 程序设计（头歌）」课程会被移除（含该课程的答题记录）。执行 `python -m app.seed_programming_b --rebuild`，建议先备份 `app.db`；脚本幂等，重复执行不会重复插入。
+- **不再使用 `python -m app.seed` 更新题库**：该命令会清空课程/关卡/题目后按旧结构重建，1.5.0 之后请以 `seed_programming_b` 为准。
 - **1.4.0 章节拼图玩法升级**：启动时 `ensure_schema()` 会自动建 `user_puzzle_pieces`（已收集碎片，user_id + unit_id + piece_no 唯一）与 `user_puzzles`（拼图完成与领奖记录）两张新表，**不用删库**；老用户已通关的关卡会在首次进入拼图页时自动补成随机不重复碎片；新增拼图玩法页 `pages/puzzle-play` 与 `POST /puzzles/{unit_id}/complete`；同时上线 3 个奖励型外观（头像框 `f16`、皮肤 `puzzle_ocean`、称号 `puzzleking`），它们不在商店出售。改完后**重启后端**（加载新表新路由）+ 小程序重新「编译」即可。
 - `.env`、`venv`、`app.db` 都在 `.gitignore` 里，更新不会覆盖。
 - 想清空旧进度重新开始：删除 `app.db` 后依次执行 `python -m app.init_db`、`python -m app.seed`、`python -m app.seed_leaderboard`。
