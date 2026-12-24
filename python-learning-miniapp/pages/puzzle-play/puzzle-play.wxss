@@ -233,6 +233,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: 16rpx;
+  /* 拖动起点不让页面/托盘跟着滚（配合 page-meta 锁滚动与关闭下拉刷新） */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .pp-tile {
@@ -258,20 +264,9 @@
   color: var(--sk-muted, #A6B3C0);
 }
 
-.pp-slot.aim .pp-hole {
-  border-color: var(--sk-primary, #58CC02);
-  background: var(--sk-primary-soft, #EEF9E3);
-  color: var(--sk-primary-dark, #3E8E1E);
-}
-
-.pp-slot.wrong .pp-hole {
-  border-color: #FF5C5C;
-  background: #FFECEC;
-  color: #D93A3A;
-}
-
-.pp-slot.wrong .pp-tile {
-  border-color: #FF5C5C;
+/* 拖动中的源碎片只透明、不卸载节点，避免触摸事件丢失 */
+.pp-slot.is-dragging .pp-tile {
+  opacity: 0;
 }
 
 .pp-placed {
@@ -304,6 +299,9 @@
   box-sizing: border-box;
   width: 20%;
   padding: 6rpx;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .pp-chip-art {
@@ -316,14 +314,50 @@
   opacity: 0.92;
 }
 
-.pp-chip.on {
-  transform: translateY(-4rpx);
+.pp-chip.is-dragging .pp-chip-art {
+  opacity: 0;
 }
 
-.pp-chip.on .pp-chip-art {
-  border-color: var(--sk-primary, #58CC02);
-  box-shadow: 0 0 0 5rpx var(--sk-glow, rgba(88, 204, 2, 0.25)), 0 8rpx 14rpx rgba(20, 52, 88, 0.18);
-  opacity: 1;
+.pp-tray-empty {
+  width: 100%;
+  padding: 28rpx 12rpx;
+  text-align: center;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: var(--sk-muted, #8A9AAA);
+}
+
+/* 拖动中托盘内部也不滚动，避免界面跟着手指动 */
+.pp-tray.pp-locked {
+  overflow-y: hidden;
+}
+
+.pp-tile,
+.pp-chip-art,
+.pp-hole {
+  touch-action: none;
+}
+
+/* 拖动中跟随手指的碎片：外层只管位置（合成层），内层承载背景图避免每帧重解码 */
+.pp-drag-move {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 120;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.pp-drag {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 16rpx;
+  background-repeat: no-repeat;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 12rpx 26rpx rgba(20, 52, 88, 0.3);
 }
 
 .pp-ready {
@@ -339,6 +373,12 @@
   font-size: 26rpx;
   font-weight: 800;
   color: var(--sk-text, #2E2E2E);
+}
+
+.pp-ready-wait {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--sk-sub, #6B7B8C);
 }
 
 /* ============================================================

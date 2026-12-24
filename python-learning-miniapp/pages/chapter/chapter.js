@@ -201,6 +201,9 @@ Page({
       const collected = Number(ownPuzzle.collected_count || 0)
       const remain = Math.max(pieceTotal - collected, 0)
       let footText = '完成本章关卡即可收集碎片'
+      if (Number(ownPuzzle.levels_per_piece || 1) > 1) {
+        footText = '本章共 ' + Number(ownPuzzle.level_count || 0) + ' 关 · 完成多关攒 1 块碎片'
+      }
       if (ownPuzzle.complete) {
         footText = '拼图已完成，奖励已领取'
       } else if (ownPuzzle.ready) {

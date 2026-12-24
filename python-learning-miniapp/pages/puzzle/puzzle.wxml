@@ -92,7 +92,7 @@
         </view>
 
         <!-- 每关首次通关随机发若干不重复碎片 -->
-        <view class="pz-cols">
+        <view class="pz-cols {{item.levels.length > 4 ? 'many' : ''}}">
           <view
             class="pz-col {{lv.completed ? 'on' : ''}} {{item.next_level && item.next_level.id === lv.id ? 'next' : ''}}"
             wx:for="{{item.levels}}"
@@ -101,7 +101,7 @@
           >
             <view class="pz-col-icon" style="{{lv.completed ? 'background:' + item.color : ''}}">{{lv.completed ? '✓' : lv.no}}</view>
             <view class="pz-col-name">{{lv.title}}</view>
-            <view class="pz-col-sub">{{lv.completed ? '+' + lv.pieces + ' 碎片' : '未通关'}}</view>
+            <view class="pz-col-sub">{{lv.completed ? (lv.pieces > 0 ? '+' + lv.pieces + ' 碎片' : '已通关') : '未通关'}}</view>
           </view>
         </view>
 
@@ -121,7 +121,7 @@
       </view>
     </view>
 
-    <view class="pz-tip">每关首次通关会从还没拥有的碎片里随机掉落（不重复）；碎片集齐后进入拼图页，把打乱的碎片一块块放回原位，拼好就能领金币与专属奖励。</view>
+    <view class="pz-tip">每关首次通关会从还没拥有的碎片里随机掉落（不重复）；每幅拼图最多 16 块，关卡多的章节完成多关才攒到 1 块碎片；碎片集齐后进入拼图页，拖动打乱的碎片放回原位，拼好就能领金币与专属奖励；已拼好的拼图也能点「再拼一次」重温。</view>
     <view class="pz-back" bindtap="onGoBackHome" hover-class="pz-back-hover">返回学习首页</view>
   </block>
 </view>

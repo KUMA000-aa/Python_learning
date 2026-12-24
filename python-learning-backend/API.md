@@ -323,15 +323,15 @@
 | tier_index / tier_roman | int / string | 段内第几级（1-5）/ 对应罗马数字（Ⅴ→Ⅰ） |
 | tier_levels_left / next_tier_name | int / string | 还差几级晋级 / 下一段位名 |
 | tier_up / prev_tier_name | bool / string | 本次是否跨段 / 跨段前的段位名 |
-| puzzle_earned | bool | 本次是否拿到新拼图碎片（仅**首次通关**本关为 `true`） |
-| puzzle_pieces | int | 本次获得几块碎片（该章每关 2~4 块，随机不重复；老用户首次触发时可能一次补齐多关） |
+| puzzle_earned | bool | 本次是否攒到新碎片（仅**首次通关**本关可能为 `true`；关卡多的章节有的关本次 +0 块时为 `false`） |
+| puzzle_pieces | int | 本次攒到几块碎片（随机不重复；关卡少时每关 2~4 块，关卡多时多为 1 块、偶尔 0 块；老用户首次触发时可能一次补齐多关） |
 | puzzle_piece_nos | array[int] | 本次获得的碎片编号（0 起、行优先对应拼图块位置） |
 | puzzle_title | string | 所属章节名 |
-| puzzle_unit_id | int | 所属章节（单元）id，前端「去拼图」用它定位到本章 |
-| puzzle_collected / puzzle_total | int | 本章已收集 / 总碎片数 |
+| puzzle_unit_id | int | 所属章节（单元）id，前端「去拼图」用它定位到本章；重复通关等非首次通关返回 `0` |
+| puzzle_collected / puzzle_total | int | 本章已收集 / 总碎片数（重复通关返回 `0`） |
 | puzzle_complete | bool | 本次通关后本章碎片是否已**集齐**（集齐后要去拼图页亲手拼好才领奖） |
 
-**拼图规则**（`app/core/puzzle.py`）：每章一幅专属拼图，块数按关卡数排版（1 关 2×2=4 块每关 4 块 / 2 关 4×2=8 块每关 4 块 / 3 关 3×3=9 块每关 3 块 / 4 关 4×3=12 块每关 3 块 / 5 关起 n×2 每关 2 块）。每关首次通关从**该章尚未拥有的编号**里随机抽 N 块发放（落库 `user_puzzle_pieces`，绝不重复）；已通关关卡的老进度在首次访问 `/puzzles` 或结算时自动补齐随机碎片。重复通关 / 未通关时 `puzzle_earned=false`、`puzzle_pieces=0`，前端据此隐藏碎片条。碎片集齐后需去拼图玩法页亲手拼好，调第 28 节接口领奖。
+**拼图规则**（`app/core/puzzle.py`）：每章一幅专属拼图，**每幅最多 16 块**。关卡少（1~8 关）一关发多块（1 关 2×2=4 块每关 4 块 / 2 关 4×2=8 块每关 4 块 / 3 关 3×3=9 块每关 3 块 / 4 关 4×3=12 块每关 3 块 / 5~8 关 n×2 每关 2 块）；关卡多（≥9 关）封顶 16 块、**完成多关才攒 1 块**（9 关 3×3 / 10~11 关 5×2 / 12~14 关 4×3 / 15 关 5×3 / 16 关及以上 4×4）。每关首次通关按进度随机从**该章尚未拥有的编号**里抽碎片发放（落库 `user_puzzle_pieces`，绝不重复）：已攒碎片数 = `min(块数, (已通关数 × 块数 + 关卡数/2) // 关卡数)`，本次新增 = 通关前后差值（关卡多时单关可能为 0 块）。已通关关卡的老进度在首次访问 `/puzzles` 或结算时自动补齐随机碎片，块数比历史记录少时自动清理越界碎片编号。重复通关 / 未通关时所有拼图字段为默认值（`0 / [] / false`），前端据此隐藏碎片条；首次通关但本关 +0 块时仍带 `puzzle_unit_id / puzzle_total>0`，前端显示累计进度但不显示「+0」。碎片集齐后需去拼图玩法页亲手拼好，调第 28 节接口领奖。
 
 **经验规则**（后端唯一实现：`app/core/leveling.py`）
 
@@ -939,14 +939,12 @@ Authorization: Bearer <token>
 章节拼图总览：每章一幅专属插画拼图，返回排版（列/行/块数）、已收集的碎片编号（随机发放，落库 `user_puzzle_pieces`）、待拼 / 已完成状态与完成奖励。
 
 - **专属插画**：`style` 按章节顺序依次取 `snake`（青蛇草地）/ `ocean`（鲸鱼列表）/ `strings`（星夜字符串），`color` 为该章主色
-- **排版**（`cols × rows = piece_count = level_count × pieces_per_level`）：
-  - 1 关：`2×2 = 4` 块，每关 4 块
-  - 2 关：`4×2 = 8` 块，每关 4 块
-  - 3 关：`3×3 = 9` 块，每关 3 块
-  - 4 关：`4×3 = 12` 块，每关 3 块
-  - 5 关及以上：`n×2`，每关 2 块
-- **碎片**：`pieces` 是已收集的碎片编号（0 起、行优先，`piece = row * cols + col`）；每关首次通关从尚未拥有的编号里随机发 `pieces_per_level` 块，不重复
-- **老用户**：`GET /puzzles` 时按「已通关关卡数 × 每关碎片数」自动补齐随机碎片（补发也只从未拥有的编号里抽，不重复），不会丢进度
+- **排版**（每幅最多 16 块；`cols × rows = piece_count`）：
+  - 关卡少（1~8 关）一关发多块：1 关 `2×2 = 4`（每关 4 块）；2 关 `4×2 = 8`（每关 4 块）；3 关 `3×3 = 9`（每关 3 块）；4 关 `4×3 = 12`（每关 3 块）；5~8 关 `n×2`（每关 2 块：10 / 12 / 14 / 16）
+  - 关卡多（≥9 关）封顶 16 块、完成多关才攒 1 块：9 关 `3×3 = 9`（每关 1 块）；10~11 关 `5×2 = 10`；12~14 关 `4×3 = 12`；15 关 `5×3 = 15`；16 关及以上 `4×4 = 16`（17 关起 `levels_per_piece=2`，33 关起 `=3`…）
+  - 例：新手村 14 关 → `4×3 = 12` 块、`pieces_per_level=1`、`levels_per_piece=2`，各关 `pieces` 为 `[1,1,1,0,1,1,1,1,1,1,0,1,1,1]`（第 4、11 关要连过 2 关才攒到 1 块）
+- **碎片**：`pieces` 是已收集的碎片编号（0 起、行优先，`piece = row * cols + col`）；每关首次通关按 `earned_pieces = min(piece_count, (已通关数 × piece_count + level_count/2) // level_count)` 的进度随机发**本次新增**的块数（从尚未拥有的编号里抽，不重复）；`levels[].pieces` = 该关首次通关本次可攒到的块数（可能为 0）
+- **老用户**：`GET /puzzles` 时按 `earned_pieces` 自动补齐随机碎片（补发也只从未拥有的编号里抽，不重复），不会丢进度；拼图块数比历史记录少时（如新手村旧 28 块 → 12 块）自动清掉 `piece_no >= piece_count` 的越界旧碎片
 - **三态**：
   - `collected_count < piece_count`：收集中（`ready=false, complete=false`）
   - `collected_count == piece_count` 且未拼好：待拼（`ready=true, complete=false`）
@@ -958,12 +956,12 @@ Authorization: Bearer <token>
 
 ```json
 {
-  "total": 3,
+  "total": 4,
   "completed": 1,
   "ready": 1,
-  "total_pieces": 33,
-  "collected_pieces": 27,
-  "percent": 82,
+  "total_pieces": 45,
+  "collected_pieces": 30,
+  "percent": 67,
   "puzzles": [
     {
       "unit_id": 1,
@@ -976,6 +974,7 @@ Authorization: Bearer <token>
       "rows": 3,
       "piece_count": 12,
       "pieces_per_level": 3,
+      "levels_per_piece": 1,
       "level_count": 4,
       "collected_count": 6,
       "pieces": [0, 2, 5, 7, 9, 11],
@@ -1018,12 +1017,13 @@ Authorization: Bearer <token>
 | puzzles[].style | string | 专属插画主题：`snake` / `ocean` / `strings` |
 | puzzles[].color | string | 章节主色 |
 | puzzles[].cols / rows | int | 拼图列数 / 行数（拼图板共 `cols × rows` 块） |
-| puzzles[].piece_count | int | 本章碎片总数（= `cols × rows` = `level_count × pieces_per_level`） |
-| puzzles[].pieces_per_level | int | 每关首次通关随机发几块碎片（2~4） |
+| puzzles[].piece_count | int | 本章碎片总数（= `cols × rows`，最多 16 块） |
+| puzzles[].pieces_per_level | int | 单关首次通关最多能攒到几块碎片（关卡少时为 2~4，关卡多时为 1） |
+| puzzles[].levels_per_piece | int | 攒 1 块碎片平均要过几关（关卡多时 > 1，如 14 关 12 块为 2、40 关 16 块为 3；关卡少时为 1） |
 | puzzles[].collected_count / pieces | int / array[int] | 已收集碎片数 / 已收集的碎片编号（0 起） |
 | puzzles[].percent / ready / complete | int / bool / bool | 收集度 / 碎片集齐待拼 / 已拼好领奖 |
 | puzzles[].reward | object | 完成奖励（见上）；`claimed` 是否已领取、`owned` 是否已拥有该外观 |
-| puzzles[].levels[] | array | 每关：`id / title / no / completed / pieces`（`pieces` = 该关随机发几块） |
+| puzzles[].levels[] | array | 每关：`id / title / no / completed / pieces`（`pieces` = 该关首次通关本次可攒到几块；关卡多的章节可能为 0，要和后面关卡一起攒满 1 块） |
 | puzzles[].next_level | object \| null | 下一关：`id / title / no`；全部通关为 `null` |
 
 ---
@@ -1037,6 +1037,7 @@ Authorization: Bearer <token>
   - 第 1 章：`+60 金币` + 专属头像框「拼图新星」（`f16`）
   - 第 2 章：`+100 金币` + 专属皮肤「拼图·深海蓝」（`puzzle_ocean`）
   - 第 3 章：`+150 金币` + 专属称号「拼图大师」（`puzzleking`）
+  - 第 4 章起循环回头像框（章节顺序按 `courses.order_index`、`units.order_index` 排，目前 4 章依次是 头像框 / 皮肤 / 称号 / 头像框）
 - 外观均以 `unlock_type="reward"` 写入 `user_items`（`via="reward"`），不在商店出售、不看等级，可在 `/profile/frames`、`/profile/skins`、`/titles` 里看到已拥有
 - 幂等：同一章第一次拼好发奖并写 `user_puzzles`；之后再调用返回 `already=true`、`coins_gained=0`，不会重复发金币或外观
 - 老用户：若之前已通关全部关卡但没有碎片记录，调用时也会先按已通关关卡补齐随机碎片

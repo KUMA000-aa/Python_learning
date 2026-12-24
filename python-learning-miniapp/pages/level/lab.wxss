@@ -371,7 +371,7 @@
   white-space: nowrap;
   color: var(--sk-text, #2B3A31);
   font-family: Menlo, Consolas, monospace;
-  font-size: 23rpx;
+  font-size: 32rpx;
   font-weight: 800;
 }
 
@@ -954,8 +954,9 @@
   flex-shrink: 0;
   margin-right: 14rpx;
   color: var(--story-accent, #2F6D5A);
-  font-size: 20rpx;
-  font-weight: 700;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 32rpx;
+  font-weight: 800;
 }
 
 .story-token-text {
@@ -1145,8 +1146,9 @@
 
 .story-var-name {
   color: #526158;
-  font-size: 22rpx;
-  font-weight: 600;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 30rpx;
+  font-weight: 700;
 }
 
 .story-var-value {

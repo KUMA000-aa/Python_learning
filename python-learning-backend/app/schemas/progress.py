@@ -70,8 +70,8 @@ class LevelCompleteResponse(BaseModel):
     coins_total: int = 0      # 结算后的金币余额
 
     # ===== 章节拼图 =====
-    puzzle_earned: bool = False       # 本次是否拿到新碎片（仅首次通关为 True）
-    puzzle_pieces: int = 0            # 本次获得几块碎片（按章节排布每关 2~4 块，随机不重复）
+    puzzle_earned: bool = False       # 本次是否攒到新碎片（仅首次通关可能为 True；关卡多时有的关本次 +0 块）
+    puzzle_pieces: int = 0            # 本次攒到几块碎片（随机不重复；关卡少时每关 2~4 块，关卡多时多为 1 块、偶尔 0 块）
     puzzle_piece_nos: list = []       # 本次获得的碎片编号（0 起）
     puzzle_title: str = ""            # 所属章节名
     puzzle_unit_id: int = 0           # 所属章节 id（去拼图页定位用）

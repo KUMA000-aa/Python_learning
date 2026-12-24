@@ -2,7 +2,7 @@
 
 Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 
-已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜**（当前版本 1.4.0）。
+已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜、九章 327 题课件题库**（当前版本 1.5.0）。
 
 ## 技术栈
 
@@ -300,10 +300,12 @@ Swagger 页面里点右上角 **Authorize** 粘贴 token 即可自动带。
 - **小组共同任务**（`group_task.py`）：按 `users.group_name` 分组，组内**每个成员**都达成才可领——每日（每人当天 3 项每日任务）5 金币/人，每周（每人本周领满 5 天）15 金币 + 60 EXP/人；未分组返回 `in_group=false`
 - **奖励型外观**：头像框 / 皮肤支持 `unlock_type="reward"`，既不看等级也不上架商店，只能靠任务 / 成就 / 拼图奖励发放（写 `user_items`，`via="reward"`）；框的 `reward_hint` 说明获取途径（如「完成第 1 章拼图」），前端据此引导
 - **章节拼图**（`puzzle.py`）：
-  - **排版**：按章节关卡数决定 `cols × rows` 与每关碎片数——1 关 `2×2` 每关 4 块；2 关 `4×2` 每关 4 块；3 关 `3×3` 每关 3 块；4 关 `4×3` 每关 3 块；5 关及以上 `n×2` 每关 2 块（保证块数 = 关卡数 × 每关碎片数）
-  - **随机碎片**：每关首次通关从**该章尚未拥有的编号**里 `random.sample` 抽 N 块，落库 `user_puzzle_pieces`（user_id + unit_id + piece_no 唯一），重复通关不再发；老用户按「已通关关卡数 × 每关碎片数」在 GET/结算时自动补齐随机碎片
-  - **完成领奖**：`POST /puzzles/{unit_id}/complete` 校验碎片已全部集齐（否则 400），发一次金币 + 专属外观并写 `user_puzzles`，重复调用幂等不重复发；奖励配置 `PUZZLE_REWARDS` 按章节顺序循环：`+60 金币 + 头像框 f16`、`+100 金币 + 皮肤 puzzle_ocean`、`+150 金币 + 称号 puzzleking`
-  - **结算回传**：仅首次通关回传 `puzzle_earned / puzzle_pieces / puzzle_piece_nos / puzzle_title / puzzle_unit_id / puzzle_collected / puzzle_total / puzzle_complete`（`puzzle_complete` = 本章碎片已集齐，可去拼图页亲手拼好领奖）
+  - **排版**（`layout_for`）：**每幅拼图最多 16 块**（`MAX_PIECE_COUNT=16`）——关卡少（1~8 关）一关发多块：1 关 `2×2` 每关 4 块、2 关 `4×2` 每关 4 块、3 关 `3×3` 每关 3 块、4 关 `4×3` 每关 3 块、5~8 关 `n×2` 每关 2 块；关卡多（≥9 关）从候选网格 `_MULTI_GRIDS`（4×4 / 5×3 / 4×3 / 5×2 / 3×3）里取块数不超过关卡数的最大一组，**完成多关才攒 1 块**（如 14 关 → `4×3` = 12 块、`levels_per_piece=2`；20 关 → `4×4` = 16 块、`levels_per_piece=2`；40 关 → `4×4`、`levels_per_piece=3`）；返回 `cols / rows / piece_count / pieces_per_level`（单关最多几块）/ `levels_per_piece`（攒 1 块平均要几关）
+  - **攒碎片**（`earned_pieces(已通关数, 关卡数, 块数) = min(块数, (已通关数 × 块数 + 关卡数/2) // 关卡数)`）：关卡少时正好每关整数块，关卡多时每关 0~1 块、部分碎片要连过 2 关才攒到（首关与末关都能攒到）；本次新增 = 通关前后差值（可能是 0 块）
+  - **随机落库**：新增多少块就从**该章尚未拥有的编号**里 `random.sample` 抽多少，落库 `user_puzzle_pieces`（user_id + unit_id + piece_no 唯一），绝不重复；重复通关不再发
+  - **老用户 / 收紧兼容**：GET / 结算时按 `earned_pieces` 自动补齐应攒的随机碎片；拼图块数比历史记录少时（如新手村旧数据 28 块）自动清掉 `piece_no >= piece_count` 的越界碎片，重复 GET 幂等
+  - **完成领奖**：`POST /puzzles/{unit_id}/complete` 校验碎片已全部集齐（否则 400），发一次金币 + 专属外观并写 `user_puzzles`，重复调用幂等不重复发；奖励配置 `PUZZLE_REWARDS` 按章节顺序循环：`+60 金币 + 头像框 f16`、`+100 金币 + 皮肤 puzzle_ocean`、`+150 金币 + 称号 puzzleking`（第 4 章起回到头像框）；前端在已完成拼图上提供「再拼一次」重玩，重玩拼好不会调用该接口，奖励只发一次
+  - **结算回传**：仅首次通关回传 `puzzle_earned / puzzle_pieces / puzzle_piece_nos / puzzle_title / puzzle_unit_id / puzzle_collected / puzzle_total / puzzle_complete`（`puzzle_earned=false, puzzle_pieces=0` 可能表示本关本次 +0 块（`puzzle_total>0`）或重复通关（各拼图字段为 0），前端按 `puzzle_unit_id>0 && puzzle_total>0` 区分；`puzzle_complete` = 本章碎片已集齐，可去拼图页亲手拼好领奖）
 
 完整字段与示例见 [API.md](./API.md) 的「任务、徽章与小组」一节。
 

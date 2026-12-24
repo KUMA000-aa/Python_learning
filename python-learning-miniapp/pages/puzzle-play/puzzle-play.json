@@ -1,5 +1,5 @@
 {
   "navigationBarTitleText": "拼图挑战",
-  "enablePullDownRefresh": true,
+  "enablePullDownRefresh": false,
   "backgroundTextStyle": "dark"
 }

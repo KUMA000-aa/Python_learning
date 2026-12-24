@@ -1,3 +1,5 @@
+<!-- 拖动中锁住页面滚动：否则手指一拖整页跟着动 / 触发下拉刷新，落点也会被 touchcancel 打断 -->
+<page-meta page-style="{{drag.active ? 'overflow: hidden;' : ''}}"></page-meta>
 <view class="page pp-root sk-root {{skinClass}}" style="{{skinStyle}}">
   <!-- ===== 加载 ===== -->
   <view wx:if="{{loading}}" class="pp-skeleton">
@@ -21,7 +23,7 @@
       <view class="pp-head-main">
         <view class="pp-head-title">第 {{order}} 章 · {{title}}</view>
         <view class="pp-head-sub">
-          {{mode === 'notReady' ? '还差 ' + remain + ' 块碎片，集齐就能亲手拼' : mode === 'play' ? '把碎片放回属于它的位置' : '这幅拼图已经完成啦'}}
+          {{mode === 'notReady' ? '还差 ' + remain + ' 块碎片，集齐就能亲手拼' : mode === 'play' ? '拖动碎片放回属于它的位置' : '这幅拼图已经拼好啦，可以再拼一次'}}
         </view>
       </view>
       <view class="pp-chip-count" style="color: {{color}}">{{collected}}/{{total}}</view>
@@ -43,58 +45,70 @@
       <view class="pp-primary pp-primary-wide" bindtap="onGoChapter">
         {{nextLevel && nextLevel.no ? '去第 ' + nextLevel.no + ' 关收集碎片' : '去本章闯关'}}
       </view>
-      <view class="pp-tip">每关首次通关随机发 {{perLevel}} 块不重复碎片，重复闯关不会再发哦。</view>
+      <view class="pp-tip">{{ruleTip}}</view>
     </view>
 
-    <!-- ===== 开始拼图 ===== -->
+    <!-- ===== 拖动拼图 ===== -->
     <view wx:elif="{{mode === 'play'}}" class="pp-stage">
-      <view class="pp-guide">先点下方碎片选中，再点拼图板上的空位；放对了会固定住</view>
+      <view class="pp-guide">{{replaying ? '再拼一次：按住下方碎片拖到拼图板的空位，放好的碎片也能拖动换位置' : '按住下方碎片拖到拼图板的空位，放好的碎片也能拖动换位置；全部拼对后自动领奖'}}</view>
 
       <view class="pp-board-grid">
         <view
-          wx:for="{{tiles}}"
+          wx:for="{{slots}}"
           wx:key="no"
-          class="pp-slot {{item.placed ? 'filled' : ''}} {{wrongNo === item.no ? 'wrong' : ''}} {{selected >= 0 && !item.placed ? 'aim' : ''}}"
+          wx:for-index="slotIndex"
+          class="pp-slot {{item.piece >= 0 ? 'filled' : ''}} {{item.dragging ? 'is-dragging' : ''}}"
           style="width: {{slotW}}; height: {{slotH}};"
-          data-no="{{item.no}}"
-          bindtap="onSlotTap"
+          data-slot-index="{{slotIndex}}"
+          data-from="slot"
+          catchtouchstart="onPieceTouchStart"
+          catchtouchmove="onPieceTouchMove"
+          catchtouchend="onPieceTouchEnd"
+          catchtouchcancel="onPieceTouchCancel"
         >
           <view
-            wx:if="{{item.placed}}"
+            wx:if="{{item.piece >= 0}}"
             class="pp-tile"
-            style="background-image: url('{{artUri}}'); background-size: {{bgW}}; background-position: {{item.bgX}}% {{item.bgY}}%;"
+            style="background-image: url('{{artUri}}'); background-size: {{bgW}}; background-position: {{item.pieceBgX}}% {{item.pieceBgY}}%;"
           ></view>
           <view wx:else class="pp-hole">{{item.no + 1}}</view>
         </view>
       </view>
 
-      <view class="pp-placed">已拼好 {{placedCount}}/{{total}} 块</view>
+      <view class="pp-placed">已放置 {{placedCount}}/{{total}} 块</view>
 
-      <view wx:if="{{tray.length === 0}}" class="pp-ready">
-        <view class="pp-ready-text">🎉 全部拼好啦，快去领奖励</view>
-        <view class="pp-primary pp-primary-wide" bindtap="finishPuzzle">
-          {{submitting ? '正在领取奖励…' : '领取拼图奖励'}}
-        </view>
+      <!-- 全部拼对后的完成提示（过程中不提示对错） -->
+      <view wx:if="{{solved}}" class="pp-ready">
+        <view class="pp-ready-text">🎉 拼图完成！全部拼对啦</view>
+        <view wx:if="{{claimFailed}}" class="pp-primary pp-primary-wide" bindtap="onRetryClaim">重新领取奖励</view>
+        <view wx:else class="pp-ready-wait">{{submitting ? '正在领取奖励…' : '奖励马上到账'}}</view>
       </view>
+
       <block wx:else>
-        <view class="pp-tray-title">碎片托盘（{{tray.length}} 块待拼）</view>
-        <view class="pp-tray">
+        <view class="pp-tray-title">碎片托盘（{{trayLeft}} 块待拼）</view>
+        <view class="pp-tray {{drag.active ? 'pp-locked' : ''}}">
           <view
             wx:for="{{tray}}"
             wx:key="no"
-            class="pp-chip {{selected === item.no ? 'on' : ''}}"
+            class="pp-chip {{item.dragging ? 'is-dragging' : ''}}"
             data-no="{{item.no}}"
-            bindtap="onTrayTap"
+            data-from="tray"
+            catchtouchstart="onPieceTouchStart"
+            catchtouchmove="onPieceTouchMove"
+            catchtouchend="onPieceTouchEnd"
+            catchtouchcancel="onPieceTouchCancel"
           >
             <view
               class="pp-chip-art"
               style="background-image: url('{{artUri}}'); background-size: {{bgW}}; background-position: {{item.bgX}}% {{item.bgY}}%;"
             ></view>
           </view>
+          <view wx:if="{{trayLeft === 0}}" class="pp-tray-empty">碎片都已经放到拼图板上了，拖动它们可以互换位置</view>
         </view>
       </block>
 
-      <view class="pp-reward-line pp-reward-line-center">
+      <view wx:if="{{replaying}}" class="pp-tip">再拼一次不会重复发奖，只重温拼图过程，全部拼对仍会给你提示</view>
+      <view wx:else class="pp-reward-line pp-reward-line-center">
         <text class="pp-reward-emoji">{{reward.emoji}}</text>
         <text>完成奖励：{{rewardText}}</text>
       </view>
@@ -115,10 +129,23 @@
         <view class="pp-reward-box-state" style="color: {{color}}">已领取</view>
       </view>
       <view class="pp-done-note">{{reward.hint || '奖励已发放到账号'}}，可在「我的」里查看与佩戴</view>
-      <view class="pp-primary pp-primary-wide" bindtap="onBack">返回拼图列表</view>
+      <view class="pp-primary pp-primary-wide" bindtap="onReplay">再拼一次</view>
+      <view class="pp-ghost" bindtap="onBack">返回拼图列表</view>
       <view class="pp-ghost" bindtap="onGoChapter">回本章看看</view>
     </view>
   </block>
+
+  <!-- ===== 拖动中跟随手指的碎片：外层只改 transform，内层背景图不随每帧重算 ===== -->
+  <view
+    wx:if="{{drag.active}}"
+    class="pp-drag-move"
+    style="width: {{drag.w}}px; height: {{drag.h}}px; transform: translate3d({{drag.x}}px, {{drag.y}}px, 0);"
+  >
+    <view
+      class="pp-drag"
+      style="background-image: url('{{artUri}}'); background-size: {{bgW}}; background-position: {{drag.bgX}}% {{drag.bgY}}%;"
+    ></view>
+  </view>
 
   <!-- ===== 领奖弹层 ===== -->
   <view wx:if="{{showReward}}" class="pp-mask" catchtouchmove="noop">

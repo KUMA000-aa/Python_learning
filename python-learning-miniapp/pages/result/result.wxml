@@ -139,7 +139,7 @@
         <text class="pg-emoji">🧩</text>
         <view class="pg-main">
           <view class="pg-line">
-            <text class="pg-plus">+{{puzzlePieces}}</text>
+            <text class="pg-plus" wx:if="{{puzzlePieces > 0}}">+{{puzzlePieces}}</text>
             <text class="pg-label">拼图碎片</text>
           </view>
           <view class="pg-note">{{puzzleNote}}</view>
