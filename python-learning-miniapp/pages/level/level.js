@@ -263,11 +263,11 @@ Page({
       }
     }
 
-    // 代码补全：题干用 ___ 表示空位，切成「文本 / 空位」交替的片段
+    // 代码补全：题干用连续 3 个及以上下划线表示一个空位，切成「文本 / 空位」交替的片段
     let codeParts = []
     let blankValues = []
     if (isCode) {
-      const segments = String(question.stem || '').split('___')
+      const segments = String(question.stem || '').split(/_{3,}/)
       segments.forEach((segment, i) => {
         codeParts.push({ type: 'text', text: segment, key: 't' + i })
         if (i < segments.length - 1) {

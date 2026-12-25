@@ -2,7 +2,16 @@
 
 Python 学习小程序的后端服务 —— **FastAPI + SQLite**。
 
-已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜、九章 327 题课件题库（其中 157 题带代码可视化）**（当前版本 1.5.0）。
+已跑通完整链路：**登录 → 课程列表 → 关卡题目 → 答题上报 → 进度更新**，并覆盖 **金币与兑换商店、称号 / 头像框 / 皮肤收集、成就徽章、每日任务与小组共同任务、章节拼图（随机碎片 + 亲手拼图领奖）、四张排行榜、九章 324 题课件题库（其中 157 题带代码可视化）**（当前版本 1.6.0，课程项目最终版）。
+
+## 1.6.0 更新
+
+- **题库质量整改**：删除 9 道只考“课件原文 / 专有缩写 / Token 数字”的题（如 Agent 五要素、R.I.P.E.R、155k Token），改写 2 道题干中残留的“课件”表述，并在第 8 章补充 7 道读代码 / 找错 / 补全类 Python 题。九章题库仍为 **9 章 26 关 324 题**。
+- **判分兼容空格**：`/answers` 的填空与代码补全支持 `|` 分隔多个可接受答案，归一化时合并空白、忽略大小写（如 `b=2` 与 `b = 2` 均判对）。
+- **题库总览**：全库 2 门课程 40 关 **352 题**，其中 **185 题带代码演示**（九章 157 + 新手村 28，5 道 pandas 只读，其余 167 道纯概念题无代码）。
+- **文档**：`API.md` 与各 README 的题量、版本号同步到 1.6.0。
+
+> 升级已有数据库直接运行 `python -m app.seed_programming_b` 即可（幂等，二次执行输出“题库已是最新”）；`--rebuild` 会重建该课程题目并清空该课程答题记录，关卡 id 与闯关进度保留，建议先备份 `app.db`。
 
 ## 技术栈
 
@@ -19,7 +28,7 @@ python-learning-backend/
 │   ├── main.py              # FastAPI 入口（include 所有路由；启动时跑 ensure_schema）
 │   ├── init_db.py           # 建表 + 轻量迁移（幂等，老库自动补表补列）
 │   ├── seed.py              # 旧版题库数据（CH1/CH2/CH4，3 章 11 关 69 题，供合并兼容）
-│   ├── seed_programming_b.py # 九章 327 题题库（合并旧题并自动补齐可视化）
+│   ├── seed_programming_b.py # 九章 324 题题库（合并旧题并自动补齐可视化）
 │   ├── seed_beginner.py     # 零基础代码实验室（新手村 1 单元 14 关 28 题）
 │   ├── visual_codes.py      # 旧版 69 题的可视化演示代码映射
 │   ├── program_visual_codes.py # 新题库可视化映射（CSV 49 题 + 恢复旧题 + pandas 只读）
@@ -111,7 +120,7 @@ WX_APPID=
 WX_SECRET=
 "@ | Out-File -Encoding utf8 .env
 
-# 5. 建表 + 导入题库数据（含九章 327 题与代码可视化；可选：排行榜演示同学 / 小组任务演示）
+# 5. 建表 + 导入题库数据（含九章 324 题与代码可视化；可选：排行榜演示同学 / 小组任务演示）
 python -m app.init_db
 python -m app.seed
 python -m app.seed_programming_b
@@ -123,7 +132,7 @@ python -m app.seed_leaderboard
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-> `python -m app.seed` 会重建旧版 3 章 11 关 69 题并追加新手村 1 单元 14 关 28 题；随后必须运行 `python -m app.seed_programming_b` 才会得到九章 327 题题库并自动补齐新题库的可视化代码（327 题中 157 题带代码，5 道 pandas 只读；新手村 28 题全部带代码）。如果只想给已有库补新手村，运行 `python -m app.seed_beginner`；旧版 3 章题库仍可用 `python -m app.seed_visual_codes`。旧 3 章 69 题中仍被新题库保留的 64 道题的代码由新映射恢复。
+> `python -m app.seed` 会重建旧版 3 章 11 关 69 题并追加新手村 1 单元 14 关 28 题；随后必须运行 `python -m app.seed_programming_b` 才会得到九章 324 题题库并自动补齐新题库的可视化代码（324 题中 157 题带代码，5 道 pandas 只读；新手村 28 题全部带代码）。如果只想给已有库补新手村，运行 `python -m app.seed_beginner`；旧版 3 章题库仍可用 `python -m app.seed_visual_codes`。旧 3 章 69 题中仍被新题库保留的 64 道题的代码由新映射恢复。
 
 ### macOS / Linux（bash / zsh）
 
